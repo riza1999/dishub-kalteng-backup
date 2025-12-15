@@ -1,0 +1,281 @@
+/* Aktifkan Tailwind v4 */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Aktifkan Dark Mode Manual (pakai class .dark)
+@theme {
+  --dark-mode: class;
+} */
+
+/* 🌓 Bridge Preline <-> Tailwind 4 Dark Mode */
+:root[data-hs-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Warna dasar untuk tampilan dark */
+[data-hs-theme='dark'] .dark\:bg-neutral-900 { background-color: rgb(23 23 23 / var(--tw-bg-opacity, 1)) !important; }
+[data-hs-theme='dark'] .dark\:bg-neutral-800 { background-color: rgb(38 38 38 / var(--tw-bg-opacity, 1)) !important; }
+[data-hs-theme='dark'] .dark\:bg-neutral-700 { background-color: rgb(64 64 64 / var(--tw-bg-opacity, 1)) !important; }
+
+[data-hs-theme='dark'] .dark\:text-neutral-200 { color: rgb(229 229 229 / var(--tw-text-opacity, 1)) !important; }
+[data-hs-theme='dark'] .dark\:text-neutral-100 { color: rgb(245 245 245 / var(--tw-text-opacity, 1)) !important; }
+
+[data-hs-theme='dark'] .dark\:border-neutral-700 { border-color: rgb(64 64 64 / var(--tw-border-opacity, 1)) !important; }
+[data-hs-theme='dark'] .dark\:divide-neutral-700 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(64 64 64 / var(--tw-divide-opacity, 1)) !important; }
+
+/* Untuk elemen yang hidden/show di mode dark */
+[data-hs-theme='dark'] .dark\:block { display: block !important; }
+[data-hs-theme='dark'] .dark\:hidden { display: none !important; }
+
+/* ✅ Warna tambahan umum biar tampilan dashboard seimbang */
+[data-hs-theme='dark'] .dark\:bg-white { background-color: rgb(23 23 23) !important; }
+[data-hs-theme='dark'] .dark\:text-gray-800 { color: rgb(229 229 229) !important; }
+
+/* Preline UI Variants */
+@import "../../node_modules/preline/variants.css";
+@source "../../node_modules/preline/dist/*.js";
+
+/* SweetAlert2 CSS */
+@import "sweetalert2/dist/sweetalert2.min.css";
+
+/* Custom Font */
+:root {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* 🔹 Swiper Custom Style */
+.swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+.swiper-pagination-bullet-active {
+  background: #2563eb !important; /* biru sesuai tema */
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+  color: white !important;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+@media (max-width: 1024px) {
+    #hs-application-sidebar {
+        margin-top: 0 !important;
+    }
+}
+
+
+/* Untuk Loading */
+
+/* LOGO TIDAK BERPUTAR - Hanya efek cahaya/glow yang beranimasi */
+
+/* Animasi glow pulse - cahaya membesar mengecil */
+@keyframes glow-pulse {
+    0%, 100% {
+        box-shadow:
+            0 0 20px rgba(255, 193, 7, 0.4),
+            0 0 40px rgba(255, 193, 7, 0.2),
+            0 0 60px rgba(255, 193, 7, 0.1);
+    }
+    50% {
+        box-shadow:
+            0 0 30px rgba(255, 193, 7, 0.6),
+            0 0 60px rgba(255, 193, 7, 0.4),
+            0 0 90px rgba(255, 193, 7, 0.2);
+    }
+}
+
+/* Animasi ring berputar mengelilingi logo */
+@keyframes ring-rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Animasi breathing - logo sedikit scale */
+@keyframes breathing {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* Animasi fade in saat pertama muncul */
+@keyframes fade-in-up {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Background gradient bergerak */
+@keyframes bg-gradient {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+/* Shimmer effect */
+@keyframes shimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+/* === STYLE UTAMA === */
+
+/* Background dengan gradient subtle */
+.loading-bg-gradient {
+    background: linear-gradient(135deg, #000000 0%, #0f0f1e 25%, #1a1a2e 50%, #0f0f1e 75%, #000000 100%);
+background-size: 400% 400%;
+animation: gradient-move 15s ease infinite;
+}
+
+@keyframes gradient-move {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Container logo dengan glow */
+.logo-container {
+    position: relative;
+    animation: fade-in-up 0.6s ease-out;
+}
+
+/* Logo dengan glow pulse */
+.logo-glow {
+    border-radius: 50%;
+    animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* Logo dengan breathing effect */
+.logo-breathing {
+    animation: breathing 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255, 193, 7, 0.5));
+}
+
+/* Ring berputar di sekitar logo - FIXED CENTERED */
+.loading-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 110px;
+    height: 110px;
+    margin-top: -55px;
+    margin-left: -55px;
+    border: 3px solid transparent;
+    border-top-color: rgba(255, 193, 7, 0.7);
+    border-right-color: rgba(255, 193, 7, 0.3);
+    border-radius: 50%;
+    animation: ring-rotate 2s linear infinite;
+}
+
+/* Ring kedua - lebih besar sedikit, lebih lambat */
+.loading-ring-2 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 130px;
+    height: 130px;
+    margin-top: -65px;
+    margin-left: -65px;
+    border: 2px solid transparent;
+    border-bottom-color: rgba(255, 193, 7, 0.5);
+    border-left-color: rgba(255, 193, 7, 0.2);
+    border-radius: 50%;
+    animation: ring-rotate 3s linear infinite reverse;
+}
+
+/* Dots berputar */
+.loading-dots {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 150px;
+    height: 150px;
+    animation: ring-rotate 4s linear infinite;
+}
+
+.loading-dots::before,
+.loading-dots::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: rgba(255, 193, 7, 0.8);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 193, 7, 0.6);
+}
+
+.loading-dots::before {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.loading-dots::after {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Text loading (opsional) */
+.loading-text {
+    margin-top: 2rem;
+    color: rgba(255, 193, 7, 0.9);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fade-in-up 0.8s ease-out 0.3s both;
+}
+
+/* Animasi dots pada text */
+@keyframes dots-blink {
+    0%, 20% { opacity: 0; }
+    40% { opacity: 1; }
+    60%, 100% { opacity: 0; }
+}
+
+.loading-text::after {
+    content: '';
+    animation: dots-blink 1.5s infinite;
+}
+
+.loading-text[data-dots="1"]::after { content: '.'; }
+.loading-text[data-dots="2"]::after { content: '..'; }
+.loading-text[data-dots="3"]::after { content: '...'; }
+
+/* Shimmer overlay (premium effect) */
+.shimmer-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 193, 7, 0.1) 50%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+    pointer-events: none;
+}

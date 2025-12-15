@@ -1,0 +1,144 @@
+<?php
+
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\LandingController;
+use App\Livewire\Auth\Login;
+use App\Livewire\Dashboard\Admin\AdminPanel;
+use App\Livewire\Dashboard\Admin\Blog\All as AdminBlogAll;
+// Bagian Admin Blog
+use App\Livewire\Dashboard\Admin\Blog\Create as AdminBlogCreate;
+use App\Livewire\Dashboard\Admin\Blog\Edit as AdminBlogEdit;
+use App\Livewire\Dashboard\Admin\Blog\Index as AdminBlogIndex;
+use App\Livewire\Dashboard\Blog\Create as BlogCreate;
+use App\Livewire\Dashboard\Blog\Edit as BlogEdit;
+// Bagian SuperAdmin Blog
+use App\Livewire\Dashboard\Blog\Index as BlogIndex;
+use App\Livewire\Dashboard\Galery\Create as GaleryCreate;
+use App\Livewire\Dashboard\Galery\Edit as GaleryEdit;
+use App\Livewire\Dashboard\Galery\Index as GaleryIndex;
+// Bagian SuperAdmin Galery
+use App\Livewire\Dashboard\SuperAdmin\RateLimit\Index as RateLimitIndex;
+use App\Livewire\Dashboard\SuperAdmin\SuperadminPanel;
+use App\Livewire\Dashboard\SuperAdmin\Users\Create;
+use App\Livewire\Dashboard\SuperAdmin\Users\Edit;
+use App\Livewire\Dashboard\SuperAdmin\Users\Index;
+// Website
+use App\Livewire\Dashboard\SuperAdmin\Website\Contact\Edit as ContactEdit;
+use App\Livewire\Dashboard\SuperAdmin\Website\Logo\Index as LogoIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Create as ProfileOrganizationCreate;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Edit as ProfileOrganizationEdit;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Index as ProfileOrganizationIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCreate;
+use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
+use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| 🌍 ROUTE UNTUK PUBLIC LANDING & UMUM
+|--------------------------------------------------------------------------
+|
+| Semua route publik diproteksi throttle:public (maks 20 request per menit)
+|
+*/
+Route::middleware(['block.ip', 'throttle:public'])->group(function () {
+    // Landing
+    Route::get('/', [LandingController::class, 'index'])->name('landing');
+
+    // Blog Publik
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+
+    // Galeri Publik
+    Route::get('/galery/foto', [GalleryController::class, 'photos'])->name('gallery.foto');
+    Route::get('/galery/video', [GalleryController::class, 'videos'])->name('gallery.video');
+    Route::get('/galery/{slug}', [GalleryController::class, 'show'])->name('gallery.photos.show');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 🔐 ROUTE UNTUK LOGIN (tidak bisa diakses kalau sudah login)
+|--------------------------------------------------------------------------
+|
+| Proteksi throttle:login (maks 5 request per menit)
+|
+*/
+Route::middleware(['block.ip', 'redirect.authenticated', 'throttle:login'])->group(function () {
+    Route::get('/akses-internal', Login::class)->name('login');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 🧱 SUPERADMIN
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:superadmin'])->group(function () {
+
+    // Dashboard
+    Route::get('superadmin/dashboard', SuperadminPanel::class)->name('superadmin.dashboard');
+
+    // Users
+    Route::prefix('superadmin/users')->name('superadmin.users.')->group(function () {
+        Route::get('index', Index::class)->name('index');
+        Route::get('create', Create::class)->name('create');
+        Route::get('{encrypted_id}/edit', Edit::class)->name('edit');
+    });
+
+    // Blog
+    Route::prefix('superadmin/blog')->name('superadmin.blog.')->group(function () {
+        Route::get('index', BlogIndex::class)->name('index');
+        Route::get('create', BlogCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', BlogEdit::class)->name('edit');
+    });
+
+    // Logo
+    Route::get('superadmin/logo/index', LogoIndex::class)->name('superadmin.logo.index');
+
+    // Profile Organization & Visi Misi
+    Route::prefix('superadmin/profileorganization')->name('superadmin.profileorganization.')->group(function () {
+        Route::get('index', ProfileOrganizationIndex::class)->name('index');
+        Route::get('create', ProfileOrganizationCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', ProfileOrganizationEdit::class)->name('edit');
+    });
+
+    // Gallery
+    Route::prefix('superadmin/gallery')->name('superadmin.gallery.')->group(function () {
+        Route::get('index', GaleryIndex::class)->name('index');
+        Route::get('create', GaleryCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', GaleryEdit::class)->name('edit');
+    });
+
+    // Contact
+    Route::get('superadmin/contact/edit', ContactEdit::class)->name('superadmin.contact.edit');
+
+    // Social Link
+    Route::prefix('superadmin/sociallink')->name('superadmin.sociallink.')->group(function () {
+        Route::get('index', SocialLinkIndex::class)->name('index');
+        Route::get('create', SocialLinkCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', SocialLinkEdit::class)->name('edit');
+    });
+
+    // route limit
+
+    Route::get('superadmin/ratelimit/index', RateLimitIndex::class)->name('superadmin.rate-limit.index');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 🧭 ADMIN
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:admin'])->group(function () {
+
+    // Dashboard
+    Route::get('admin/dashboard', AdminPanel::class)->name('admin.dashboard');
+
+    // Blog
+    Route::prefix('admin/blog')->name('admin.blog.')->group(function () {
+        Route::get('index', AdminBlogIndex::class)->name('index');
+        Route::get('create', AdminBlogCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', AdminBlogEdit::class)->name('edit');
+        Route::get('all', AdminBlogAll::class)->name('all');
+    });
+});

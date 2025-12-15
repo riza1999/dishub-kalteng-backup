@@ -1,0 +1,108 @@
+<?php
+
+use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\BlockIpMiddleware;
+use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RedirectIfWrongRole;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            // Custom Middleware
+            'auth' => Authenticate::class,
+            'redirect.authenticated' => RedirectIfAuthenticated::class,
+            'redirect.wrongrole' => RedirectIfWrongRole::class,
+            'block.ip' => BlockIpMiddleware::class, // 🔒 IP auto blocker
+
+            // Bawaan Laravel
+            'verified' => EnsureEmailIsVerified::class,
+
+            // Spatie Role-Permission
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 🔐 RATE LIMITER (Throttle) + AUTO BLOCKER
+        |--------------------------------------------------------------------------
+        | Login = 5/min, Public = 20/min, API = 60/min
+        */
+        app()->booted(function () {
+            $limiters = [
+                'login' => ['limit' => 5,  'block' => 15],
+                'public' => ['limit' => 20, 'block' => 15],
+                'api' => ['limit' => 60, 'block' => 15],
+            ];
+
+            foreach ($limiters as $type => $config) {
+                RateLimiter::for($type, function (Request $request) use ($type, $config) {
+                    $ip = $request->ip();
+                    $key = "{$type}:{$ip}";
+                    $limit = Limit::perMinute($config['limit'])->by($key);
+
+                    // Jika melewati limit
+                    if (RateLimiter::tooManyAttempts($key, $limit->maxAttempts)) {
+                        $violations = DB::table('rate_limit_logs')
+                            ->where('ip', $ip)
+                            ->where('type', $type)
+                            ->where('created_at', '>=', now()->subMinutes(5))
+                            ->count();
+
+                        // Jika sudah 3x melanggar dalam 5 menit => blokir
+                        DB::table('rate_limit_logs')->insert([
+                            'ip' => $ip,
+                            'type' => $type,
+                            'user_agent' => $request->userAgent(),
+                            'created_at' => now(),
+                            'blocked_until' => $violations >= 3
+                                ? now()->addMinutes($config['block'])
+                                : null,
+                        ]);
+                    }
+
+                    return $limit;
+                });
+            }
+        });
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // Custom 404
+        $exceptions->render(function (NotFoundHttpException $e) {
+            return response()->view('errors.404', [], 404);
+        });
+
+        // Custom 403
+        $exceptions->render(function (HttpException $e) {
+            if ($e->getStatusCode() === 403) {
+                return response()->view('errors.403', [], 403);
+            }
+        });
+
+        // Custom 429
+        $exceptions->render(function (HttpException $e) {
+            if ($e->getStatusCode() === 429) {
+                return response()->view('errors.429', [], 429);
+            }
+        });
+    })
+    ->create();

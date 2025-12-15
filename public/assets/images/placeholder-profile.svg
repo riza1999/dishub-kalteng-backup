@@ -1,0 +1,8 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="100" fill="#E5E7EB"></rect>
+  <circle cx="256" cy="192" r="96" fill="#CBD5E1"></circle>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M85.333 416C85.333 336.262 176.83 288 256 288C335.17 288 426.667 336.262 426.667 416H85.333Z" fill="#D1D5DB"></path>
+  <text x="50%" y="470" text-anchor="middle" fill="#9CA3AF" font-size="24" font-family="Arial, sans-serif">
+    No Photo
+  </text>
+</svg>
