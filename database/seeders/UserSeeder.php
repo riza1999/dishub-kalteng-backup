@@ -25,16 +25,5 @@ class UserSeeder extends Seeder
             'password' => Hash::make('123456'),
         ]);
         $mainAdmin->assignRole('admin');
-
-        // 🔁 Generate 20 admin tambahan
-        for ($i = 1; $i <= 5; $i++) {
-            $admin = User::create([
-                'name' => "Admin{$i}",
-                'email' => "admin{$i}@gmail.com",
-                'password' => Hash::make('123456'),
-            ]);
-
-            $admin->assignRole('admin');
-        }
     }
 }
