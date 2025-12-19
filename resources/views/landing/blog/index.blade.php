@@ -169,12 +169,11 @@
                     @endforeach
                 </div>
 
-               <div class="mt-16 flex justify-center">
-    <div class="w-full max-w-md mx-auto">
-        {{ $blogs->links('vendor.pagination.tailwind') }}
-    </div>
-</div>
-
+                <div class="mt-16 flex justify-center">
+                    <div class="w-full max-w-md mx-auto">
+                        {{ $blogs->links('vendor.pagination.tailwind') }}
+                    </div>
+                </div>
             @else
                 {{-- Empty State --}}
                 <div class="text-center py-20">
@@ -186,10 +185,10 @@
                                    13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
                         </svg>
                     </div>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                    <h3 class="text-center text-2xl font-bold text-gray-900 dark:text-white mb-3">
                         Belum Ada Berita
                     </h3>
-                    <p class="text-gray-500 dark:text-neutral-400 text-lg">
+                    <p class="text-center text-gray-500 dark:text-neutral-400 text-lg">
                         Berita dan informasi akan segera hadir. Silakan cek kembali nanti.
                     </p>
                 </div>

@@ -35,7 +35,7 @@
         }
 
         .gradient-bg-contact {
-            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+            background: linear-gradient(135deg, #4338ca 0%, #4244b1ff 50%, #4a54afff 100%);
         }
 
         .info-badge {
@@ -61,13 +61,13 @@
     </style>
 
     <section id="contact"
-        class="scroll-mt-14 py-20 bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
+        class="scroll-mt-14 py-20 bg-gradient-to-br from-gray-50 via-indigo-50 to-gray-100 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
         <div class="container mx-auto px-4 max-w-6xl">
 
             {{-- Header --}}
             <div class="text-center mb-12">
                 <span
-                    class="inline-block px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-semibold mb-4">
+                    class="inline-block px-4 py-2 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-full text-sm font-semibold mb-4">
                     📞 Hubungi Kami
                 </span>
                 <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-neutral-100 mb-4">
@@ -86,7 +86,7 @@
                     <div class="p-10 md:p-12 flex flex-col justify-center relative overflow-hidden">
                         {{-- Decorative Elements --}}
                         <div
-                            class="absolute top-0 right-0 w-40 h-40 bg-blue-100 dark:bg-blue-900/20 rounded-full blur-3xl opacity-50">
+                            class="absolute top-0 right-0 w-40 h-40 bg-indigo-100 dark:bg-indigo-900/20 rounded-full blur-3xl opacity-50">
                         </div>
                         <div
                             class="absolute bottom-0 left-0 w-32 h-32 bg-purple-100 dark:bg-purple-900/20 rounded-full blur-3xl opacity-50">
@@ -94,9 +94,10 @@
 
                         <div class="relative z-10">
                             <div
-                                class="inline-flex items-center gap-2 mb-6 px-4 py-2 bg-blue-50 dark:bg-blue-900/30 rounded-full">
+                                class="inline-flex items-center gap-2 mb-6 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 rounded-full">
                                 <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">Online 24/7</span>
+                                <span class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Online
+                                    24/7</span>
                             </div>
 
                             <h3 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white leading-tight">
@@ -122,8 +123,8 @@
                                 </div>
                                 <div class="flex items-center gap-3">
                                     <div
-                                        class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none"
+                                        class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -148,7 +149,7 @@
                         </div>
                     </div>
 
-                    {{-- Right Side - Contact Info --}}
+                    {{-- Right Side - Contact Info ubah ke warna indigo --}}
                     <div
                         class="relative gradient-bg-contact text-white p-10 md:p-12 flex items-center justify-center overflow-hidden">
                         {{-- Diagonal Stripe Effect --}}
@@ -162,7 +163,7 @@
                             {{-- Phone Icon --}}
                             <div
                                 class="phone-icon inline-flex items-center justify-center w-24 h-24 bg-white dark:bg-neutral-100 rounded-full mb-6 float-animation">
-                                <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor"
+                                <svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
@@ -203,9 +204,9 @@
                 <div class="bg-white dark:bg-neutral-900 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
                     <div class="flex items-center gap-4">
                         <div
-                            class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                            class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
                                 </path>
@@ -216,7 +217,7 @@
                         <div>
                             <p class="text-sm text-gray-500 dark:text-gray-400">Alamat Kantor</p>
                             <a href="{{ $contact->map ?? 'Jl. S. Parman No.1 Kota Palangka Raya' }}"
-                                class="font-semibold text-gray-900 dark:text-white hover:text-blue-400"
+                                class="font-semibold text-gray-900 dark:text-white hover:text-indigo-400"
                                 target="_blank">Palangka Raya</a>
                         </div>
                     </div>

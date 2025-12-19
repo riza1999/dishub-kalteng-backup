@@ -8,7 +8,7 @@
             object-fit: cover;
             object-position: top center;
             /* object-fit: contain;
-                            background: rgba(0, 0, 0, 0.4); */
+                                    background: rgba(0, 0, 0, 0.4); */
         }
     </style>
 @endpush
@@ -20,10 +20,10 @@
             <div class="text-center mb-8 md:mb-12">
                 <div class="inline-block">
                     <span
-                        class="text-blue-600 dark:text-blue-400 font-semibold text-sm uppercase tracking-wider">Publikasi</span>
+                        class="text-indigo-600 dark:text-indigo-400 font-semibold text-sm uppercase tracking-wider">Publikasi</span>
                     <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mt-2 mb-3">Berita Terbaru
                     </h2>
-                    <div class="h-1 w-20 bg-gradient-to-r from-blue-600 to-blue-400 mx-auto rounded-full"></div>
+                    <div class="h-1 w-20 bg-gradient-to-r from-indigo-600 to-indigo-400 mx-auto rounded-full"></div>
                 </div>
                 <p class="text-gray-600 dark:text-neutral-300 mt-4 max-w-2xl mx-auto text-sm md:text-base px-4">
                     Temukan informasi dan berita terkini seputar transportasi dan perhubungan di Kalimantan Tengah
@@ -36,7 +36,7 @@
                 {{-- 🔹 BERITA UTAMA --}}
                 <div class="col-span-1 md:col-span-2 lg:col-span-2">
                     <div
-                        class="bg-gradient-to-br from-blue-50 to-white dark:from-neutral-800 dark:to-neutral-900 rounded-xl md:rounded-2xl p-4 md:p-6 shadow-lg h-full flex flex-col justify-between">
+                        class="bg-gradient-to-br from-indigo-50 to-white dark:from-neutral-800 dark:to-neutral-900 rounded-xl md:rounded-2xl p-4 md:p-6 shadow-lg h-full flex flex-col justify-between">
 
                         {{-- Tab Header --}}
                         <div class="flex gap-2 md:gap-3 mb-4 md:mb-6">
@@ -86,7 +86,7 @@
                                                     <div
                                                         class="absolute top-3 md:top-4 right-3 md:right-4 bg-white/90 dark:bg-neutral-800/90 backdrop-blur-sm rounded-lg px-2 md:px-3 py-1.5 md:py-2 text-center shadow-lg">
                                                         <div
-                                                            class="text-xl md:text-2xl font-bold text-blue-600 dark:text-blue-400 leading-none">
+                                                            class="text-xl md:text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-none">
                                                             {{ $item->created_at->format('d') }}
                                                         </div>
                                                         <div
@@ -122,7 +122,7 @@
                                                     </div>
 
                                                     <h3
-                                                        class="text-lg md:text-xl font-bold text-gray-900 dark:text-white mb-3 line-clamp-2 group-hover/card:text-blue-600 dark:group-hover/card:text-blue-400 transition-colors">
+                                                        class="text-lg md:text-xl font-bold text-gray-900 dark:text-white mb-3 line-clamp-2 group-hover/card:text-indigo-600 dark:group-hover/card:text-indigo-400 transition-colors">
                                                         <a
                                                             href="{{ route('blog.show', $item->slug) }}">{{ $item->title }}</a>
                                                     </h3>
@@ -133,7 +133,7 @@
                                                     </p>
 
                                                     <a href="{{ route('blog.show', $item->slug) }}"
-                                                        class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold text-sm hover:gap-3 transition-all group/link">
+                                                        class="inline-flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:gap-3 transition-all group/link">
                                                         Baca Selengkapnya
                                                         <svg class="w-4 h-4 transform group-hover/link:translate-x-1 transition-transform"
                                                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,7 +150,7 @@
 
                             {{-- Navigasi --}}
                             <button
-                                class="swiper-button-prev-news absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 rounded-full shadow-xl opacity-80 hover:opacity-100 transition-all duration-300 hover:scale-110 flex items-center justify-center">
+                                class="swiper-button-prev-news absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 bg-white dark:bg-neutral-800 text-indigo-600 dark:text-indigo-400 rounded-full shadow-xl opacity-80 hover:opacity-100 transition-all duration-300 hover:scale-110 flex items-center justify-center">
                                 <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -158,7 +158,7 @@
                                 </svg>
                             </button>
                             <button
-                                class="swiper-button-next-news absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 rounded-full shadow-xl opacity-80 hover:opacity-100 transition-all duration-300 hover:scale-110 flex items-center justify-center">
+                                class="swiper-button-next-news absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 md:w-12 md:h-12 bg-white dark:bg-neutral-800 text-indigo-600 dark:text-indigo-400 rounded-full shadow-xl opacity-80 hover:opacity-100 transition-all duration-300 hover:scale-110 flex items-center justify-center">
                                 <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -178,14 +178,15 @@
 
                         {{-- Header --}}
                         <div
-                            class="flex items-center justify-between mb-4 md:mb-6 pb-3 border-b-2 border-blue-600 dark:border-blue-400">
+                            class="flex items-center justify-between mb-4 md:mb-6 pb-3 border-b-2 border-indigo-600 dark:border-indigo-400">
                             <h3
                                 class="text-base md:text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                <span class="w-1 md:w-1.5 h-5 md:h-6 bg-blue-600 dark:bg-blue-400 rounded-full"></span>
+                                <span
+                                    class="w-1 md:w-1.5 h-5 md:h-6 bg-indigo-600 dark:bg-indigo-400 rounded-full"></span>
                                 Berita Lainnya
                             </h3>
                             <a href="{{ route('blog.index') }}"
-                                class="text-blue-600 dark:text-blue-400 hover:underline text-xs md:text-sm font-medium">
+                                class="text-indigo-600 dark:text-indigo-400 hover:underline text-xs md:text-sm font-medium">
                                 Lihat Semua
                             </a>
                         </div>
@@ -194,11 +195,11 @@
                         <div class="space-y-3 md:space-y-4 overflow-y-auto custom-scrollbar flex-1 max-h-[420px]">
                             @forelse($otherNews as $index => $item)
                                 <article
-                                    class="group/item flex gap-3 md:gap-4 p-2 md:p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-neutral-700/50 transition-all duration-300 cursor-pointer border border-transparent hover:border-blue-200 dark:hover:border-blue-800">
+                                    class="group/item flex gap-3 md:gap-4 p-2 md:p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-neutral-700/50 transition-all duration-300 cursor-pointer border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800">
                                     {{-- Number --}}
                                     <div class="flex-shrink-0 relative">
                                         <div
-                                            class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-gradient-to-br from-blue-600 to-blue-400 text-white flex items-center justify-center font-bold text-sm md:text-base shadow-md">
+                                            class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-gradient-to-br from-indigo-600 to-indigo-400 text-white flex items-center justify-center font-bold text-sm md:text-base shadow-md">
                                             {{ $index + 1 }}
                                         </div>
                                         @if ($item->is_pinned)
@@ -225,7 +226,7 @@
                                     {{-- Content --}}
                                     <div class="flex-1 min-w-0">
                                         <h4
-                                            class="font-semibold text-sm md:text-base text-gray-900 dark:text-white line-clamp-2 mb-2 group-hover/item:text-blue-600 dark:group-hover/item:text-blue-400 transition-colors">
+                                            class="font-semibold text-sm md:text-base text-gray-900 dark:text-white line-clamp-2 mb-2 group-hover/item:text-indigo-600 dark:group-hover/item:text-indigo-400 transition-colors">
                                             <a href="{{ route('blog.show', $item->slug) }}">{{ $item->title }}</a>
                                         </h4>
 
@@ -261,7 +262,7 @@
                         {{-- CTA --}}
                         <div class="mt-4 pt-4 border-t border-gray-200 dark:border-neutral-700">
                             <a href="{{ route('blog.index') }}"
-                                class="block w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white text-center px-6 py-3 rounded-xl font-semibold text-sm md:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
+                                class="block w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white text-center px-6 py-3 rounded-xl font-semibold text-sm md:text-base shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
                                 <span class="flex items-center justify-center gap-2">
                                     Jelajahi Semua Berita
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -365,7 +366,7 @@
         <style>
             /* 🔵 Tombol Tab */
             .tab-btn {
-                @apply bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md;
+                @apply bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-md;
             }
 
             .tab-btn.active {
@@ -378,7 +379,7 @@
             }
 
             .swiper-pagination-news .swiper-pagination-bullet-active {
-                @apply w-6 md:w-8 bg-blue-600 dark:bg-blue-400 rounded-full;
+                @apply w-6 md:w-8 bg-indigo-600 dark:bg-indigo-400 rounded-full;
                 transition: width 0.3s ease;
             }
 
@@ -398,11 +399,11 @@
             }
 
             .custom-scrollbar::-webkit-scrollbar-thumb {
-                @apply bg-blue-400 dark:bg-blue-600 rounded-full;
+                @apply bg-indigo-400 dark:bg-indigo-600 rounded-full;
             }
 
             .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                @apply bg-blue-500 dark:bg-blue-500;
+                @apply bg-indigo-500 dark:bg-indigo-500;
             }
 
             /* 🔹 Keyboard Glow Indicators */

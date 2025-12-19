@@ -174,22 +174,22 @@
             transition: all 0.3s ease;
         }
 
-       /* ==== MAKE DESKTOP NAV BUTTONS TRANSPARENT ==== */
-.swiper-button-prev-hero,
-.swiper-button-next-hero {
-    background: rgba(255,255,255,0.15) !important;
-    backdrop-filter: blur(6px);
-    box-shadow: none !important;
-    border: 1px solid rgba(255,255,255,0.35);
-    color: white !important;
-}
+        /* ==== MAKE DESKTOP NAV BUTTONS TRANSPARENT ==== */
+        .swiper-button-prev-hero,
+        .swiper-button-next-hero {
+            background: rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(6px);
+            box-shadow: none !important;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: white !important;
+        }
 
-.swiper-button-prev-hero:hover,
-.swiper-button-next-hero:hover {
-    background: rgba(59,130,246,0.65) !important;
-    border-color: rgba(59,130,246,0.9);
-    transform: translateY(-50%) scale(1.1);
-}
+        .swiper-button-prev-hero:hover,
+        .swiper-button-next-hero:hover {
+            background: rgba(59, 130, 246, 0.65) !important;
+            border-color: rgba(59, 130, 246, 0.9);
+            transform: translateY(-50%) scale(1.1);
+        }
 
 
         .swiper-button-prev-hero.swiper-button-disabled,
@@ -260,7 +260,7 @@
 
                                     <div class="flex flex-wrap gap-4 pt-2">
                                         <a href="{{ route('blog.show', $slider->slug) }}"
-                                            class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white px-4 py-2 sm:px-8 sm:py-4 rounded-xl font-semibold shadow-lg hover:-translate-y-1 transition">
+                                            class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-indigo-500 text-white px-4 py-2 sm:px-8 sm:py-4 rounded-xl font-semibold shadow-lg hover:-translate-y-1 transition">
                                             Baca Selengkapnya
                                         </a>
 

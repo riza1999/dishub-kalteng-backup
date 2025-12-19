@@ -14,13 +14,13 @@
             {{-- Section Header --}}
             <div class="text-center mb-16 fade-up">
                 <div class="inline-block">
-                    <span class="text-blue-600 dark:text-blue-400 font-semibold text-sm uppercase tracking-wider">
-                Profil Pimpinan
-            </span>
+                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold text-sm uppercase tracking-wider">
+                        Profil Pimpinan
+                    </span>
                     <h2 class="text-4xl font-bold text-gray-900 dark:text-white mt-2 mb-3">
                         Sambutan Kepala Dinas
                     </h2>
-                    <div class="h-1 w-20 bg-gradient-to-r from-blue-600 to-blue-400 mx-auto rounded-full"></div>
+                    <div class="h-1 w-20 bg-gradient-to-r from-indigo-600 to-indigo-400 mx-auto rounded-full"></div>
                 </div>
                 <p class="text-gray-600 dark:text-neutral-300 mt-4 max-w-2xl mx-auto">
                     Dinas Perhubungan Provinsi Kalimantan Tengah
@@ -90,7 +90,8 @@
                         @endif
                     </div>
 
-                    <button id="toggle-btn" class="mt-4 text-blue-600 dark:text-blue-400 font-semibold hover:underline">
+                    <button id="toggle-btn"
+                        class="mt-4 text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
                         Baca Selengkapnya
                     </button>
 
@@ -148,6 +149,8 @@
                 transform-style: preserve-3d;
                 transition: box-shadow .45s ease, transform .45s ease;
                 will-change: transform;
+                background: rgba(248, 245, 245, 0.76);
+                ;
             }
 
             .sambutan-card:hover {

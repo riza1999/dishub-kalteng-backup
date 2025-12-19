@@ -53,13 +53,13 @@
     </style>
 
     <section id="visi-misi"
-        class="scroll-mt-14 py-20 bg-gradient-to-br from-blue-50 via-white to-blue-50
+        class="scroll-mt-14 py-20 bg-gradient-to-br from-indigo-50 via-white to-indigo-50
         dark:from-neutral-900 dark:via-neutral-950 dark:to-neutral-900 relative overflow-hidden">
 
         {{-- Decorative Background --}}
         <div class="absolute inset-0 opacity-5 dark:opacity-10">
-            <div class="absolute top-20 left-20 w-72 h-72 bg-blue-400 rounded-full blur-3xl"></div>
-            <div class="absolute bottom-20 right-20 w-96 h-96 bg-purple-400 rounded-full blur-3xl"></div>
+            <div class="absolute top-20 left-20 w-72 h-72 bg-indigo-400 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 right-20 w-96 h-96 bg-indigo-400 rounded-full blur-3xl"></div>
         </div>
 
         <div class="container mx-auto max-w-6xl px-4 relative z-10">
@@ -67,8 +67,8 @@
             {{-- Header Section --}}
             <div class="text-center mb-16 animate-fade-in-up">
                 <span
-                    class="inline-block px-4 py-2 bg-blue-100 dark:bg-blue-900/30
-                    text-blue-600 dark:text-blue-400 rounded-full text-sm font-semibold mb-4">
+                    class="inline-block px-4 py-2 bg-indigo-100 dark:bg-indigo-900/30
+                    text-indigo-600 dark:text-indigo-400 rounded-full text-sm font-semibold mb-4">
                     🎯 Visi & Misi Kami
                 </span>
                 <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
@@ -84,9 +84,9 @@
                 {{-- VISI Card --}}
                 <div
                     class="vision-card bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl
-                    overflow-hidden border border-blue-100 dark:border-neutral-700 animate-fade-in-up">
+                    overflow-hidden border border-indigo-100 dark:border-neutral-700 animate-fade-in-up">
                     {{-- Header with Gradient --}}
-                    <div class="bg-gradient-to-r from-blue-600 to-blue-500 p-6">
+                    <div class="bg-gradient-to-r from-indigo-600 to-indigo-500 p-6">
                         <div class="flex items-center gap-4">
                             <div
                                 class="float-icon w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl
@@ -103,7 +103,7 @@
                             </div>
                             <div>
                                 <h3 class="text-2xl font-bold text-white">VISI</h3>
-                                <p class="text-blue-100 text-sm">Pandangan Masa Depan</p>
+                                <p class="text-indigo-100 text-sm">Pandangan Masa Depan</p>
                             </div>
                         </div>
                     </div>
@@ -113,7 +113,7 @@
                         <div class="relative">
                             <div
                                 class="absolute -left-2 top-0 bottom-0 w-1
-                                bg-gradient-to-b from-blue-600 to-purple-600 rounded-full">
+                                bg-gradient-to-b from-indigo-600 to-indigo-600 rounded-full">
                             </div>
 
                             <p class="text-gray-700 dark:text-gray-300 leading-relaxed pl-6 text-lg">
@@ -123,19 +123,19 @@
 
                         {{-- Decorative Lines --}}
                         <div class="mt-6 flex gap-2">
-                            <div class="flex-1 h-2 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
-                            <div class="flex-1 h-2 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full"></div>
-                            <div class="flex-1 h-2 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full"></div>
+                            <div class="flex-1 h-2 bg-gradient-to-r from-indigo-700 to-indigo-500 rounded-full"></div>
+                            <div class="flex-1 h-2 bg-gradient-to-r from-indigo-700 to-indigo-500 rounded-full"></div>
+                            <div class="flex-1 h-2 bg-gradient-to-r from-indigo-700 to-indigo-500 rounded-full"></div>
                         </div>
                     </div>
                 </div>
 
                 {{-- MISI Card --}}
                 <div class="mission-card bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl
-                    overflow-hidden border border-purple-100 dark:border-neutral-700 animate-fade-in-up"
+                    overflow-hidden border border-indigo-100 dark:border-neutral-700 animate-fade-in-up"
                     style="animation-delay: 0.2s;">
                     {{-- Header with Gradient --}}
-                    <div class="bg-gradient-to-r from-purple-600 to-purple-500 p-6">
+                    <div class="bg-gradient-to-r from-indigo-600 to-indigo-500 p-6">
                         <div class="flex items-center gap-4">
                             <div class="float-icon w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl
                                 flex items-center justify-center border border-white/30"
@@ -148,7 +148,7 @@
                             </div>
                             <div>
                                 <h3 class="text-2xl font-bold text-white">MISI</h3>
-                                <p class="text-purple-100 text-sm">Langkah Strategis</p>
+                                <p class="text-indigo-100 text-sm">Langkah Strategis</p>
                             </div>
                         </div>
                     </div>
@@ -160,7 +160,7 @@
                                 <li class="mission-item flex items-start gap-4 p-4 rounded-xl transition-all">
                                     <div
                                         class="flex-shrink-0 w-10 h-10
-                                        bg-gradient-to-br from-blue-500 to-purple-500
+                                        bg-gradient-to-br from-indigo-500 to-indigo-500
                                         rounded-xl flex items-center justify-center shadow-lg">
                                         <span class="text-white font-bold">{{ $index + 1 }}</span>
                                     </div>
@@ -183,7 +183,7 @@
             <div class="mt-12 text-center animate-fade-in-up" style="animation-delay: 0.4s;">
                 <a href="#contact"
                     class="inline-flex items-center gap-3 bg-gradient-to-r
-                    from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700
+                    from-indigo-600 to-indigo-600 hover:from-indigo-700 hover:to-indigo-700
                     text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-xl
                     hover:shadow-2xl transition-all transform hover:scale-105">
                     <span>Hubungi Kami</span>

@@ -90,62 +90,76 @@
     </style>
 
     <section id="gallery"
-        class="scroll-mt-14 py-20 bg-gradient-to-br from-gray-50 to-blue-50 dark:from-neutral-900 dark:to-neutral-800">
+        class="scroll-mt-14 py-20 bg-gradient-to-br from-gray-50 to-indigo-50
+    dark:from-neutral-900 dark:to-neutral-800">
+
         <div class="container mx-auto px-4 max-w-7xl">
 
-            {{-- Header --}}
+            {{-- HEADER --}}
             <div class="text-center mb-16">
                 <span
-                    class="inline-block px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full text-sm font-semibold mb-4">
-                    📸 Galeri Kami
+                    class="inline-block px-4 py-2 bg-indigo-100 dark:bg-indigo-900/30
+                text-indigo-600 dark:text-indigo-400 rounded-full text-sm font-semibold mb-4">
+                    📸 Galeri
                 </span>
+
                 <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-neutral-100 mb-4">
                     Dokumentasi & Aktivitas
                 </h2>
+
                 <p class="text-gray-600 dark:text-neutral-400 max-w-2xl mx-auto text-lg">
-                    Lihat berbagai kegiatan dan momen penting dari Dinas Perhubungan
+                    Dokumentasi Kegiatan dan Aktivitas Resmi
+                </p>
+                <p class="text-gray-600 dark:text-neutral-400 max-w-2xl mx-auto text-lg">
+                    Dinas Perhubungan Provinsi Kalimantan Tengah
                 </p>
             </div>
 
-            {{-- Tabs --}}
+            {{-- TABS --}}
             <div class="flex justify-center mb-12">
-                <div class="inline-flex bg-white dark:bg-neutral-800 rounded-xl shadow-lg p-2 gap-2">
+                <div
+                    class="inline-flex bg-white dark:bg-neutral-800
+                rounded-xl shadow-md border border-gray-100 dark:border-neutral-700
+                p-2 gap-2">
+
                     <button onclick="showGalleryTab('photos')" id="photosTab"
-                        class="tab-button active px-8 py-3 rounded-lg font-semibold text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-700 transition-all">
+                        class="tab-button active px-6 py-2.5 rounded-lg
+                    font-semibold text-gray-700 dark:text-neutral-300
+                    hover:bg-gray-50 dark:hover:bg-neutral-700 transition">
                         📷 Foto
                     </button>
+
                     <button onclick="showGalleryTab('videos')" id="videosTab"
-                        class="tab-button px-8 py-3 rounded-lg font-semibold text-gray-700 dark:text-neutral-300 hover:bg-gray-50 dark:hover:bg-neutral-700 transition-all">
+                        class="tab-button px-6 py-2.5 rounded-lg
+                    font-semibold text-gray-700 dark:text-neutral-300
+                    hover:bg-gray-50 dark:hover:bg-neutral-700 transition">
                         🎥 Video
                     </button>
                 </div>
             </div>
 
-            {{-- 📷 FOTO --}}
-            <div id="photosContent" class="fade-in">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+            {{-- ================= FOTO ================= --}}
+            <div id="photosContent">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
                     @forelse ($photos as $photo)
                         @php $image = $photo->images->first(); @endphp
                         @if ($image)
                             <div
-                                class="gallery-card bg-white dark:bg-neutral-800 rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl">
-                                <div class="relative w-full h-64 overflow-hidden rounded-lg">
-                                    {{-- background blur --}}
-                                    <img src="{{ asset('storage/' . ltrim($image->file, '/')) }}"
-                                        class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60"
-                                        alt="{{ $photo->title }}">
+                                class="bg-white dark:bg-neutral-800
+                            rounded-xl shadow-md border border-gray-100 dark:border-neutral-700
+                            overflow-hidden hover:shadow-lg transition-shadow">
 
-                                    {{-- foreground utama --}}
+                                <div class="relative aspect-video bg-gray-100 dark:bg-neutral-700">
                                     <img src="{{ asset('storage/' . ltrim($image->file, '/')) }}"
-                                        class="relative z-10 w-full h-full object-contain" alt="{{ $photo->title }}">
+                                        class="w-full h-full object-cover" alt="{{ $photo->title }}">
                                 </div>
 
-
-                                <div class="p-6">
-                                    <h4
-                                        class="text-xl font-bold text-gray-900 dark:text-neutral-100 mb-2 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                                <div class="p-5">
+                                    <h4 class="text-base font-semibold text-gray-900 dark:text-neutral-100 mb-1">
                                         {{ $photo->title }}
                                     </h4>
+
                                     <div class="flex items-center text-gray-500 dark:text-neutral-400 text-sm">
                                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
@@ -158,97 +172,127 @@
                             </div>
                         @endif
                     @empty
-                        <p class="text-gray-500 dark:text-neutral-400 col-span-2 text-center">Belum ada foto.</p>
+                        <p class="col-span-3 text-center text-gray-500 dark:text-neutral-400">
+                            Belum ada dokumentasi foto.
+                        </p>
                     @endforelse
+
                 </div>
 
                 <div class="text-center mt-12">
                     <a href="{{ route('gallery.foto') }}"
-                        class="gradient-btn inline-flex items-center gap-2 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all transform hover:scale-105">
+                        class="inline-flex items-center gap-2
+                    px-6 py-3 rounded-xl
+                    border border-indigo-600 text-indigo-600
+                    font-semibold hover:bg-indigo-50 dark:hover:bg-indigo-900/20
+                    transition">
                         Lihat Semua Foto
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
                     </a>
                 </div>
             </div>
 
-            {{-- 🎥 VIDEO --}}
+            {{-- ================= VIDEO ================= --}}
             <div id="videosContent" class="hidden">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
                     @forelse ($videos as $video)
                         @php $file = $video->images->first(); @endphp
                         <div
-                            class="gallery-card bg-white dark:bg-neutral-800 rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl">
-                            <div class="video-container">
+                            class="bg-white dark:bg-neutral-800
+                        rounded-xl shadow-md border border-gray-100 dark:border-neutral-700
+                        overflow-hidden hover:shadow-lg transition-shadow">
+
+                            <div class="relative aspect-video bg-black">
                                 @if ($file && $file->embed_url)
-                                    {{-- Video Embed --}}
-                                    <iframe src="{{ $file->embed_url }}" title="{{ $video->title }}" frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    <iframe src="{{ $file->embed_url }}" class="absolute inset-0 w-full h-full"
                                         allowfullscreen></iframe>
                                 @elseif ($file && $file->file)
-                                    @php
-                                        $url = asset('storage/' . ltrim($file->file, '/'));
-                                        $ext = strtolower(pathinfo($file->file, PATHINFO_EXTENSION));
-                                        $mime = match ($ext) {
-                                            'mp4' => 'video/mp4',
-                                            'mov' => 'video/quicktime',
-                                            'webm' => 'video/webm',
-                                            'avi' => 'video/x-msvideo',
-                                            default => 'video/mp4',
-                                        };
-                                    @endphp
-                                    {{-- Video Lokal --}}
-                                    <video controls preload="metadata" playsinline class="w-full h-full bg-black">
-                                        <source src="{{ $url }}" type="{{ $mime }}">
-                                        Browser Anda tidak mendukung video tag.
+                                    <video controls class="absolute inset-0 w-full h-full">
+                                        <source src="{{ asset('storage/' . ltrim($file->file, '/')) }}">
                                     </video>
                                 @else
                                     <div
-                                        class="w-full h-full bg-gray-200 dark:bg-neutral-700 flex items-center justify-center text-sm text-gray-500 dark:text-neutral-300">
+                                        class="absolute inset-0 flex items-center justify-center
+                                    text-gray-400 text-sm">
                                         Video tidak tersedia
                                     </div>
                                 @endif
                             </div>
 
-                            <div class="p-6">
-                                <h4
-                                    class="text-xl font-bold text-gray-900 dark:text-neutral-100 mb-2 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                            <div class="p-5">
+                                <h4 class="text-base font-semibold text-gray-900 dark:text-neutral-100 mb-1">
                                     {{ $video->title }}
                                 </h4>
+
                                 <div
-                                    class="flex items-center justify-between text-sm text-gray-500 dark:text-neutral-400">
-                                    <div class="flex items-center">
-                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
-                                        {{ $video->created_at->translatedFormat('d F Y') }}
-                                    </div>
-                                    <span class="text-blue-600 dark:text-blue-400 font-semibold">▶ Tonton</span>
+                                    class="flex items-center justify-between
+                                text-sm text-gray-500 dark:text-neutral-400">
+                                    <span>{{ $video->created_at->translatedFormat('d F Y') }}</span>
+                                    <span class="text-indigo-600 dark:text-indigo-400 font-medium">
+                                        Tonton
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <p class="text-gray-500 dark:text-neutral-400 col-span-2 text-center">Belum ada video.</p>
+                        <p class="col-span-3 text-center text-gray-500 dark:text-neutral-400">
+                            Belum ada dokumentasi video.
+                        </p>
                     @endforelse
+
                 </div>
 
                 <div class="text-center mt-12">
                     <a href="{{ route('gallery.video') }}"
-                        class="gradient-btn inline-flex items-center gap-2 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all transform hover:scale-105">
+                        class="inline-flex items-center gap-2
+                    px-6 py-3 rounded-xl
+                    border border-indigo-600 text-indigo-600
+                    font-semibold hover:bg-indigo-50 dark:hover:bg-indigo-900/20
+                    transition">
                         Lihat Semua Video
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
                     </a>
                 </div>
             </div>
+
         </div>
+
+        {{-- SCRIPT TAB --}}
+        <script>
+            function showGalleryTab(tab) {
+                const photosTab = document.getElementById('photosTab');
+                const videosTab = document.getElementById('videosTab');
+                const photosContent = document.getElementById('photosContent');
+                const videosContent = document.getElementById('videosContent');
+
+                if (tab === 'photos') {
+                    photosTab.classList.add('active');
+                    videosTab.classList.remove('active');
+                    photosContent.classList.remove('hidden');
+                    videosContent.classList.add('hidden');
+                } else {
+                    videosTab.classList.add('active');
+                    photosTab.classList.remove('active');
+                    videosContent.classList.remove('hidden');
+                    photosContent.classList.add('hidden');
+                }
+            }
+        </script>
+
+        {{-- TAB STYLE --}}
+        <style>
+            .tab-button.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+            .dark .tab-button.active {
+                background: rgba(37, 99, 235, .2);
+                color: #93c5fd;
+            }
+        </style>
+
     </section>
+
 
     <script>
         function showGalleryTab(tab) {
