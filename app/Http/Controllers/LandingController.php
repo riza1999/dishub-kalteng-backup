@@ -7,6 +7,7 @@ use App\Models\ContactInfo;
 use App\Models\Gallery;
 use App\Models\ProfileOrganization;
 use App\Models\SocialLink;
+use App\Models\StrukturPejabat;
 
 class LandingController extends Controller
 {
@@ -81,6 +82,9 @@ class LandingController extends Controller
 
             // 🚀 Social Link
             'socials' => SocialLink::where('is_active', true)->orderBy('order')->take(5)->get(),
+
+            // Struktur Organisasi
+            'struktur' => StrukturPejabat::orderBy('level')->orderBy('urutan')->get()->groupBy('level'),
         ]);
     }
 }

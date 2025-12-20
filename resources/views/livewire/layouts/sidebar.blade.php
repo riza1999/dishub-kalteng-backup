@@ -132,16 +132,16 @@
                                     stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="3" />
                                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33
-                                                                             1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51
-                                                                             1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06
-                                                                             a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09
-                                                                             a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06
-                                                                             a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33
-                                                                             1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09
-                                                                             a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06
-                                                                             a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82
-                                                                             1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09
-                                                                             a1.65 1.65 0 0 0-1.51 1z" />
+                                                                                     1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51
+                                                                                     1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06
+                                                                                     a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09
+                                                                                     a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06
+                                                                                     a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33
+                                                                                     1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09
+                                                                                     a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06
+                                                                                     a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82
+                                                                                     1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09
+                                                                                     a1.65 1.65 0 0 0-1.51 1z" />
                                 </svg>
                                 Setting Logo
                             </a>
@@ -156,11 +156,28 @@
                                 <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24"
                                     height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                     stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <circle cx="12" cy="12" r="6" />
+                                    <circle cx="12" cy="12" r="2" />
+                                </svg>
+                                Sambutan & Visi Misi
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('superadmin.strukturorganisasi.index') }}"
+                                class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg
+                {{ request()->routeIs('superadmin.strukturorganisasi.*')
+                    ? 'bg-gray-100 text-gray-800 dark:bg-neutral-700 dark:text-white'
+                    : 'text-gray-800 hover:bg-gray-100 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200' }}">
+                                <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24"
+                                    height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 21h18" />
                                     <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
                                     <path d="M9 9h.01M15 9h.01M9 13h6" />
                                 </svg>
-                                Profile Organization
+                                Profile Organisasi
                             </a>
                         </li>
 

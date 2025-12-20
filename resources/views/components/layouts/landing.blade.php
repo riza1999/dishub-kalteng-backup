@@ -213,6 +213,12 @@
                         </a>
                     </div>
                     <div class="hs-dropdown relative">
+                        <a href="/#structure"
+                            class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
+                            Struktur Organisasi
+                        </a>
+                    </div>
+                    <div class="hs-dropdown relative">
                         <a href="/#visi-misi"
                             class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
                             VISI-MISI

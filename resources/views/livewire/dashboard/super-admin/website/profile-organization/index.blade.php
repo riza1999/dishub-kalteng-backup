@@ -2,7 +2,7 @@
 
 <div>
     <x-card>
-        <h1 class="text-2xl font-bold text-center mb-6">Profil Organisasi — Pengaturan</h1>
+        <h1 class="text-2xl font-bold text-center mb-6">Pengaturan Sambutan dan Visi Misi</h1>
 
         {{-- NOTIF --}}
         @if (session()->has('success'))

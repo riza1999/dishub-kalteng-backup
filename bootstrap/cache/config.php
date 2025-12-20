@@ -109,24 +109,24 @@
   array (
     'paths' => 
     array (
-      0 => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\resources\\views',
+      0 => 'C:\\laragon\\www\\dishub-kalteng-production\\resources\\views',
     ),
-    'compiled' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\framework\\views',
+    'compiled' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\framework\\views',
   ),
   'app' => 
   array (
     'name' => 'DINAS PERHUBUNGAN PROVINSI KALIMANTAN TENGAH',
-    'env' => 'local',
-    'debug' => true,
-    'url' => 'http://localhost',
+    'env' => 'production',
+    'debug' => false,
+    'url' => 'http://tall-egov_dishubkalteng.test',
     'frontend_url' => 'http://localhost:3000',
     'asset_url' => NULL,
     'timezone' => 'Asia/Jakarta',
-    'locale' => 'en',
-    'fallback_locale' => 'en',
-    'faker_locale' => 'en_US',
+    'locale' => 'id',
+    'fallback_locale' => 'id',
+    'faker_locale' => 'id_ID',
     'cipher' => 'AES-256-CBC',
-    'key' => 'base64:njpaNv8eIvnIsQVktor33psYIIvXQl2Mr1YWZ4Qtm1U=',
+    'key' => 'base64:WE25km/6FcoGMyoQeh01aTIVpg2IHh7ALUJXI4bl8wE=',
     'previous_keys' => 
     array (
     ),
@@ -273,8 +273,8 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\framework/cache/data',
-        'lock_path' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\framework/cache/data',
+        'path' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\framework/cache/data',
+        'lock_path' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\framework/cache/data',
       ),
       'memcached' => 
       array (
@@ -456,7 +456,7 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\app/private',
+        'root' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\app/private',
         'serve' => true,
         'throw' => false,
         'report' => false,
@@ -464,8 +464,8 @@
       'public' => 
       array (
         'driver' => 'local',
-        'root' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\app/public',
-        'url' => 'http://localhost/storage',
+        'root' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\app/public',
+        'url' => 'http://tall-egov_dishubkalteng.test/storage',
         'visibility' => 'public',
         'throw' => false,
         'report' => false,
@@ -486,13 +486,13 @@
     ),
     'links' => 
     array (
-      'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\public\\storage' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\app/public',
+      'C:\\laragon\\www\\dishub-kalteng-production\\public\\storage' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\app/public',
     ),
   ),
   'livewire' => 
   array (
     'class_namespace' => 'App\\Livewire',
-    'view_path' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\resources\\views/livewire',
+    'view_path' => 'C:\\laragon\\www\\dishub-kalteng-production\\resources\\views/livewire',
     'layout' => 'components.layouts.app',
     'lazy_placeholder' => NULL,
     'temporary_file_upload' => 
@@ -556,14 +556,14 @@
       'single' => 
       array (
         'driver' => 'single',
-        'path' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\logs/laravel.log',
+        'path' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\logs/laravel.log',
         'level' => 'debug',
         'replace_placeholders' => true,
       ),
       'daily' => 
       array (
         'driver' => 'daily',
-        'path' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\logs/laravel.log',
+        'path' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\logs/laravel.log',
         'level' => 'debug',
         'days' => 14,
         'replace_placeholders' => true,
@@ -628,7 +628,7 @@
       ),
       'emergency' => 
       array (
-        'path' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\logs/laravel.log',
+        'path' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\logs/laravel.log',
       ),
     ),
   ),
@@ -647,7 +647,7 @@
         'username' => NULL,
         'password' => NULL,
         'timeout' => NULL,
-        'local_domain' => 'localhost',
+        'local_domain' => 'tall-egov_dishubkalteng.test',
       ),
       'ses' => 
       array (
@@ -706,7 +706,7 @@
       'theme' => 'default',
       'paths' => 
       array (
-        0 => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\resources\\views/vendor/mail',
+        0 => 'C:\\laragon\\www\\dishub-kalteng-production\\resources\\views/vendor/mail',
       ),
     ),
   ),
@@ -843,7 +843,7 @@
     'lifetime' => 120,
     'expire_on_close' => false,
     'encrypt' => false,
-    'files' => 'D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\framework/sessions',
+    'files' => 'C:\\laragon\\www\\dishub-kalteng-production\\storage\\framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'store' => NULL,

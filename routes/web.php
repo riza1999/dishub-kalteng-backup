@@ -26,9 +26,14 @@ use App\Livewire\Dashboard\SuperAdmin\Users\Index;
 // Website
 use App\Livewire\Dashboard\SuperAdmin\Website\Contact\Edit as ContactEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\Logo\Index as LogoIndex;
+// Profile Organization visi misi
 use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Create as ProfileOrganizationCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Edit as ProfileOrganizationEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Index as ProfileOrganizationIndex;
+// Struktur Pejabat (Organisasi)
+use App\Livewire\Dashboard\SuperAdmin\Website\StrukturPejabat\Index as StrukturPejabatIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\StrukturPejabat\Edit as StrukturPejabatEdit;
+// media sosial
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
@@ -100,6 +105,12 @@ Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:superadmin'])
         Route::get('index', ProfileOrganizationIndex::class)->name('index');
         Route::get('create', ProfileOrganizationCreate::class)->name('create');
         Route::get('{encrypted_id}/edit', ProfileOrganizationEdit::class)->name('edit');
+    });
+
+    // Struktur Pejabat (Organisasi)
+    Route::prefix('superadmin/strukturorganisasi')->name('superadmin.strukturorganisasi.')->group(function () {
+        Route::get('index', StrukturPejabatIndex::class)->name('index');
+        Route::get('{encrypted_id}/edit', StrukturPejabatEdit::class)->name('edit');
     });
 
     // Gallery

@@ -26,13 +26,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      '/livewire/livewire.js' => 
+      '/livewire/livewire.min.js' => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::1aFKGG9ThuyaYqeg',
+            '_route' => 'generated::XcHZcQYGt94vVD2P',
           ),
           1 => NULL,
           2 => 
@@ -52,7 +52,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::7cniqE9nBNrzNAUq',
+            '_route' => 'generated::t7DgC4akmQ4aFGTC',
           ),
           1 => NULL,
           2 => 
@@ -91,7 +91,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::yubT1v6KwZw3qTUB',
+            '_route' => 'generated::QjjuOYcGEjGkxfKC',
           ),
           1 => NULL,
           2 => 
@@ -365,6 +365,26 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/superadmin/strukturorganisasi/index' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'superadmin.strukturorganisasi.index',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/superadmin/gallery/index' => 
       array (
         0 => 
@@ -568,7 +588,7 @@ app('router')->setCompiledRoutes(
     ),
     2 => 
     array (
-      0 => '{^(?|/livewire/preview\\-file/([^/]++)(*:39)|/blog/([^/]++)(*:60)|/galery/([^/]++)(*:83)|/s(?|uperadmin/(?|users/([^/]++)/edit(*:127)|blog/([^/]++)/edit(*:153)|profileorganization/([^/]++)/edit(*:194)|gallery/([^/]++)/edit(*:223)|sociallink/([^/]++)/edit(*:255))|torage/(.*)(*:275))|/admin/blog/([^/]++)/edit(*:309))/?$}sDu',
+      0 => '{^(?|/livewire/preview\\-file/([^/]++)(*:39)|/blog/([^/]++)(*:60)|/galery/([^/]++)(*:83)|/s(?|uperadmin/(?|users/([^/]++)/edit(*:127)|blog/([^/]++)/edit(*:153)|profileorganization/([^/]++)/edit(*:194)|s(?|trukturorganisasi/([^/]++)/edit(*:237)|ociallink/([^/]++)/edit(*:268))|gallery/([^/]++)/edit(*:298))|torage/(.*)(*:318))|/admin/blog/([^/]++)/edit(*:352))/?$}sDu',
     ),
     3 => 
     array (
@@ -710,13 +730,13 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      223 => 
+      237 => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'superadmin.gallery.edit',
+            '_route' => 'superadmin.strukturorganisasi.edit',
           ),
           1 => 
           array (
@@ -733,7 +753,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      255 => 
+      268 => 
       array (
         0 => 
         array (
@@ -756,7 +776,30 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      275 => 
+      298 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'superadmin.gallery.edit',
+          ),
+          1 => 
+          array (
+            0 => 'encrypted_id',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      318 => 
       array (
         0 => 
         array (
@@ -779,7 +822,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      309 => 
+      352 => 
       array (
         0 => 
         array (
@@ -848,19 +891,19 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::1aFKGG9ThuyaYqeg' => 
+    'generated::XcHZcQYGt94vVD2P' => 
     array (
       'methods' => 
       array (
         0 => 'GET',
         1 => 'HEAD',
       ),
-      'uri' => 'livewire/livewire.js',
+      'uri' => 'livewire/livewire.min.js',
       'action' => 
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
-        'as' => 'generated::1aFKGG9ThuyaYqeg',
+        'as' => 'generated::XcHZcQYGt94vVD2P',
       ),
       'fallback' => false,
       'defaults' => 
@@ -876,7 +919,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::7cniqE9nBNrzNAUq' => 
+    'generated::t7DgC4akmQ4aFGTC' => 
     array (
       'methods' => 
       array (
@@ -888,7 +931,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
-        'as' => 'generated::7cniqE9nBNrzNAUq',
+        'as' => 'generated::t7DgC4akmQ4aFGTC',
       ),
       'fallback' => false,
       'defaults' => 
@@ -959,7 +1002,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::yubT1v6KwZw3qTUB' => 
+    'generated::QjjuOYcGEjGkxfKC' => 
     array (
       'methods' => 
       array (
@@ -984,11 +1027,11 @@ app('router')->setCompiledRoutes(
                         $exception = $e->getMessage();
                     }
 
-                    return response(\\Illuminate\\Support\\Facades\\View::file(\'D:\\\\Code\\\\laragon\\\\www\\\\tall-dishub-kalteng\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Configuration\'.\'/../resources/health-up.blade.php\', [
+                    return response(\\Illuminate\\Support\\Facades\\View::file(\'C:\\\\laragon\\\\www\\\\dishub-kalteng-production\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Configuration\'.\'/../resources/health-up.blade.php\', [
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
-                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000007780000000000000000";}}',
-        'as' => 'generated::yubT1v6KwZw3qTUB',
+                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"000000000000076e0000000000000000";}}',
+        'as' => 'generated::QjjuOYcGEjGkxfKC',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1729,6 +1772,88 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'superadmin.strukturorganisasi.index' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'superadmin/strukturorganisasi/index',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'block.ip',
+          2 => 'auth',
+          3 => 'redirect.wrongrole',
+          4 => 'role:superadmin',
+        ),
+        'uses' => 'App\\Livewire\\Dashboard\\SuperAdmin\\Website\\StrukturPejabat\\Index@__invoke',
+        'controller' => 'App\\Livewire\\Dashboard\\SuperAdmin\\Website\\StrukturPejabat\\Index',
+        'as' => 'superadmin.strukturorganisasi.index',
+        'namespace' => NULL,
+        'prefix' => '/superadmin/strukturorganisasi',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'superadmin.strukturorganisasi.edit' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'superadmin/strukturorganisasi/{encrypted_id}/edit',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'block.ip',
+          2 => 'auth',
+          3 => 'redirect.wrongrole',
+          4 => 'role:superadmin',
+        ),
+        'uses' => 'App\\Livewire\\Dashboard\\SuperAdmin\\Website\\StrukturPejabat\\Edit@__invoke',
+        'controller' => 'App\\Livewire\\Dashboard\\SuperAdmin\\Website\\StrukturPejabat\\Edit',
+        'as' => 'superadmin.strukturorganisasi.edit',
+        'namespace' => NULL,
+        'prefix' => '/superadmin/strukturorganisasi',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'superadmin.gallery.index' => 
     array (
       'methods' => 
@@ -2272,13 +2397,13 @@ app('router')->setCompiledRoutes(
       'uri' => 'storage/{path}',
       'action' => 
       array (
-        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:3:{s:4:"disk";s:5:"local";s:6:"config";a:5:{s:6:"driver";s:5:"local";s:4:"root";s:59:"D:\\Code\\laragon\\www\\tall-dishub-kalteng\\storage\\app/private";s:5:"serve";b:1;s:5:"throw";b:0;s:6:"report";b:0;}s:12:"isProduction";b:0;}s:8:"function";s:323:"function (\\Illuminate\\Http\\Request $request, string $path) use ($disk, $config, $isProduction) {
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:3:{s:4:"disk";s:5:"local";s:6:"config";a:5:{s:6:"driver";s:5:"local";s:4:"root";s:60:"C:\\laragon\\www\\dishub-kalteng-production\\storage\\app/private";s:5:"serve";b:1;s:5:"throw";b:0;s:6:"report";b:0;}s:12:"isProduction";b:1;}s:8:"function";s:323:"function (\\Illuminate\\Http\\Request $request, string $path) use ($disk, $config, $isProduction) {
                     return (new \\Illuminate\\Filesystem\\ServeFile(
                         $disk,
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000077b0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000007710000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,
