@@ -7,11 +7,14 @@
     {{-- 🔹 Profil Pimpinan / Organisasi --}}
     @include('landing.sections.profile')
 
+    {{-- 🔹 Data Dinas --}}
+    @include('landing.sections.data-dinas')
+
     {{-- Visi & Misi --}}
     @include('landing.sections.visi-misi')
 
     {{-- 🔹 Struktur Organisasi --}}
-    @include('landing.sections.structure')
+    {{-- @include('landing.sections.structure') --}}
 
     {{-- 🔹 Publikasi (Berita, Foto, Video) --}}
     @include('landing.sections.announcement')

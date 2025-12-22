@@ -33,6 +33,11 @@ use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Index as Profi
 // Struktur Pejabat (Organisasi)
 use App\Livewire\Dashboard\SuperAdmin\Website\StrukturPejabat\Index as StrukturPejabatIndex;
 use App\Livewire\Dashboard\SuperAdmin\Website\StrukturPejabat\Edit as StrukturPejabatEdit;
+
+// Profile DInas
+use App\Livewire\Dashboard\SuperAdmin\Website\ProfileDinas\Index as ProfileDinasIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProfileDinas\Create as ProfileDinasCreate;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProfileDinas\Edit as ProfileDinasEdit;
 // media sosial
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
@@ -113,6 +118,12 @@ Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:superadmin'])
         Route::get('{encrypted_id}/edit', StrukturPejabatEdit::class)->name('edit');
     });
 
+    // Pejabat Profile
+    Route::prefix('superadmin/profiledinas')->name('superadmin.profiledinas.')->group(function () {
+        Route::get('index', ProfileDinasIndex::class)->name('index');
+        Route::get('create', ProfileDinasCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', ProfileDinasEdit::class)->name('edit');
+    });
     // Gallery
     Route::prefix('superadmin/gallery')->name('superadmin.gallery.')->group(function () {
         Route::get('index', GaleryIndex::class)->name('index');

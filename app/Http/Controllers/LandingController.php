@@ -8,6 +8,8 @@ use App\Models\Gallery;
 use App\Models\ProfileOrganization;
 use App\Models\SocialLink;
 use App\Models\StrukturPejabat;
+use App\Models\ProfileDinas;
+use App\Models\StrukturOrganisasi;
 
 class LandingController extends Controller
 {
@@ -85,6 +87,11 @@ class LandingController extends Controller
 
             // Struktur Organisasi
             'struktur' => StrukturPejabat::orderBy('level')->orderBy('urutan')->get()->groupBy('level'),
+
+            // Profile Dinas
+            'profilDinas' => ProfileDinas::where('is_active', true)->orderBy('urutan')->get(),
+
+            'strukturorganisasi' => StrukturOrganisasi::where('is_active', true)->first(),
         ]);
     }
 }

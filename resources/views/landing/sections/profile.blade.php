@@ -15,7 +15,7 @@
             <div class="text-center mb-16 fade-up">
                 <div class="inline-block">
                     <span class="text-indigo-600 dark:text-indigo-400 font-semibold text-sm uppercase tracking-wider">
-                        Profil Pimpinan
+                       Sambutan
                     </span>
                     <h2 class="text-4xl font-bold text-gray-900 dark:text-white mt-2 mb-3">
                         Sambutan Kepala Dinas

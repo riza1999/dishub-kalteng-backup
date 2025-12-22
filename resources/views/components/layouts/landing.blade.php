@@ -206,18 +206,41 @@
                     class="hidden md:flex items-center justify-center gap-x-10 uppercase text-sm font-semibold px-6 lg:px-10 py-3">
                     <a href="{{ route('landing') }}"
                         class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">Beranda</a>
-                    <div class="hs-dropdown relative">
+
+                        <div class="hs-dropdown relative">
+                        <button type="button"
+                            class="hs-dropdown-toggle flex items-center gap-x-2 hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
+                            PROFILE
+                            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 transition-transform"
+                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div
+                            class="hs-dropdown-menu hidden z-10 mt-2 w-48 bg-white shadow-md rounded-lg p-2 dark:bg-neutral-800">
+                            <a href="/#profile"
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700 dark:text-neutral-200">
+                                SAMBUTAN
+                            </a>
+                            <a href="/#dinas"
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700 dark:text-neutral-200">
+                                PROFILE DINAS
+                            </a>
+                        </div>
+                    </div>
+                    {{-- <div class="hs-dropdown relative">
                         <a href="/#profile"
                             class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
                             Profile
                         </a>
-                    </div>
-                    <div class="hs-dropdown relative">
+                    </div> --}}
+                    {{-- <div class="hs-dropdown relative">
                         <a href="/#structure"
                             class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
                             Struktur Organisasi
                         </a>
-                    </div>
+                    </div> --}}
                     <div class="hs-dropdown relative">
                         <a href="/#visi-misi"
                             class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
