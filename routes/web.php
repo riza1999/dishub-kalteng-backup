@@ -93,6 +93,8 @@ Route::middleware(['block.ip', 'throttle:public'])->group(function () {
     // produk Hukum
     Route::get('/produk-hukum', [ProdukHukumController::class, 'index'])
     ->name('produk.hukum.index');
+    Route::get('/produk-hukum/ajax', [ProdukHukumController::class, 'ajax'])
+    ->name('produk.hukum.ajax');
     Route::get('/produk-hukum/{slug}' , [ProdukHukumController::class, 'show'])->name('produk.hukum.detail');
 
     // kinerja dan prestasi

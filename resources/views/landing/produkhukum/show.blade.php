@@ -22,7 +22,7 @@
             {{-- BREADCRUMB & BACK BUTTON --}}
             <div class="mb-6">
                 <a href="{{ route('produk.hukum.index') }}"
-                   class="inline-flex items-center gap-2 text-sm text-indigo-600 hover:underline mb-4">
+                   class="inline-flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-300 hover:underline mb-4">
                     ← Kembali ke Produk Hukum
                 </a>
             </div>
@@ -91,7 +91,7 @@
                                 @if($produk->file_pdf)
                                     <a href="{{ asset('storage/'.$produk->file_pdf) }}"
                                        target="_blank"
-                                       class="inline-flex items-center gap-2 text-sm text-indigo-600 font-semibold hover:underline">
+                                       class="inline-flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-300 font-semibold hover:underline">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                         </svg>
@@ -145,7 +145,7 @@
                                         </span>
 
                                         <a href="{{ route('produk.hukum.detail', $relasi->dokumenAsal->slug) }}"
-                                           class="text-sm font-medium text-indigo-600 hover:underline">
+                                           class="text-sm font-medium text-indigo-600 dark:text-indigo-300 hover:underline">
                                             {{ $relasi->dokumenAsal->judul }}
                                             <span class="text-gray-500">({{ $relasi->dokumenAsal->tahun_terbit }})</span>
                                         </a>

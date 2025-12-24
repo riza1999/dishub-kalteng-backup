@@ -47,7 +47,7 @@
                         @forelse ($kinerjas as $item)
                             <div class="bg-white dark:bg-neutral-800 rounded-xl shadow p-5 flex flex-col justify-between">
                                 <div>
-                                    <span class="text-xs text-indigo-600 font-semibold">
+                                    <span class="text-xs text-indigo-600 dark:text-indigo-200 font-semibold">
                                         Tahun {{ $item->tahun }}
                                     </span>
 
@@ -65,7 +65,7 @@
                                 <a href="{{ asset('storage/'.$item->file_pdf) }}"
                                    target="_blank"
                                    class="mt-4 inline-flex items-center justify-center gap-2 text-sm font-semibold
-                                          text-indigo-600 border border-indigo-600 rounded-lg px-4 py-2 hover:bg-indigo-600 hover:text-white transition">
+                                          text-indigo-600 border border-indigo-600 dark:text-gray-300 rounded-lg px-4 py-2 hover:bg-indigo-600 hover:text-white transition">
                                     Unduh Dokumen
                                 </a>
                             </div>

@@ -128,7 +128,7 @@
 
                 {{-- CONTENT (WYSIWYG OUTPUT) --}}
                 <div class="wysiwyg">
-                    {!! $maklumat->isi !!}
+                    {!! $maklumat?->isi !!}
                 </div>
 
                 {{-- PDF --}}
@@ -165,11 +165,10 @@
 
                         <div class="flex items-start gap-5">
                             <div
-                                class="w-14 h-14 rounded-2xl bg-indigo-100
-                                       text-indigo-600 dark:bg-indigo-950
+                                class="w-14 h-14 rounded-2xl bg-indigo-700
+                                       text-indigo-600 dark:bg-indigo-600
                                        dark:text-indigo-400 flex items-center
-                                       justify-center text-2xl"
-                            >
+                                       justify-center text-2xl">
                                 📄
                             </div>
 
@@ -192,7 +191,7 @@
                                     href="{{ asset('storage/'.$item->file_pdf) }}"
                                     target="_blank"
                                     class="inline-flex items-center gap-3
-                                           text-sm font-semibold text-indigo-600
+                                           text-sm font-semibold text-gray-600 dark:text-white
                                            border border-indigo-600 rounded-xl
                                            px-5 py-2.5 hover:bg-indigo-600
                                            hover:text-white transition"

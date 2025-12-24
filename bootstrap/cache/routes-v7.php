@@ -32,7 +32,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::i7CseGPILgiXq7R9',
+            '_route' => 'generated::ngCbj7xbLbo0a6ep',
           ),
           1 => NULL,
           2 => 
@@ -52,7 +52,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::j3CUSrvHu6wtTJm6',
+            '_route' => 'generated::6fgvgnYFZzDEpteU',
           ),
           1 => NULL,
           2 => 
@@ -91,7 +91,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::9gyLQ0HpKjuRvPAk',
+            '_route' => 'generated::DuTugXQbG0z3vO9l',
           ),
           1 => NULL,
           2 => 
@@ -192,6 +192,26 @@ app('router')->setCompiledRoutes(
           0 => 
           array (
             '_route' => 'produk.hukum.index',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/produk-hukum/ajax' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'produk.hukum.ajax',
           ),
           1 => NULL,
           2 => 
@@ -1272,7 +1292,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::i7CseGPILgiXq7R9' => 
+    'generated::ngCbj7xbLbo0a6ep' => 
     array (
       'methods' => 
       array (
@@ -1284,7 +1304,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@returnJavaScriptAsFile',
-        'as' => 'generated::i7CseGPILgiXq7R9',
+        'as' => 'generated::ngCbj7xbLbo0a6ep',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1300,7 +1320,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::j3CUSrvHu6wtTJm6' => 
+    'generated::6fgvgnYFZzDEpteU' => 
     array (
       'methods' => 
       array (
@@ -1312,7 +1332,7 @@ app('router')->setCompiledRoutes(
       array (
         'uses' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
         'controller' => 'Livewire\\Mechanisms\\FrontendAssets\\FrontendAssets@maps',
-        'as' => 'generated::j3CUSrvHu6wtTJm6',
+        'as' => 'generated::6fgvgnYFZzDEpteU',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1383,7 +1403,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::9gyLQ0HpKjuRvPAk' => 
+    'generated::DuTugXQbG0z3vO9l' => 
     array (
       'methods' => 
       array (
@@ -1411,8 +1431,8 @@ app('router')->setCompiledRoutes(
                     return response(\\Illuminate\\Support\\Facades\\View::file(\'D:\\\\Code\\\\laragon\\\\www\\\\dishub-kalteng\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Configuration\'.\'/../resources/health-up.blade.php\', [
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
-                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000007780000000000000000";}}',
-        'as' => 'generated::9gyLQ0HpKjuRvPAk',
+                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000007ee0000000000000000";}}',
+        'as' => 'generated::DuTugXQbG0z3vO9l',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1686,6 +1706,45 @@ app('router')->setCompiledRoutes(
         array (
         ),
         'as' => 'produk.hukum.index',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'produk.hukum.ajax' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'produk-hukum/ajax',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'block.ip',
+          2 => 'throttle:public',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ProdukHukumController@ajax',
+        'controller' => 'App\\Http\\Controllers\\ProdukHukumController@ajax',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'produk.hukum.ajax',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3515,7 +3574,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000077b0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000007f10000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,

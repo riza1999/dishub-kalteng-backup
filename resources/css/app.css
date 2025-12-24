@@ -279,3 +279,56 @@ animation: gradient-move 15s ease infinite;
     animation: shimmer 3s ease-in-out infinite;
     pointer-events: none;
 }
+
+/* ==============================
+   QUILL DARK MODE FIX
+============================== */
+
+/* Container editor */
+.dark .ql-container {
+    background-color: #262626; /* neutral-800 */
+    color: #e5e7eb; /* gray-200 */
+    border-color: #404040; /* neutral-700 */
+}
+
+/* Area text */
+.dark .ql-editor {
+    color: #e5e7eb;
+}
+
+/* Placeholder */
+.dark .ql-editor.ql-blank::before {
+    color: #9ca3af; /* gray-400 */
+}
+
+/* Toolbar */
+.dark .ql-toolbar {
+    background-color: #171717; /* neutral-900 */
+    border-color: #404040;
+}
+
+/* Toolbar buttons */
+.dark .ql-toolbar .ql-stroke {
+    stroke: #e5e7eb;
+}
+.dark .ql-toolbar .ql-fill {
+    fill: #e5e7eb;
+}
+.dark .ql-toolbar .ql-picker {
+    color: #e5e7eb;
+}
+
+/* Active / hover */
+.dark .ql-toolbar button:hover,
+.dark .ql-toolbar button.ql-active {
+    background-color: #404040; /* neutral-700 */
+}
+
+/* Dropdown */
+.dark .ql-picker-options {
+    background-color: #171717;
+    border-color: #404040;
+}
+.dark .ql-picker-item {
+    color: #e5e7eb;
+}

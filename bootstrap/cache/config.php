@@ -118,7 +118,7 @@
     'name' => 'DINAS PERHUBUNGAN PROVINSI KALIMANTAN TENGAH',
     'env' => 'local',
     'debug' => true,
-    'url' => '',
+    'url' => 'http://dishub-kalteng.test',
     'frontend_url' => 'http://localhost:3000',
     'asset_url' => NULL,
     'timezone' => 'Asia/Jakarta',
@@ -465,7 +465,7 @@
       array (
         'driver' => 'local',
         'root' => 'D:\\Code\\laragon\\www\\dishub-kalteng\\storage\\app/public',
-        'url' => '/storage',
+        'url' => 'http://dishub-kalteng.test/storage',
         'visibility' => 'public',
         'throw' => false,
         'report' => false,
@@ -647,7 +647,7 @@
         'username' => NULL,
         'password' => NULL,
         'timeout' => NULL,
-        'local_domain' => NULL,
+        'local_domain' => 'dishub-kalteng.test',
       ),
       'ses' => 
       array (

@@ -15,30 +15,32 @@
     </section>
 
     {{-- 🟢 CONTENT --}}
-    <section class="py-16 bg-gray-50 dark:bg-neutral-900">
+    <section class="py-16 bg-gray-50 dark:bg-neutral-900"
+        x-data="produkHukumAjax()">
+
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            {{-- FILTER (optional, aman kalau belum dipakai) --}}
-            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-                <input type="text" name="q" value="{{ request('q') }}"
+            {{-- FILTER (AJAX, TANPA TOMBOL) --}}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+
+                <input type="text"
+                    x-model.debounce.500ms="q"
                     placeholder="Cari judul / nomor..."
                     class="rounded-lg border px-4 py-2 text-sm
                            border-gray-300 dark:border-neutral-700
                            bg-white dark:bg-neutral-800">
 
-                <select name="tahun"
+                <select x-model="tahun"
                     class="rounded-lg border px-4 py-2 text-sm
                            border-gray-300 dark:border-neutral-700
                            bg-white dark:bg-neutral-800">
                     <option value="">Semua Tahun</option>
                     @foreach ($tahunList as $th)
-                        <option value="{{ $th }}" @selected(request('tahun') == $th)>
-                            {{ $th }}
-                        </option>
+                        <option value="{{ $th }}">{{ $th }}</option>
                     @endforeach
                 </select>
 
-                <select name="bentuk"
+                <select x-model="bentuk"
                     class="rounded-lg border px-4 py-2 text-sm
                            border-gray-300 dark:border-neutral-700
                            bg-white dark:bg-neutral-800">
@@ -48,77 +50,77 @@
                     <option value="peraturandprd">Peraturan DPRD</option>
                 </select>
 
-                <button class="rounded-lg bg-indigo-600 text-white text-sm font-semibold px-4 py-2 hover:bg-indigo-700">
-                    Terapkan
-                </button>
-            </form>
+                {{-- placeholder biar grid 4 kolom tetap rapi --}}
+                <div></div>
+            </div>
 
             {{-- GRID PRODUK HUKUM --}}
-            @if ($items->count())
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    @foreach ($items as $item)
-                        @php
-                            $status = $item->statusBadge();
-                        @endphp
+            <div id="produk-hukum-grid" x-html="html">
+                @if ($items->count())
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        @foreach ($items as $item)
+                            @php $status = $item->statusBadge(); @endphp
 
-                        <a href="{{ route('produk.hukum.detail', $item->slug) }}"
-                           class="group block rounded-2xl overflow-hidden
-                                  bg-white dark:bg-neutral-800
-                                  shadow hover:shadow-2xl transition-all
-                                  transform hover:-translate-y-2">
+                            <a href="{{ route('produk.hukum.detail', $item->slug) }}"
+                               class="group block rounded-2xl overflow-hidden
+                                      bg-white dark:bg-neutral-800
+                                      shadow hover:shadow-2xl transition-all
+                                      transform hover:-translate-y-2">
 
-                            {{-- HEADER CARD --}}
-                            <div class="p-4 border-b dark:border-neutral-700">
-                                <span class="inline-block text-xs font-semibold px-2 py-1 rounded
-                                    @if($status['color'] === 'green') bg-green-100 text-green-700
-                                    @elseif($status['color'] === 'yellow') bg-yellow-100 text-yellow-700
-                                    @elseif($status['color'] === 'red') bg-red-100 text-red-700
-                                    @else bg-gray-100 text-gray-700 @endif">
-                                    {{ $status['label'] }}
-                                </span>
-                            </div>
-
-                            {{-- BODY --}}
-                            <div class="p-4 space-y-3">
-                                <h3 class="font-semibold text-sm md:text-base line-clamp-3 text-gray-800 dark:text-white">
-                                    {{ $item->judul }}
-                                </h3>
-
-                                <div class="text-xs text-gray-500 dark:text-neutral-400 space-y-1">
-                                    <div>Nomor: {{ $item->nomor_peraturan ?? '-' }}</div>
-                                    <div>Tahun: {{ $item->tahun_terbit ?? '-' }}</div>
-                                    <div>Bentuk: {{ strtoupper($item->bentuk_peraturan) }}</div>
+                                {{-- HEADER CARD --}}
+                                <div class="p-4 border-b dark:border-neutral-700">
+                                    <span class="inline-block text-xs font-semibold px-2 py-1 rounded
+                                        @if($status['color'] === 'green') bg-green-100 text-green-700
+                                        @elseif($status['color'] === 'yellow') bg-yellow-100 text-yellow-700
+                                        @elseif($status['color'] === 'red') bg-red-100 text-red-700
+                                        @else bg-gray-100 text-gray-700 @endif">
+                                        {{ $status['label'] }}
+                                    </span>
                                 </div>
-                            </div>
 
-                            {{-- FOOTER --}}
-                            <div class="px-4 pb-4 text-xs text-indigo-600 font-semibold group-hover:underline">
-                                Lihat Detail →
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
+                                {{-- BODY --}}
+                                <div class="p-4 space-y-3">
+                                    <h3 class="font-semibold text-sm md:text-base line-clamp-3 text-gray-800 dark:text-white">
+                                        {{ $item->judul }}
+                                    </h3>
 
-                {{-- PAGINATION --}}
-                <div class="mt-12">
-                    {{ $items->links('vendor.pagination.tailwind') }}
-                </div>
-            @else
-                {{-- EMPTY STATE --}}
-                <div class="text-center py-20">
-                    <svg class="mx-auto h-20 w-20 text-gray-300 dark:text-neutral-600 mb-4"
-                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                            d="M9 13h6m-6 4h6M5 7h14M5 17h14" />
-                    </svg>
-                    <p class="text-gray-500 dark:text-neutral-400 text-lg">
-                        Belum ada produk hukum tersedia.
-                    </p>
-                </div>
-            @endif
+                                    <div class="text-xs text-gray-500 dark:text-neutral-400 space-y-1">
+                                        <div>Nomor: {{ $item->nomor_peraturan ?? '-' }}</div>
+                                        <div>Tahun: {{ $item->tahun_terbit ?? '-' }}</div>
+                                        <div>Bentuk: {{ strtoupper($item->bentuk_peraturan) }}</div>
+                                    </div>
+                                </div>
+
+                                {{-- FOOTER --}}
+                                <div class="px-4 pb-4 text-xs text-indigo-600 dark:text-indigo-300 font-semibold group-hover:underline">
+                                    Lihat Detail →
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+
+                    {{-- PAGINATION --}}
+                    <div class="mt-12">
+                        {{ $items->links('vendor.pagination.tailwind') }}
+                    </div>
+                @else
+                    {{-- EMPTY STATE --}}
+                    <div class="text-center py-20">
+                        <svg class="mx-auto h-20 w-20 text-gray-300 dark:text-neutral-600 mb-4"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M9 13h6m-6 4h6M5 7h14M5 17h14" />
+                        </svg>
+                        <p class="text-gray-500 dark:text-neutral-400 text-lg">
+                            Belum ada produk hukum tersedia.
+                        </p>
+                    </div>
+                @endif
+            </div>
         </div>
     </section>
 
+    {{-- STYLE --}}
     <style>
         .line-clamp-3 {
             display: -webkit-box;
@@ -127,4 +129,43 @@
             overflow: hidden;
         }
     </style>
+
+    {{-- AJAX SCRIPT --}}
+    <script>
+        function produkHukumAjax() {
+            return {
+                q: '',
+                tahun: '',
+                bentuk: '',
+                html: document.getElementById('produk-hukum-grid').innerHTML,
+
+                fetch(url = null) {
+                    const params = new URLSearchParams({
+                        q: this.q,
+                        tahun: this.tahun,
+                        bentuk: this.bentuk,
+                    });
+
+                    fetch(url ?? `{{ route('produk.hukum.ajax') }}?${params}`)
+                        .then(res => res.text())
+                        .then(html => this.html = html);
+                },
+
+                init() {
+                    this.$watch('q', () => this.fetch());
+                    this.$watch('tahun', () => this.fetch());
+                    this.$watch('bentuk', () => this.fetch());
+
+                    // AJAX pagination
+                    document.addEventListener('click', e => {
+                        const link = e.target.closest('.pagination a');
+                        if (link) {
+                            e.preventDefault();
+                            this.fetch(link.href);
+                        }
+                    });
+                }
+            }
+        }
+    </script>
 </x-layouts.landing>
