@@ -29,7 +29,14 @@
                 document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
             }
         })();
+
+        @supports(padding: env(safe - area - inset - bottom)) {
+            .mobile - safe {
+                padding - bottom: env(safe - area - inset - bottom);
+            }
+        }
     </script>
+
     <style>
         /* ======================================================
    HEADER TRANSPARAN (SAAT DI HERO)
@@ -110,6 +117,11 @@
                 backdrop-filter 0.3s ease,
                 border-color 0.3s ease;
         }
+
+        body.menu-open #scrollTopBtn,
+        body.menu-open div.fixed.bottom-6.left-6 {
+            display: none !important;
+        }
     </style>
 
 
@@ -120,221 +132,178 @@
 <body class="bg-gray-50 dark:bg-neutral-900 text-gray-800 dark:text-neutral-200 scroll-smooth">
 
     <!-- ========== HEADER FIXED ========== -->
-    <header id="mainHeader"
-        class="sticky top-0 inset-x-0 z-50 w-full header-solid border-b border-gray-200 dark:border-neutral-700 transition-all duration-300">
+    <!-- ========== HEADER FIXED ========== -->
+    <header id="mainHeader" class="sticky top-0 inset-x-0 z-50 w-full header-solid transition-all duration-300"
+        x-data="{ open: false }" x-effect="document.body.classList.toggle('menu-open', open)">
 
+        <div class="container mx-auto px-4 md:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
 
-        <!-- FIX: gunakan container agar sama lebar dengan FOOTER -->
-        <div class="container mx-auto px-6 md:grid md:grid-cols-3">
-
-            <!-- Logo -->
-            <div
-                class="flex items-center justify-between md:justify-start px-6 py-4 border-b md:border-b-0 md:border-r border-gray-200 dark:border-neutral-700">
-                <a href="{{ route('landing') }}"
-                    class="flex items-center gap-3 font-bold text-lg text-gray-900 dark:text-white">
+                {{-- LOGO --}}
+                <a href="{{ route('landing') }}" class="flex items-center gap-3 font-bold text-white">
                     @if (setting('logo_main'))
                         <img src="{{ asset('storage/' . setting('logo_main')) }}"
-                            class="max-h-19 w-auto object-contain -my-2 -ml-6 bg-white p-2 rounded-xl shadow-sm">
+                            class="h-14 w-auto object-contain bg-white p-2 rounded-xl shadow-sm">
                     @else
-                        <div class="relative border-b border-white/10">
-                            <div class="container mx-auto">
-                                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                                    <div class="bg-white p-2 rounded-xl -ml-6">
-                                        <img src="{{ asset('images/logo-dishub.png') }}" alt="Dishub Logo"
-                                            class="h-14 w-auto object-contain">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <img src="{{ asset('images/logo-dishub.png') }}" alt="Dishub Logo"
+                            class="h-14 w-auto object-contain bg-white p-2 rounded-xl">
                     @endif
                 </a>
 
-                <!-- Mobile toggle -->
-                <div class="md:hidden">
-                    <button id="mobileToggle" type="button"
-                        class="hs-collapse-toggle size-9 flex justify-center items-center rounded-md border border-gray-200 dark:border-white text-white dark:text-white hover:bg-gray-100 dark:hover:bg-neutral-700"
-                        data-hs-collapse="#mobile-menu">
-                        <svg class="hs-collapse-open:hidden w-6 h-6" fill="none" stroke="currentColor">
-                            <path d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                        <svg class="hs-collapse-open:block hidden w-6 h-6" fill="none" stroke="currentColor">
-                            <path d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Kanan -->
-            <div class="col-span-2 flex flex-col">
-
-                <!-- Topbar -->
-                <div
-                    class="hidden md:flex justify-end items-center gap-6 px-6 py-2 text-sm text-gray-600 dark:text-neutral-300 border-b border-gray-200 dark:border-neutral-700">
-                    <div class="flex items-center gap-2 text-gray-300">
-                        <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                            <circle cx="12" cy="9" r="2.5" />
-                        </svg>
-                        <a href="{{ $contact->map ?? '#' }}"
-                            target="_blank">{{ $contact->address ?? 'Jl. S. Parman No.1 Kota Palangka Raya' }}</a>
-                    </div>
-
-                    <div class="flex items-center gap-2 text-gray-300">
-                        <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2"
-                            viewBox="0 0 24 24">
-                            <path
-                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.08 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12.81.37 1.61.72 2.34l.5 1a2 2 0 0 1-.45 2.18l-1.27 1.27a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.18-.45l1 .5c.73.35 1.53.6 2.34.72A2 2 0 0 1 22 16.92z" />
-                        </svg>
-                        <span>{{ $contact->phone ?? '(0536) 322123' }}</span>
-                    </div>
-
-                    <div class="flex items-center gap-2 text-gray-300">
-                        <svg class="w-4 h-4 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="2" y1="12" x2="22" y2="12"></line>
-                            <path d="M12 2a15.3 15.3 0 0 1 0 20"></path>
-                            <path d="M12 2a15.3 15.3 0 0 0 0 20"></path>
-                        </svg>
-                        <span>{{ $contact->web ?? 'dishub@kalteng.go.id' }}</span>
-                    </div>
-                </div>
-
-                <!-- Navbar -->
+                {{-- DESKTOP NAV --}}
                 <nav
-                    class="hidden md:flex items-center justify-center gap-x-10 uppercase text-sm font-semibold px-6 lg:px-10 py-3">
-                    <a href="{{ route('landing') }}"
-                        class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">Beranda</a>
+                    class="hidden lg:flex items-center
+           flex-nowrap
+           gap-x-4 lg:gap-x-8
+           uppercase
+           text-xs lg:text-sm
+           font-semibold
+           text-gray-200
+           whitespace-nowrap">
 
-                        <div class="hs-dropdown relative">
+                    <a href="{{ route('landing') }}" class="hover:text-indigo-300">Beranda</a>
+
+                    {{-- PROFILE --}}
+                    <div class="hs-dropdown relative">
                         <button type="button"
-                            class="hs-dropdown-toggle flex items-center gap-x-2 hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
+                            class="hs-dropdown-toggle flex items-center gap-x-2 hover:text-indigo-300">
                             PROFILE
-                            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 transition-transform"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 transition-transform" fill="none"
+                                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div
-                            class="hs-dropdown-menu hidden z-10 mt-2 w-48 bg-white shadow-md rounded-lg p-2 dark:bg-neutral-800">
+                            class="hs-dropdown-menu hidden z-10 mt-2
+         min-w-[14rem] max-w-[90vw]
+         right-0 left-auto
+         bg-white text-gray-700 shadow-md rounded-lg p-2
+         dark:bg-neutral-800 dark:text-white
+         overflow-hidden">
                             <a href="/#profile"
-                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700 dark:text-neutral-200">
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
                                 SAMBUTAN
                             </a>
                             <a href="/#dinas"
-                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700 dark:text-neutral-200">
-                                PROFILE DINAS
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
+                                Profil Dinas
+                            </a>
+                            <a href="{{ route('standar.maklumat.pelayanan.index') }}"
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
+                                MAKLUMAT & STANDAR PELAYANAN
                             </a>
                         </div>
                     </div>
-                    {{-- <div class="hs-dropdown relative">
-                        <a href="/#profile"
-                            class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
-                            Profile
-                        </a>
-                    </div> --}}
-                    {{-- <div class="hs-dropdown relative">
-                        <a href="/#structure"
-                            class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
-                            Struktur Organisasi
-                        </a>
-                    </div> --}}
-                    <div class="hs-dropdown relative">
-                        <a href="/#visi-misi"
-                            class="hs-dropdown-toggle flex items-center hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
-                            VISI-MISI
-                        </a>
-                    </div>
+
+                    <a href="/#visi-misi" class="hover:text-indigo-300">Visi-Misi</a>
+
+                    {{-- PUBLIKASI --}}
                     <div class="hs-dropdown relative">
                         <button type="button"
-                            class="hs-dropdown-toggle flex items-center gap-x-2 hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">
+                            class="hs-dropdown-toggle flex items-center gap-x-2 hover:text-indigo-300">
                             PUBLIKASI
-                            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 transition-transform"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            <svg class="hs-dropdown-open:rotate-180 w-4 h-4 transition-transform" fill="none"
+                                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
                         <div
-                            class="hs-dropdown-menu hidden z-10 mt-2 w-48 bg-white shadow-md rounded-lg p-2 dark:bg-neutral-800">
+                            class="hs-dropdown-menu hidden z-10 mt-2 w-48 bg-white text-gray-700 shadow-md rounded-lg p-2 dark:bg-neutral-800 dark:text-white">
                             <a href="/#announcement"
-                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700 dark:text-neutral-200">
-                                BERITA
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
+                                Berita
                             </a>
                             <a href="/#gallery"
-                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700 dark:text-neutral-200">
-                                GALERI
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
+                                Galeri
+                            </a>
+                            <a href="{{ route('produk.hukum.index') }}"
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
+                                PRODUK HUKUM
+                            </a>
+                            <a href="{{ route('kinerja.prestasi.index') }}"
+                                class="block px-3 py-2 text-sm rounded-md hover:bg-gray-100 dark:hover:bg-neutral-700">
+                                KINERJA & PRESTASI
                             </a>
                         </div>
                     </div>
-                    <a href="/#contact"
-                        class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300">Kontak</a>
-                    <a href="https://ppid.dishub.kalteng.go.id/posting/ppid/full/2"
-                        class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300"
-                        target="_blank">PPID</a>
-                    <a href="https://ppid.dishub.kalteng.go.id/posting/formulir/mohon"
-                        class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400 text-gray-300"
-                        target="_blank">Formulir Permohonan</a>
+
+                    <a href="/#contact" class="hover:text-indigo-300">Kontak</a>
+                    <a href="https://ppid.dishub.kalteng.go.id/posting/ppid/full/2" target="_blank"
+                        class="hover:text-indigo-300">PPID</a>
+                    <a href="https://ppid.dishub.kalteng.go.id/posting/formulir/mohon" target="_blank"
+                        class="hover:text-indigo-300 whitespace-nowrap">
+                        FORMULIR&nbsp;PERMOHONAN
+                    </a>
                 </nav>
+
+                {{-- MOBILE TOGGLE --}}
+                <button @click="open = !open"
+                    class="lg:hidden text-white border border-white/30 rounded-md p-2 focus:outline-none">
+                    <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg x-show="open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <path d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <!-- Mobile menu -->
-        <div id="mobile-menu" class="hs-collapse hidden transition-all duration-300 md:hidden">
-            <div
-                class="mobile-card bg-white dark:bg-neutral-900 dark:border dark:border-neutral-700 shadow-md rounded-lg mx-4 mt-2 p-4 flex flex-col space-y-3">
-                <!-- Beranda -->
-                <a href="{{ route('landing') }}" class="text-indigo-300 dark:text-blue-400">Beranda</a>
-                <!-- Profil Dropdown -->
-                <div class="hs-collapse-group">
-                    <a href="/#profile"
-                        class="hs-collapse-toggle w-full flex justify-between items-center font-medium dark:text-neutral-200">
-                        Profil
-                    </a>
-                </div>
-                <!-- Visi Misi Dropdown -->
-                <div class="hs-collapse-group">
-                    <a href="/#visi-misi"
-                        class="hs-collapse-toggle w-full flex justify-between items-center font-medium dark:text-neutral-200">
-                        Visi & Misi
-                    </a>
-                </div>
-                <!-- Publikasi Dropdown -->
-                <div class="hs-collapse-group">
-                    <button type="button"
-                        class="hs-collapse-toggle w-full flex justify-between items-center font-medium dark:text-neutral-200"
-                        data-hs-collapse="#mobile-publikasi">
-                        Publikasi
-                        <svg class="w-4 h-4 hs-collapse-open:rotate-180 transition-transform" fill="none"
-                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 15 6 6 6-6" />
-                        </svg>
-                    </button>
+        {{-- MOBILE MENU --}}
+        <div x-show="open" x-transition
+            class="md:hidden bg-white dark:bg-neutral-900 border-t border-gray-200 dark:border-neutral-700
+           max-h-[calc(100vh-80px)]
+           overflow-y-auto
+           overscroll-contain">
 
-                    <div id="mobile-publikasi" class="hs-collapse hidden pl-4 mt-2 space-y-2">
-                        <a href="/#announcement"
-                            class="block text-sm hover:text-indigo-300 dark:text-neutral-300 dark:hover:text-blue-400">Berita</a>
-                        <a href="/#gallery"
-                            class="block text-sm hover:text-indigo-300 dark:text-neutral-300 dark:hover:text-blue-400">Galeri</a>
+            <div class="px-6 py-4 space-y-4 text-sm font-medium mobile-safe text-gray-800 dark:text-neutral-200">
+
+                <a href="{{ route('landing') }}" @click="open=false" class="block">Beranda</a>
+                {{-- PUBLIKASI --}}
+                <div x-data="{ sub: false }">
+                    <button @click="sub = !sub" class="w-full flex justify-between items-center">
+                        Profile
+                        <span :class="{ 'rotate-180': sub }" class="transition-transform">⌄</span>
+                    </button>
+                    <div x-show="sub" x-transition class="pl-4 mt-2 space-y-2">
+                        <a href="/#profile" @click="open=false" class="block text-sm">Sambutan</a>
+                        <a href="/#dinas" @click="open=false" class="block text-sm">Profile Dinas</a>
+                        <a href="{{ route('standar.maklumat.pelayanan.index') }}" @click="open=false" class="block text-sm">Maklumat & Standar Pelayanan</a>
+                    </div>
+                </div>
+                <a href="/#visi-misi" @click="open=false" class="block">Visi & Misi</a>
+
+                {{-- PUBLIKASI --}}
+                <div x-data="{ sub: false }">
+                    <button @click="sub = !sub" class="w-full flex justify-between items-center">
+                        Publikasi
+                        <span :class="{ 'rotate-180': sub }" class="transition-transform">⌄</span>
+                    </button>
+                    <div x-show="sub" x-transition class="pl-4 mt-2 space-y-2">
+                        <a href="/#announcement" @click="open=false" class="block text-sm">Berita</a>
+                        <a href="/#gallery" @click="open=false" class="block text-sm">Galeri</a>
+                        <a href="{{ route('produk.hukum.index') }}" @click="open=false" class="block text-sm">Produk Hukum</a>
+                        <a href="{{ route('kinerja.prestasi.index') }}" @click="open=false" class="block text-sm">Prestasi & Kinerja</a>
                     </div>
                 </div>
 
-                <!-- Kontak -->
-                <a href="/#contact"
-                    class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400">Kontak</a>
-                {{-- PPID --}}
-                <a href="https://ppid.dishub.kalteng.go.id/posting/ppid/full/2"
-                    class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400">PPID</a>
-                {{-- PPID Pengaduan --}}
-                <a href="https://ppid.dishub.kalteng.go.id/posting/formulir/mohon"
-                    class="hover:text-indigo-300 dark:text-neutral-200 dark:hover:text-blue-400">Formulir Permohonan
-                    Pengaduan</a>
+                <a href="/#contact" @click="open=false" class="block">Kontak</a>
+
+                <a href="https://ppid.dishub.kalteng.go.id/posting/ppid/full/2" target="_blank"
+                    class="block">PPID</a>
+
+                <a href="https://ppid.dishub.kalteng.go.id/posting/formulir/mohon" target="_blank"
+                    class="block font-semibold text-indigo-600 dark:text-indigo-400">
+                    Formulir Permohonan
+                </a>
             </div>
         </div>
     </header>
     <!-- ========== END HEADER ========== -->
+
 
     <!-- ========== MAIN (FIXED WIDTH) ========== -->
     <main>

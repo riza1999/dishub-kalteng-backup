@@ -10,11 +10,9 @@
     {{-- Header --}}
     <div class="relative border-b border-white/10">
         <div class="container mx-auto px-6 py-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="bg-white p-2 rounded-xl">
-                    <img src="{{ asset('storage/' . setting('logo_main')) }}" alt="Dishub Logo"
-                        class="h-14 w-auto object-contain">
-                </div>
+            <div class="inline-flex self-start bg-white p-2 rounded-xl shadow-sm">
+                <img src="{{ asset('storage/' . setting('logo_main')) }}" alt="Dishub Logo"
+                    class="h-10 w-auto object-contain">
             </div>
         </div>
     </div>

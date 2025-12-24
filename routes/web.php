@@ -3,6 +3,9 @@
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\ProdukHukumController;
+use App\Http\Controllers\KinerjaPrestasi;
+use App\Http\Controllers\StandarMaklumatPelayananController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard\Admin\AdminPanel;
 use App\Livewire\Dashboard\Admin\Blog\All as AdminBlogAll;
@@ -34,10 +37,32 @@ use App\Livewire\Dashboard\SuperAdmin\Website\ProfileOrganization\Index as Profi
 use App\Livewire\Dashboard\SuperAdmin\Website\StrukturPejabat\Index as StrukturPejabatIndex;
 use App\Livewire\Dashboard\SuperAdmin\Website\StrukturPejabat\Edit as StrukturPejabatEdit;
 
+// Produk Hukum
+use App\Livewire\Dashboard\SuperAdmin\Website\ProdukHukum\Index as ProdukHukumIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProdukHukum\Create as ProdukHukumCreate;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProdukHukum\Edit as ProdukHukumEdit;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProdukHukum\StatusPerubahan as ProdukHukumStatus;
+use App\Livewire\Dashboard\SuperAdmin\Website\ProdukHukum\Detail as ProdukHukumDetail;
 // Profile DInas
 use App\Livewire\Dashboard\SuperAdmin\Website\ProfileDinas\Index as ProfileDinasIndex;
 use App\Livewire\Dashboard\SuperAdmin\Website\ProfileDinas\Create as ProfileDinasCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\ProfileDinas\Edit as ProfileDinasEdit;
+
+// Dokumen Kinerja
+use App\Livewire\Dashboard\SuperAdmin\Website\DokumenKinerja\Index as DokumenKinerjaIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\DokumenKinerja\Edit as DokumenKinerjaEdit;
+
+// Dokumen Prestasi
+use App\Livewire\Dashboard\SuperAdmin\Website\DokumenPrestasi\Index as DokumenPrestasiIndex;
+use App\Livewire\Dashboard\SuperAdmin\Website\DokumenPrestasi\Edit as DokumenPrestasiEdit;
+
+// Maklumat Pelayanan
+use App\Livewire\Dashboard\SuperAdmin\Website\MaklumatPelayanan\Index as MaklumatPelayanIndex;
+
+// Standar Pelayanan
+use App\Livewire\Dashboard\SuperAdmin\Website\StandarPelayanan\Index as StandarPelayanIndex;
+
+
 // media sosial
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
@@ -64,6 +89,19 @@ Route::middleware(['block.ip', 'throttle:public'])->group(function () {
     Route::get('/galery/foto', [GalleryController::class, 'photos'])->name('gallery.foto');
     Route::get('/galery/video', [GalleryController::class, 'videos'])->name('gallery.video');
     Route::get('/galery/{slug}', [GalleryController::class, 'show'])->name('gallery.photos.show');
+
+    // produk Hukum
+    Route::get('/produk-hukum', [ProdukHukumController::class, 'index'])
+    ->name('produk.hukum.index');
+    Route::get('/produk-hukum/{slug}' , [ProdukHukumController::class, 'show'])->name('produk.hukum.detail');
+
+    // kinerja dan prestasi
+    Route::get('/kinerja', [KinerjaPrestasi::class, 'index'])
+    ->name('kinerja.prestasi.index');
+
+    // Malumat dan standar Pelayanan
+    Route::get('/maklumatdanstandarpelayanan', [StandarMaklumatPelayananController::class, 'index'])
+    ->name('standar.maklumat.pelayanan.index');
 });
 
 /*
@@ -124,6 +162,16 @@ Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:superadmin'])
         Route::get('create', ProfileDinasCreate::class)->name('create');
         Route::get('{encrypted_id}/edit', ProfileDinasEdit::class)->name('edit');
     });
+
+    // Pejabat Profile
+    Route::prefix('superadmin/produkhukum')->name('superadmin.produkhukum.')->group(function () {
+        Route::get('index', ProdukHukumIndex::class)->name('index');
+        Route::get('create', ProdukHukumCreate::class)->name('create');
+        Route::get('{encrypted_id}/edit', ProdukHukumEdit::class)->name('edit');
+        Route::get('{produk}/status', ProdukHukumStatus::class)->name('status');
+        Route::get('{produk_hukum:slug}/detail', ProdukHukumDetail::class)->name('detail');
+    });
+
     // Gallery
     Route::prefix('superadmin/gallery')->name('superadmin.gallery.')->group(function () {
         Route::get('index', GaleryIndex::class)->name('index');
@@ -140,6 +188,30 @@ Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:superadmin'])
         Route::get('create', SocialLinkCreate::class)->name('create');
         Route::get('{encrypted_id}/edit', SocialLinkEdit::class)->name('edit');
     });
+
+    // Dokumen Kinerja
+    Route::prefix('superadmin/dokumenkinerja')->name('superadmin.dokumenkinerja.')->group(function () {
+        Route::get('index', DokumenKinerjaIndex::class)->name('index');
+        Route::get('{encrypted_id}/edit', DokumenKinerjaEdit::class)->name('edit');
+    });
+
+     // Dokumen prestasi
+    Route::prefix('superadmin/dokumenprestasi')->name('superadmin.dokumenprestasi.')->group(function () {
+        Route::get('index', DokumenPrestasiIndex::class)->name('index');
+        Route::get('{encrypted_id}/edit', DokumenPrestasiEdit::class)->name('edit');
+    });
+
+    // Maklumat Pelayanan
+    Route::prefix('superadmin/maklumat')->name('superadmin.maklumat.')->group(function () {
+        Route::get('index', MaklumatPelayanIndex::class)->name('index');
+    });
+
+    // Standar Pelayanan
+    Route::prefix('superadmin/standarpelayanan')->name('superadmin.standarpelayanan.')->group(function () {
+        Route::get('index', StandarPelayanIndex::class)->name('index');
+    });
+
+
 
     // route limit
 
