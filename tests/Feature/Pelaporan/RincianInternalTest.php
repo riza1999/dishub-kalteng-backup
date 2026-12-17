@@ -94,6 +94,7 @@ class RincianInternalTest extends TestCase
         $props = $this->props(null);
 
         $this->assertNull($props['rincian']);
+        unset($props['rekap']['rute']);
         $json = $this->teks($props);
         foreach (['CATATAN-', 'RUTE-', 'KDR', 'DIV-', 'KEJADIAN-TERSEMBUNYI'] as $rahasia) {
             $this->assertStringNotContainsString($rahasia, $json);
@@ -122,6 +123,8 @@ class RincianInternalTest extends TestCase
         $this->assertSame(45, $perjalanan['berangkat']['menit_delay']);
         $this->assertSame('DIV-MILIK', $perjalanan['datang']['tujuan_divert']);
 
+        // Agregat Rute bersifat publik dan tidak dibatasi Simpul, jadi tidak ikut diperiksa.
+        unset($props['rekap']['rute']);
         $json = $this->teks($props);
         foreach (['CATATAN-LAIN', '-LAIN', 'KDR-LAIN', 'DIV-LAIN'] as $rahasia) {
             $this->assertStringNotContainsString($rahasia, $json);

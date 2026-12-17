@@ -191,7 +191,10 @@ class RekapDashboardTest extends TestCase
             ['tempat_lawan_id' => Tempat::factory()->create(['kode' => 'TMP-RAHASIA-XYZ', 'nama' => 'Tempat Rahasia', 'moda' => $s->moda])->id, 'kendaraan' => 'KENDARAAN-RAHASIA-XYZ', 'penumpang' => 3, 'tujuan_divert_id' => Tempat::factory()->create(['kode' => 'TUJUAN-RAHASIA-XYZ', 'moda' => $s->moda])->id],
         ], 'CATATAN-RAHASIA-XYZ');
 
-        $json = json_encode($this->rekap());
+        // Rute (agregat per Tempat Lawan) memang publik, jadi diperiksa terpisah di RuteDashboardTest.
+        $props = $this->rekap();
+        unset($props['rekap']['rute']);
+        $json = json_encode($props);
 
         foreach (['RAHASIA-XYZ', 'catatan', 'perjalanan', 'kendaraan', 'rute'] as $kata) {
             $this->assertStringNotContainsStringIgnoringCase($kata, $json);

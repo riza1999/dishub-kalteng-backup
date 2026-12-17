@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Head, router } from '@inertiajs/react'
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import {
@@ -7,6 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const angka = (n) => Number(n ?? 0).toLocaleString('id-ID')
 
@@ -103,6 +105,89 @@ function RincianInternal({ rincian, labelH }) {
           ))}
         </div>
       )}
+    </section>
+  )
+}
+
+const KELOMPOK_RUTE = [
+  { value: 'tempat', label: 'Tempat' },
+  { value: 'kabupaten_kota', label: 'Kabupaten/Kota' },
+  { value: 'provinsi', label: 'Provinsi' },
+]
+
+const URUTAN_RUTE = [
+  { value: 'penumpang', label: 'Penumpang' },
+  { value: 'armada', label: 'Armada' },
+]
+
+function DaftarRute({ judul, baris, urut }) {
+  const terurut = [...baris].sort((a, b) => b[urut] - a[urut] || b.armada - a.armada || a.nama.localeCompare(b.nama, 'id'))
+  return (
+    <div className="min-w-0">
+      <h3 className="text-sm font-medium">{judul}</h3>
+      {terurut.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">Tidak ada Perjalanan untuk filter ini.</p>
+      ) : (
+        <ol className="mt-2 divide-y">
+          {terurut.map((b, i) => (
+            <li key={`${b.kode}-${b.nama}`} className="flex items-start justify-between gap-3 py-2 text-sm">
+              <p className="min-w-0 break-words">
+                <span className="mr-2 tabular-nums text-muted-foreground">{i + 1}.</span>
+                <span className="font-medium">{b.nama}</span>
+                {b.kode && <span className="ml-1 text-xs text-muted-foreground">({b.kode})</span>}
+              </p>
+              <dl className="flex shrink-0 gap-4 text-right tabular-nums">
+                <div>
+                  <dt className="text-xs text-muted-foreground">Penumpang</dt>
+                  <dd className={urut === 'penumpang' ? 'font-semibold' : ''}>{angka(b.penumpang)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Armada</dt>
+                  <dd className={urut === 'armada' ? 'font-semibold' : ''}>{angka(b.armada)}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  )
+}
+
+function Rute({ rute, onKelompok }) {
+  const [urut, setUrut] = useState('penumpang')
+  return (
+    <section className="rounded-lg border bg-card p-4" aria-label="Rute">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Rute</h2>
+          <p className="text-xs text-muted-foreground">Tempat Lawan teratas menurut filter di atas.</p>
+        </div>
+        <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
+          <div>
+            <label id="rute-kelompok-label" className="mb-1 block text-xs font-medium">Kelompokkan per</label>
+            <Select value={rute.kelompok} onValueChange={onKelompok}>
+              <SelectTrigger aria-labelledby="rute-kelompok-label" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {KELOMPOK_RUTE.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label id="rute-urut-label" className="mb-1 block text-xs font-medium">Urutkan menurut</label>
+            <Select value={urut} onValueChange={setUrut}>
+              <SelectTrigger aria-labelledby="rute-urut-label" className="w-full sm:w-36"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {URUTAN_RUTE.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-6 md:grid-cols-2">
+        <DaftarRute judul="Berangkat" baris={rute.berangkat} urut={urut} />
+        <DaftarRute judul="Datang" baris={rute.datang} urut={urut} />
+      </div>
     </section>
   )
 }
@@ -229,6 +314,8 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian,
             </LineChart>
           </ChartContainer>
         </section>
+
+        <Rute rute={rekap.rute} onKelompok={(kelompok) => ubah({ kelompok })} />
 
         <section className="rounded-lg border bg-card p-4">
           <h2 className="font-semibold">Status Operasional per Simpul</h2>

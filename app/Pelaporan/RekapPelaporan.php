@@ -7,8 +7,8 @@ use App\Enums\StatusOperasional;
 use App\Models\Dokumentasi;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
-use App\Models\Perjalanan;
 use App\Models\PeriodePemantauan;
+use App\Models\Perjalanan;
 use App\Models\Simpul;
 use Carbon\CarbonImmutable;
 
@@ -22,6 +22,9 @@ class RekapPelaporan
     public const MAKS_HARI = 366;
 
     public const DEFAULT_HARI = 7;
+
+    /** Nilai ?kelompok= yang sah untuk Rute; yang pertama menjadi default. */
+    public const KELOMPOK_RUTE = ['tempat', 'kabupaten_kota', 'provinsi'];
 
     /** Bentuk filter dari query string; nilai tidak valid jatuh ke default. */
     public static function filterDariQuery(array $query, ?CarbonImmutable $sekarang = null): FilterRekap
@@ -56,6 +59,8 @@ class RekapPelaporan
             moda: is_string($query['moda'] ?? null) ? Moda::tryFrom($query['moda']) : null,
             simpulId: is_string($simpul) && ctype_digit($simpul) ? (int) $simpul : null,
             periodeId: $periode?->id,
+            kelompok: is_string($query['kelompok'] ?? null) && in_array($query['kelompok'], self::KELOMPOK_RUTE, true)
+                ? $query['kelompok'] : 'tempat',
         );
     }
 
@@ -80,7 +85,8 @@ class RekapPelaporan
      * @return array{
      *   total: array{penumpang: array, kargo: array, armada: array},
      *   tren: array<int, array<string, int|string>>,
-     *   simpul: array<int, array<string, mixed>>
+     *   simpul: array<int, array<string, mixed>>,
+     *   rute: array{kelompok: string, berangkat: array, datang: array}
      * }
      */
     public function hitung(FilterRekap $filter): array
@@ -163,7 +169,61 @@ class RekapPelaporan
             ];
         }
 
-        return ['total' => $total, 'tren' => array_values($tren), 'simpul' => $tabel];
+        return ['total' => $total, 'tren' => array_values($tren), 'simpul' => $tabel, 'rute' => $this->rute($filter)];
+    }
+
+    /**
+     * Peringkat Tempat Lawan (atau kabupaten/kota, provinsi) menurut Penumpang dan Armada,
+     * terpisah per arah. Tiap Perjalanan dihitung sekali menurut Tempat Lawan-nya;
+     * Persinggahan tidak ikut. Hanya agregat, tanpa detail Perjalanan.
+     *
+     * @return array{kelompok: string, berangkat: array, datang: array}
+     */
+    private function rute(FilterRekap $filter): array
+    {
+        $kolom = match ($filter->kelompok) {
+            'kabupaten_kota' => ['kabupaten_kotas.id', 'kabupaten_kotas.kode', 'kabupaten_kotas.nama'],
+            'provinsi' => ['provinsis.id', 'provinsis.kode', 'provinsis.nama'],
+            default => ['tempats.id', 'tempats.kode', 'tempats.nama'],
+        };
+
+        $query = Perjalanan::query()
+            ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')
+            ->join('simpuls', 'simpuls.id', '=', 'laporan_harians.simpul_id')
+            ->join('tempats', 'tempats.id', '=', 'perjalanans.tempat_lawan_id')
+            ->whereBetween('laporan_harians.tanggal', [$filter->dari->format('Y-m-d'), $filter->sampai->format('Y-m-d')])
+            ->when($filter->moda, fn ($q, $moda) => $q->where('simpuls.moda', $moda->value))
+            ->when($filter->simpulId, fn ($q, $id) => $q->where('simpuls.id', $id));
+
+        if ($filter->kelompok !== 'tempat') {
+            $query->join('kabupaten_kotas', 'kabupaten_kotas.id', '=', 'tempats.kabupaten_kota_id');
+        }
+        if ($filter->kelompok === 'provinsi') {
+            $query->join('provinsis', 'provinsis.id', '=', 'kabupaten_kotas.provinsi_id');
+        }
+
+        $baris = $query
+            ->groupBy('perjalanans.arah', ...$kolom)
+            ->selectRaw("perjalanans.arah as arah, {$kolom[1]} as kode, {$kolom[2]} as nama")
+            ->selectRaw('COUNT(*) as armada, COALESCE(SUM(perjalanans.penumpang), 0) as penumpang')
+            ->toBase()
+            ->get();
+
+        $hasil = ['kelompok' => $filter->kelompok, 'berangkat' => [], 'datang' => []];
+        foreach ($baris as $b) {
+            $hasil[$b->arah][] = [
+                'nama' => $b->nama,
+                'kode' => $b->kode,
+                'penumpang' => (int) $b->penumpang,
+                'armada' => (int) $b->armada,
+            ];
+        }
+        foreach (['berangkat', 'datang'] as $arah) {
+            usort($hasil[$arah], fn (array $a, array $b) => [$b['penumpang'], $b['armada'], $a['nama'], $a['kode']]
+                <=> [$a['penumpang'], $a['armada'], $b['nama'], $b['kode']]);
+        }
+
+        return $hasil;
     }
 
     /**
