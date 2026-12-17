@@ -28,9 +28,13 @@ class DataDummyPelaporanSeeder extends Seeder
 
     /** @var array<string, list<array{0:string,1:list<string>,2:string}>> kode Tempat Lawan, kode Persinggahan, kendaraan */
     private const RUTE = [
-        'udara' => [['CGK', [], 'Batik Air ID 6571'], ['SUB', [], 'Lion Air JT 691'], ['BDJ', [], 'Wings Air IW 1881'], ['BPN', [], 'Citilink QG 733']],
-        'laut_sungai' => [['SMG', [], 'KM Bukit Raya'], ['SBY', [], 'KM Kelud'], ['KENDAL', [], 'KM Sinar Kapuas']],
-        'darat' => [['BJM', ['GADABUNG', 'PARAHANGAN'], 'PO Kapuas Jaya'], ['SMPT', ['PARAHANGAN'], 'PO Borneo Trans'], ['P.BUN', [], 'PO Tunas Mulya'], ['PKY', [], 'PO Tunas Mulya']],
+        'udara' => [['CGK', [], 'Batik Air ID 6571'], ['SUB', [], 'Lion Air JT 691'], ['BDJ', [], 'Wings Air IW 1881'], ['BPN', [], 'Citilink QG 733'],
+        ['SRG', [], 'Super Air Jet IU 761'], ['YIA', [], 'Batik Air ID 6585'], ['DPS', [], 'Lion Air JT 697'], ['UPG', [], 'Wings Air IW 1895'],
+        ['LOP', [], 'Citilink QG 745'], ['SMQ', [], 'Wings Air IW 1893'], ['PKN', [], 'Susi Air 5Y 421'], ['CGK', [], 'Garuda GA 592']],
+        'laut_sungai' => [['SMG', [], 'KM Bukit Raya'], ['SBY', [], 'KM Kelud'], ['KENDAL', [], 'KM Sinar Kapuas'],
+        ['PACIRAN', [], 'KM Dharma Kencana'], ['KUMAI', [], 'KM Kumai Express'], ['SAMPIT', [], 'KM Sampit Raya'], ['BAHAUR', [], 'KM Bahaur Jaya']],
+        'darat' => [['BJM', ['GADABUNG', 'PARAHANGAN'], 'PO Kapuas Jaya'], ['SMPT', ['PARAHANGAN'], 'PO Borneo Trans'], ['P.BUN', [], 'PO Tunas Mulya'], ['PKY', [], 'PO Tunas Mulya'],
+        ['PONTIANAK', ['SMPT'], 'PO Borneo Trans'], ['BUNTOK', [], 'PO Barito Lestari'], ['MUARA TEWEH', ['BUNTOK'], 'PO Barito Lestari'], ['LAMANDAU', [], 'PO Kapuas Jaya']],
     ];
 
     public function run(): void
