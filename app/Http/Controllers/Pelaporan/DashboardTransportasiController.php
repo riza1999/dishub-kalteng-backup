@@ -37,6 +37,7 @@ class DashboardTransportasiController extends Controller
                     ->map(fn (Simpul $s) => ['id' => $s->id, 'nama' => $s->nama, 'moda' => $s->moda->value])->all(),
             ],
             'rekap' => $rekap->hitung($filter),
+            'kejadian' => $rekap->kejadianMenonjol($filter),
         ]);
     }
 }

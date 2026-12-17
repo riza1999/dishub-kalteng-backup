@@ -59,7 +59,7 @@ function Kartu({ judul, satuan, nilai }) {
   )
 }
 
-export default function Index({ filter, opsi, rekap, periodes, labelH }) {
+export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian }) {
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -203,6 +203,26 @@ export default function Index({ filter, opsi, rekap, periodes, labelH }) {
                 </tbody>
               </table>
             </div>
+          )}
+        </section>
+
+        <section className="rounded-lg border bg-card p-4" aria-label="Kejadian Menonjol">
+          <h2 className="font-semibold">Kejadian Menonjol</h2>
+          {kejadian.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Tidak ada Kejadian Menonjol untuk filter ini.</p>
+          ) : (
+            <ul className="mt-3 divide-y">
+              {kejadian.map((k) => (
+                <li key={k.id} className="space-y-1 py-3 text-sm first:pt-0 last:pb-0">
+                  <p className="text-xs text-muted-foreground">
+                    {k.simpul} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
+                    {labelH[k.tanggal] && ` · ${labelH[k.tanggal]}`}
+                  </p>
+                  <p className="font-medium">{k.judul}</p>
+                  <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       </main>

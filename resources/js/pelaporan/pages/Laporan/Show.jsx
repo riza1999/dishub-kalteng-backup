@@ -54,6 +54,78 @@ function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, onSelesai }) {
   )
 }
 
+function FormKejadian({ awal, aksi, onSelesai }) {
+  const { data, setData, post, put, processing, errors, reset } = useForm(awal ?? { judul: '', waktu: '', uraian: '' })
+  const submit = (e) => {
+    e.preventDefault()
+    const opsi = { preserveScroll: true, onSuccess: () => { reset(); onSelesai?.() } }
+    if (aksi.method === 'put') put(aksi.url, opsi)
+    else post(aksi.url, opsi)
+  }
+  return (
+    <form onSubmit={submit} className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
+      <Field id="kejadian-judul" label="Judul" error={errors.judul}>
+        <input id="kejadian-judul" className={input} value={data.judul} onChange={(e) => setData('judul', e.target.value)} />
+      </Field>
+      <Field id="kejadian-waktu" label="Jam (opsional)" error={errors.waktu}>
+        <input id="kejadian-waktu" type="time" className={input} value={data.waktu ?? ''} onChange={(e) => setData('waktu', e.target.value)} />
+      </Field>
+      <div className="sm:col-span-2">
+        <Field id="kejadian-uraian" label="Uraian" error={errors.uraian}>
+          <textarea id="kejadian-uraian" rows={3} className={input} value={data.uraian} onChange={(e) => setData('uraian', e.target.value)} />
+        </Field>
+      </div>
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" disabled={processing} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">Simpan</button>
+        <button type="button" onClick={onSelesai} className="rounded-md border px-4 py-2 text-sm hover:bg-accent">Batal</button>
+      </div>
+    </form>
+  )
+}
+
+function KejadianMenonjol({ dasar, daftar, bisaSembunyikan }) {
+  const [tambah, setTambah] = useState(false)
+  const [edit, setEdit] = useState(null)
+  const hapus = (k) => {
+    if (window.confirm(`Hapus kejadian "${k.judul}"?`)) router.delete(`/pelaporan/kejadian/${k.id}`, { preserveScroll: true })
+  }
+  const ubahTampil = (k) => router.patch(`/pelaporan/kejadian/${k.id}/${k.is_hidden ? 'tampilkan' : 'sembunyikan'}`, {}, { preserveScroll: true })
+
+  return (
+    <section className="space-y-3" aria-label="Kejadian Menonjol">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Kejadian Menonjol</h2>
+        {!tambah && <button type="button" onClick={() => setTambah(true)} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Tambah Kejadian</button>}
+      </div>
+      {tambah && <FormKejadian aksi={{ method: 'post', url: `${dasar}/kejadian` }} onSelesai={() => setTambah(false)} />}
+      <ul className="space-y-2">
+        {daftar.map((k) => (
+          <li key={k.id}>
+            {edit === k.id ? (
+              <FormKejadian awal={{ judul: k.judul, waktu: k.waktu ?? '', uraian: k.uraian }} aksi={{ method: 'put', url: `/pelaporan/kejadian/${k.id}` }} onSelesai={() => setEdit(null)} />
+            ) : (
+              <div className="space-y-1 rounded-lg border bg-card p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-x-3">
+                  <span className="font-medium">{k.judul}</span>
+                  {k.waktu && <span>{k.waktu}</span>}
+                  {k.is_hidden && <span className="rounded bg-secondary px-2 py-0.5 text-xs">Disembunyikan dari publik</span>}
+                  <span className="ml-auto flex gap-2">
+                    {bisaSembunyikan && <button type="button" onClick={() => ubahTampil(k)} className="rounded-md border px-2 py-1 hover:bg-accent">{k.is_hidden ? 'Tampilkan' : 'Sembunyikan'}</button>}
+                    <button type="button" onClick={() => setEdit(k.id)} className="rounded-md border px-2 py-1 hover:bg-accent">Ubah</button>
+                    <button type="button" onClick={() => hapus(k)} className="rounded-md border px-2 py-1 hover:bg-accent">Hapus</button>
+                  </span>
+                </div>
+                <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
+              </div>
+            )}
+          </li>
+        ))}
+        {daftar.length === 0 && <li className="text-sm text-muted-foreground">Belum ada Kejadian Menonjol pada tanggal ini.</li>}
+      </ul>
+    </section>
+  )
+}
+
 function Catatan({ url, awal }) {
   const { data, setData, put, processing, errors } = useForm({ catatan: awal ?? '' })
   return (
@@ -88,7 +160,7 @@ function Ringkasan({ r }) {
   )
 }
 
-export default function Show({ simpul, laporan, perjalanans, ringkasan, riwayat, saranRute, arahOptions, statusOptions, bisaPilihSimpul }) {
+export default function Show({ kejadian, bisaSembunyikan, simpul, laporan, perjalanans, ringkasan, riwayat, saranRute, arahOptions, statusOptions, bisaPilihSimpul }) {
   const [tambah, setTambah] = useState(false)
   const [edit, setEdit] = useState(null)
   const dasar = `/pelaporan/laporan/${simpul.id}/${laporan.tanggal}`
@@ -158,6 +230,8 @@ export default function Show({ simpul, laporan, perjalanans, ringkasan, riwayat,
             {perjalanans.length === 0 && <li className="text-sm text-muted-foreground">Belum ada Perjalanan pada tanggal ini.</li>}
           </ul>
         </section>
+
+        <KejadianMenonjol dasar={dasar} daftar={kejadian} bisaSembunyikan={bisaSembunyikan} />
 
         <Catatan url={dasar} awal={laporan.catatan} />
 

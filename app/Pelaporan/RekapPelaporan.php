@@ -4,6 +4,7 @@ namespace App\Pelaporan;
 
 use App\Enums\Moda;
 use App\Enums\StatusOperasional;
+use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
 use App\Models\PeriodePemantauan;
@@ -162,6 +163,32 @@ class RekapPelaporan
         }
 
         return ['total' => $total, 'tren' => array_values($tren), 'simpul' => $tabel];
+    }
+
+    /**
+     * Kejadian Menonjol yang tidak disembunyikan dalam rentang dan filter, terbaru dulu.
+     *
+     * @return array<int, array{id: int, simpul: string, tanggal: string, waktu: ?string, judul: string, uraian: string}>
+     */
+    public function kejadianMenonjol(FilterRekap $filter): array
+    {
+        return KejadianMenonjol::query()
+            ->with('simpul:id,nama')
+            ->where('is_hidden', false)
+            ->whereBetween('tanggal', [$filter->dari->format('Y-m-d'), $filter->sampai->format('Y-m-d')])
+            ->whereHas('simpul', fn ($q) => $q
+                ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
+                ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id)))
+            ->orderByDesc('tanggal')->orderByDesc('waktu')->orderByDesc('id')
+            ->get()
+            ->map(fn (KejadianMenonjol $k) => [
+                'id' => $k->id,
+                'simpul' => $k->simpul->nama,
+                'tanggal' => $k->tanggal->format('Y-m-d'),
+                'waktu' => $k->waktu,
+                'judul' => $k->judul,
+                'uraian' => $k->uraian,
+            ])->all();
     }
 
     /** @return array{berangkat: int, datang: int, gabungan: int} */

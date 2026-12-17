@@ -6,6 +6,7 @@ use App\Enums\Arah;
 use App\Enums\StatusOperasional;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\PerjalananRequest;
+use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
 use App\Models\Simpul;
@@ -145,6 +146,11 @@ class LaporanHarianController extends Controller
         })->values();
 
         return Inertia::render('Laporan/Show', [
+            'kejadian' => KejadianMenonjol::where('simpul_id', $simpul->id)->where('tanggal', $laporan->tanggal->toDateString())
+                ->orderBy('waktu')->orderBy('id')->get()->map(fn (KejadianMenonjol $k) => [
+                    'id' => $k->id, 'waktu' => $k->waktu, 'judul' => $k->judul, 'uraian' => $k->uraian, 'is_hidden' => $k->is_hidden,
+                ]),
+            'bisaSembunyikan' => $pengelola,
             'simpul' => $simpul->only(['id', 'nama']),
             'laporan' => array_filter([
                 'tanggal' => $laporan->tanggal->toDateString(),
@@ -203,13 +209,13 @@ class LaporanHarianController extends Controller
         return redirect('/pelaporan/laporan/'.$laporan->simpul_id.'/'.$laporan->tanggal->toDateString());
     }
 
-    private static function hariIni(): CarbonImmutable
+    public static function hariIni(): CarbonImmutable
     {
         return CarbonImmutable::now('Asia/Jakarta')->startOfDay();
     }
 
     /** Tanggal valid YYYY-MM-DD dan tidak di masa depan (WIB); selain itu 404. */
-    private static function parseTanggal(string $tanggal): CarbonImmutable
+    public static function parseTanggal(string $tanggal): CarbonImmutable
     {
         abort_unless(preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal) === 1, 404);
         try {
