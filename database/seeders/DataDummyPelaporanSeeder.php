@@ -163,6 +163,13 @@ class DataDummyPelaporanSeeder extends Seeder
                 $this->isiLaporan($simpul, $operator, $hariIni->copy()->subDays($h)->toDateString(), $h);
             }
 
+            // Riwayat Periode Pembanding supaya perbandingan antartahun ada isinya.
+            foreach ([$nataru2425, $nataru2526] as $periode) {
+                for ($t = $periode->tanggal_mulai->copy(); $t->lte($periode->tanggal_selesai); $t = $t->addDay()) {
+                    $this->isiLaporan($simpul, $operator, $t->format('Y-m-d'), 1);
+                }
+            }
+
             if ($i % 5 === 0) {
                 $this->buatKejadian($simpul, $operator, $hariIni->copy()->subDays(mt_rand(0, 6))->toDateString(), $i);
             }

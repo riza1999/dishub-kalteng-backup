@@ -228,7 +228,7 @@ class RekapPelaporan
 
     /**
      * Perbandingan antartahun: hanya bila filter memilih sebuah Periode Pemantauan dan rentangnya
-     * masih persis rentang Periode itu, dan Periode itu punya Periode Pembanding. Hari dicocokkan
+     * masih persis rentang Periode itu (atau sampai hari ini bila Periode masih berjalan), dan Periode itu punya Periode Pembanding. Hari dicocokkan
      * menurut label H±n, bukan tanggal kalender. Baris memuat setiap label Periode terpilih
      * (pembanding null bila Periode Pembanding tak punya label itu); total dan persen hanya
      * dari label yang ada di kedua Periode. Hanya agregat Gabungan.
@@ -239,15 +239,17 @@ class RekapPelaporan
     {
         $periode = $filter->periodeId ? PeriodePemantauan::with('periodePembanding')->find($filter->periodeId) : null;
         $pembanding = $periode?->periodePembanding;
+        // Periode yang masih berjalan berakhir hari ini (filter memotongnya); itu tetap "persis".
+        $hariIni = CarbonImmutable::now('Asia/Jakarta')->format('Y-m-d');
+        $akhir = min($periode?->tanggal_selesai->format('Y-m-d') ?? '', $hariIni);
         if (! $periode || ! $pembanding
             || $filter->dari->format('Y-m-d') !== $periode->tanggal_mulai->format('Y-m-d')
-            || $filter->sampai->format('Y-m-d') !== $periode->tanggal_selesai->format('Y-m-d')) {
+            || $filter->sampai->format('Y-m-d') !== $akhir) {
             return null;
         }
 
-        $perLabel = function (PeriodePemantauan $p) use ($filter): array {
+        $perLabel = function (PeriodePemantauan $p, string $sampai) use ($filter): array {
             $dari = $p->tanggal_mulai->format('Y-m-d');
-            $sampai = $p->tanggal_selesai->format('Y-m-d');
             $agregat = Perjalanan::query()
                 ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')
                 ->join('simpuls', 'simpuls.id', '=', 'laporan_harians.simpul_id')
@@ -274,8 +276,8 @@ class RekapPelaporan
             return $hasil;
         };
 
-        $sekarang = $perLabel($periode);
-        $lalu = $perLabel($pembanding);
+        $sekarang = $perLabel($periode, $akhir);
+        $lalu = $perLabel($pembanding, $pembanding->tanggal_selesai->format('Y-m-d'));
         $ukuran = ['penumpang', 'armada', 'kargo'];
 
         $baris = [];

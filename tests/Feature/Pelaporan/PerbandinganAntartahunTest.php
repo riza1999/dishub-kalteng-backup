@@ -64,6 +64,25 @@ class PerbandinganAntartahunTest extends TestCase
         $this->assertNull($this->perbandingan('?periode='.$utama->periodePembanding->id)); // tanpa pasangan
     }
 
+    public function test_periode_berjalan_dibandingkan_sampai_hari_ini_saja(): void
+    {
+        $lama = PeriodePemantauan::create(['nama' => 'Lama', 'tanggal_mulai' => '2025-12-08', 'tanggal_selesai' => '2025-12-22', 'hari_h' => '2025-12-15']);
+        $utama = PeriodePemantauan::create([
+            'nama' => 'Berjalan', 'tanggal_mulai' => '2026-12-10', 'tanggal_selesai' => '2026-12-24',
+            'hari_h' => '2026-12-17', 'periode_pembanding_id' => $lama->id,
+        ]);
+        $s = Simpul::factory()->create();
+        $this->perjalanan($s, '2025-12-14', ['penumpang' => 100]); // H-1
+        $this->perjalanan($s, '2025-12-22', ['penumpang' => 500]); // H+7: belum terjadi di periode berjalan
+        $this->perjalanan($s, '2026-12-16', ['penumpang' => 150]); // H-1
+
+        $pb = $this->perbandingan('?periode='.$utama->id);
+
+        $this->assertSame(['H-7', 'H-6', 'H-5', 'H-4', 'H-3', 'H-2', 'H-1', 'H'], array_column($pb['baris'], 'label'));
+        $this->assertSame(100, $pb['total']['penumpang']['pembanding']);
+        $this->assertSame(150, $pb['total']['penumpang']['sekarang']);
+    }
+
     public function test_label_selaras_menurut_hn_bukan_tanggal_dan_label_kosong_di_pembanding_null(): void
     {
         $utama = $this->pasangan();
