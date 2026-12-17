@@ -1,0 +1,146 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\Arah;
+use App\Enums\Moda;
+use App\Enums\StatusOperasional;
+use App\Models\KejadianMenonjol;
+use App\Models\LaporanHarian;
+use App\Models\PeriodePemantauan;
+use App\Models\Simpul;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * Data dummy untuk mencoba Pelaporan Transportasi (hanya untuk lokal/staging):
+ *   php artisan db:seed --class=DataDummyPelaporanSeeder
+ *
+ * Aman dijalankan ulang: Laporan Harian dan Perjalanan dummy pada tanggal yang sama
+ * ditimpa, akun dan Periode Pemantauan tidak diduplikasi. Tidak ada Dokumentasi (foto).
+ */
+class DataDummyPelaporanSeeder extends Seeder
+{
+    private const HARI = 14;
+
+    /** @var array<string, list<array{0:string,1:string,2:?string}>> rute, kendaraan */
+    private const RUTE = [
+        'udara' => [['PKY-CGK', 'Batik Air ID 6571'], ['PKY-SUB', 'Lion Air JT 691'], ['PKY-BDJ', 'Wings Air IW 1881'], ['PKY-BPN', 'Citilink QG 733']],
+        'laut_sungai' => [['KUMAI-SEMARANG', 'KM Bukit Raya'], ['SAMPIT-SURABAYA', 'KM Kelud'], ['BAHAUR-KUMAI', 'KM Sinar Kapuas']],
+        'darat' => [['PLKRAYA-BANJARMASIN', 'PO Kapuas Jaya'], ['PLKRAYA-SAMPIT', 'PO Borneo Trans'], ['PANGKALANBUN-PLKRAYA', 'PO Tunas Mulya']],
+    ];
+
+    public function run(): void
+    {
+        $this->call([RoleSeeder::class, SimpulSeeder::class]);
+
+        mt_srand(2026); // hasil sama setiap dijalankan
+
+        $admin = User::firstOrCreate(
+            ['username' => 'adminpelaporan'],
+            ['name' => 'Admin Pelaporan', 'password' => Hash::make('123456')],
+        );
+        $admin->assignRole('admin-pelaporan');
+
+        $hariIni = now('Asia/Jakarta')->startOfDay();
+
+        PeriodePemantauan::firstOrCreate(
+            ['nama' => 'Periode Dummy'],
+            [
+                'tanggal_mulai' => $hariIni->copy()->subDays(7)->toDateString(),
+                'tanggal_selesai' => $hariIni->copy()->addDays(7)->toDateString(),
+                'hari_h' => $hariIni->toDateString(),
+            ],
+        );
+
+        foreach (Simpul::orderBy('id')->get() as $i => $simpul) {
+            $operator = User::firstOrCreate(
+                ['username' => 'operator'.($simpul->id)],
+                ['name' => 'Operator '.$simpul->nama, 'password' => Hash::make('123456'), 'simpul_id' => $simpul->id],
+            );
+            $operator->assignRole('operator-simpul');
+
+            for ($h = self::HARI; $h >= 0; $h--) {
+                // Simpul ke-4 dan ke-9 sengaja tidak melapor beberapa hari → Belum Lapor.
+                if (in_array($i, [3, 8], true) && $h % 4 === 1) {
+                    continue;
+                }
+                $this->isiLaporan($simpul, $operator, $hariIni->copy()->subDays($h)->toDateString(), $h);
+            }
+
+            if ($i % 5 === 0) {
+                $this->buatKejadian($simpul, $operator, $hariIni->copy()->subDays(mt_rand(0, 6))->toDateString(), $i);
+            }
+        }
+    }
+
+    private function isiLaporan(Simpul $simpul, User $operator, string $tanggal, int $mundur): void
+    {
+        $laporan = LaporanHarian::firstOrCreate(['simpul_id' => $simpul->id, 'tanggal' => $tanggal]);
+        $laporan->perjalanans()->delete();
+
+        $moda = $simpul->moda instanceof Moda ? $simpul->moda->value : $simpul->moda;
+        $rute = self::RUTE[$moda];
+        $jumlah = match ($moda) {
+            'udara' => mt_rand(2, 6),
+            'laut_sungai' => mt_rand(1, 3),
+            default => mt_rand(4, 10),
+        };
+
+        for ($n = 0; $n < $jumlah; $n++) {
+            [$jalur, $kendaraan] = $rute[array_rand($rute)];
+            $status = $this->acakStatus();
+            $data = [
+                'arah' => $n % 2 === 0 ? Arah::Berangkat : Arah::Datang,
+                'rute' => $jalur,
+                'kendaraan' => $moda === 'darat' && mt_rand(0, 1) ? null : $kendaraan,
+                'waktu' => $moda === 'darat' && mt_rand(0, 1) ? null : sprintf('%02d:%02d', mt_rand(5, 21), [0, 15, 30, 45][mt_rand(0, 3)]),
+                'status' => $status,
+                'penumpang' => $status === StatusOperasional::Cancel ? 0 : match ($moda) {
+                    'udara' => mt_rand(40, 180),
+                    'laut_sungai' => mt_rand(80, 600),
+                    default => mt_rand(8, 40),
+                },
+                'kargo_kg' => $status === StatusOperasional::Cancel || mt_rand(0, 2) === 0 ? null : mt_rand(50, 3000),
+                'menit_delay' => $status === StatusOperasional::Delay ? mt_rand(15, 120) : null,
+                'tujuan_divert' => $status === StatusOperasional::Divert ? 'Bandara Syamsudin Noor' : null,
+            ];
+            $laporan->perjalanans()->create($data);
+        }
+
+        $laporan->forceFill([
+            'catatan' => $mundur % 5 === 0 ? 'Jarak pandang terbatas akibat asap tipis pada pagi hari.' : null,
+        ])->save();
+        $laporan->tandaiDiubah($operator);
+    }
+
+    private function acakStatus(): StatusOperasional
+    {
+        $r = mt_rand(1, 100);
+
+        return match (true) {
+            $r <= 80 => StatusOperasional::Normal,
+            $r <= 90 => StatusOperasional::Delay,
+            $r <= 96 => StatusOperasional::Cancel,
+            default => StatusOperasional::Divert,
+        };
+    }
+
+    private function buatKejadian(Simpul $simpul, User $operator, string $tanggal, int $i): void
+    {
+        $kejadian = KejadianMenonjol::firstOrCreate(
+            ['simpul_id' => $simpul->id, 'tanggal' => $tanggal, 'judul' => 'Penerbangan/pelayaran tertunda karena cuaca'],
+            [
+                'waktu' => '09:30',
+                'uraian' => 'Beberapa Perjalanan tertunda akibat kabut asap dan cuaca buruk. Petugas memantau kondisi dan menginformasikan penumpang.',
+                'diubah_oleh' => $operator->id,
+            ],
+        );
+
+        // Satu kejadian disembunyikan dari publik sebagai contoh.
+        if ($i === 5) {
+            $kejadian->forceFill(['is_hidden' => true])->save();
+        }
+    }
+}
