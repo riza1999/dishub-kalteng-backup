@@ -8,7 +8,18 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
+import { CalendarDays } from 'lucide-react'
+import { id as localeId } from 'react-day-picker/locale'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const angka = (n) => Number(n ?? 0).toLocaleString('id-ID')
 
@@ -65,26 +76,25 @@ function Perjalanan({ p }) {
         </p>
         {keterangan && <p className="text-xs break-words">{keterangan}</p>}
       </div>
-      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${WARNA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span>
+      <Badge variant="outline" className={`shrink-0 border-transparent ${WARNA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</Badge>
     </li>
   )
 }
 
 function RincianInternal({ rincian, labelH }) {
   return (
-    <section className="rounded-lg border bg-card p-4" aria-label="Rincian internal">
-      <h2 className="font-semibold">Rincian internal</h2>
+    <section aria-label="Rincian internal" className="space-y-2">
       <p className="text-xs text-muted-foreground">Hanya terlihat oleh akun Pelaporan yang masuk.</p>
       {rincian.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">Tidak ada Laporan Harian untuk filter ini.</p>
+        <p className="py-4 text-center text-sm text-muted-foreground">Tidak ada Laporan Harian untuk filter ini.</p>
       ) : (
-        <div className="mt-3 space-y-2">
+        <Accordion type="multiple" defaultValue={rincian.length === 1 ? [String(rincian[0].id)] : []} className="rounded-lg border px-3">
           {rincian.map((s) => (
-            <details key={s.id} className="rounded-md border" open={rincian.length === 1}>
-              <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
-                {s.nama} <span className="text-xs font-normal text-muted-foreground">· {s.moda_label} · {s.laporan.length} laporan</span>
-              </summary>
-              <div className="space-y-4 border-t px-3 py-3">
+            <AccordionItem key={s.id} value={String(s.id)}>
+              <AccordionTrigger>
+                <span>{s.nama} <span className="text-xs font-normal text-muted-foreground">· {s.moda_label} · {s.laporan.length} laporan</span></span>
+              </AccordionTrigger>
+              <AccordionContent className="space-y-4">
                 {s.laporan.map((l) => (
                   <article key={l.tanggal} aria-label={`Laporan ${s.nama} ${l.tanggal}`}>
                     <h3 className="text-sm font-medium">
@@ -100,10 +110,10 @@ function RincianInternal({ rincian, labelH }) {
                     )}
                   </article>
                 ))}
-              </div>
-            </details>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </div>
+        </Accordion>
       )}
     </section>
   )
@@ -157,26 +167,23 @@ function DaftarRute({ judul, baris, urut }) {
 function Rute({ rute, onKelompok }) {
   const [urut, setUrut] = useState('penumpang')
   return (
-    <section className="rounded-lg border bg-card p-4" aria-label="Rute">
+    <section aria-label="Rute" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-semibold">Rute</h2>
-          <p className="text-xs text-muted-foreground">Tempat Lawan teratas menurut filter di atas.</p>
-        </div>
+        <p className="text-xs text-muted-foreground">Tempat Lawan teratas menurut filter di atas.</p>
         <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
-          <div>
-            <label id="rute-kelompok-label" className="mb-1 block text-xs font-medium">Kelompokkan per</label>
+          <div className="space-y-1">
+            <Label id="rute-kelompok-label" className="text-xs">Kelompokkan per</Label>
             <Select value={rute.kelompok} onValueChange={onKelompok}>
-              <SelectTrigger aria-labelledby="rute-kelompok-label" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+              <SelectTrigger size="sm" aria-labelledby="rute-kelompok-label" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {KELOMPOK_RUTE.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <label id="rute-urut-label" className="mb-1 block text-xs font-medium">Urutkan menurut</label>
+          <div className="space-y-1">
+            <Label id="rute-urut-label" className="text-xs">Urutkan menurut</Label>
             <Select value={urut} onValueChange={setUrut}>
-              <SelectTrigger aria-labelledby="rute-urut-label" className="w-full sm:w-36"><SelectValue /></SelectTrigger>
+              <SelectTrigger size="sm" aria-labelledby="rute-urut-label" className="w-full sm:w-36"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {URUTAN_RUTE.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}
               </SelectContent>
@@ -184,7 +191,7 @@ function Rute({ rute, onKelompok }) {
           </div>
         </div>
       </div>
-      <div className="mt-4 grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <DaftarRute judul="Berangkat" baris={rute.berangkat} urut={urut} />
         <DaftarRute judul="Datang" baris={rute.datang} urut={urut} />
       </div>
@@ -206,100 +213,122 @@ function Perbandingan({ data }) {
   const seri = data.baris.map((b) => ({ label: b.label, sekarang: nilai(b, 'sekarang'), pembanding: nilai(b, 'pembanding') }))
 
   return (
-    <section className="rounded-lg border bg-card p-4" aria-label="Perbandingan antartahun">
-      <h2 className="font-semibold">Perbandingan dengan {data.pembanding.nama}</h2>
-      <p className="text-xs text-muted-foreground">
-        {data.periode.nama} dibandingkan hari demi hari menurut label H±n. Total hanya menghitung label yang ada di kedua periode.
-      </p>
+    <Card className="gap-3 py-4" aria-label="Perbandingan antartahun">
+      <CardHeader className="px-4">
+        <CardTitle>Perbandingan dengan {data.pembanding.nama}</CardTitle>
+        <CardDescription className="text-xs">
+          {data.periode.nama} dibandingkan hari demi hari menurut label H±n. Total hanya menghitung label yang ada di kedua periode.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 px-4">
+        <div className="grid grid-cols-3 divide-x rounded-md border">
+          {KARTU.map((k) => {
+            const t = data.total[k.kunci]
+            return (
+              <section key={k.kunci} className="px-3 py-2" aria-label={`Total ${k.judul}`}>
+                <h3 className="truncate text-[11px] text-muted-foreground">{k.judul} ({k.satuan})</h3>
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-lg font-semibold tabular-nums">{angka(t.sekarang)}</span>
+                  <span className={`text-xs font-medium tabular-nums ${warnaPersen(t.persen)}`}>{persenTeks(t.persen)}</span>
+                </p>
+                <p className="truncate text-[11px] text-muted-foreground">{data.pembanding.nama}: <span className="tabular-nums">{angka(t.pembanding)}</span></p>
+              </section>
+            )
+          })}
+        </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
-        {KARTU.map((k) => {
-          const t = data.total[k.kunci]
-          return (
-            <section key={k.kunci} className="rounded-md border p-3" aria-label={`Total ${k.judul}`}>
-              <h3 className="text-sm font-medium text-muted-foreground">{k.judul} <span className="font-normal">({k.satuan}, Gabungan)</span></h3>
-              <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                <span className="text-2xl font-semibold tabular-nums">{angka(t.sekarang)}</span>
-                <span className={`text-sm font-medium tabular-nums ${warnaPersen(t.persen)}`}>{persenTeks(t.persen)}</span>
-              </p>
-              <p className="text-xs text-muted-foreground">{data.pembanding.nama}: <span className="tabular-nums">{angka(t.pembanding)}</span></p>
-            </section>
-          )
-        })}
-      </div>
+        <div className="flex items-center gap-2">
+          <Label id="banding-ukuran-label" className="text-xs">Tampilkan</Label>
+          <Select value={ukuran} onValueChange={setUkuran}>
+            <SelectTrigger size="sm" aria-labelledby="banding-ukuran-label" className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {KARTU.map((k) => <SelectItem key={k.kunci} value={k.kunci}>{k.judul}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
 
-      <div className="mt-4 w-full sm:w-48">
-        <label id="banding-ukuran-label" className="mb-1 block text-xs font-medium">Tampilkan</label>
-        <Select value={ukuran} onValueChange={setUkuran}>
-          <SelectTrigger aria-labelledby="banding-ukuran-label" className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {KARTU.map((k) => <SelectItem key={k.kunci} value={k.kunci}>{k.judul}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
+        <ChartContainer config={config} className="aspect-auto h-56 w-full">
+          <LineChart data={seri} margin={{ left: 0, right: 12, top: 8 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={16} />
+            <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            <Line dataKey="sekarang" type="monotone" stroke="var(--color-sekarang)" strokeWidth={2} dot={seri.length <= 31} />
+            <Line dataKey="pembanding" type="monotone" stroke="var(--color-pembanding)" strokeWidth={2} dot={seri.length <= 31} />
+          </LineChart>
+        </ChartContainer>
 
-      <ChartContainer config={config} className="mt-3 aspect-auto h-64 w-full md:h-80">
-        <LineChart data={seri} margin={{ left: 0, right: 12, top: 8 }}>
-          <CartesianGrid vertical={false} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={16} />
-          <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          <Line dataKey="sekarang" type="monotone" stroke="var(--color-sekarang)" strokeWidth={2} dot={seri.length <= 31} />
-          <Line dataKey="pembanding" type="monotone" stroke="var(--color-pembanding)" strokeWidth={2} dot={seri.length <= 31} />
-        </LineChart>
-      </ChartContainer>
-
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[28rem] text-sm">
-          <caption className="sr-only">{kartu.judul} per label H±n, {data.periode.nama} dan {data.pembanding.nama}</caption>
-          <thead>
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th scope="col" className="py-2 pr-3 font-medium">Label</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium">{data.periode.nama}</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium">{data.pembanding.nama}</th>
-              <th scope="col" className="py-2 pl-2 text-right font-medium">Perubahan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.baris.map((b) => (
-              <tr key={b.label} className="border-b last:border-0">
-                <th scope="row" className="py-2 pr-3 text-left font-medium">
-                  {b.label}
-                  <span className="block text-xs font-normal text-muted-foreground">{tanggalPendek(b.tanggal)}</span>
-                </th>
-                <td className="px-2 py-2 text-right tabular-nums">{angka(nilai(b, 'sekarang'))}</td>
-                <td className="px-2 py-2 text-right tabular-nums">{b.pembanding ? angka(nilai(b, 'pembanding')) : '–'}</td>
-                <td className={`py-2 pl-2 text-right tabular-nums ${warnaPersen(b.persen?.[ukuran])}`}>{persenTeks(b.persen?.[ukuran])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div className="max-h-72 overflow-y-auto overscroll-contain rounded-md border">
+          <Table>
+            <caption className="sr-only">{kartu.judul} per label H±n, {data.periode.nama} dan {data.pembanding.nama}</caption>
+            <TableHeader className="sticky top-0 bg-card">
+              <TableRow>
+                <TableHead>Label</TableHead>
+                <TableHead className="text-right">{data.periode.nama}</TableHead>
+                <TableHead className="text-right">{data.pembanding.nama}</TableHead>
+                <TableHead className="text-right">Perubahan</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.baris.map((b) => (
+                <TableRow key={b.label}>
+                  <TableCell className="font-medium">{b.label} <span className="text-xs font-normal text-muted-foreground">{tanggalPendek(b.tanggal)}</span></TableCell>
+                  <TableCell className="text-right tabular-nums">{angka(nilai(b, 'sekarang'))}</TableCell>
+                  <TableCell className="text-right tabular-nums">{b.pembanding ? angka(nilai(b, 'pembanding')) : '–'}</TableCell>
+                  <TableCell className={`text-right tabular-nums ${warnaPersen(b.persen?.[ukuran])}`}>{persenTeks(b.persen?.[ukuran])}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   )
 }
 
 function Kartu({ judul, satuan, nilai }) {
   return (
-    <section className="rounded-lg border bg-card p-4" aria-label={judul}>
-      <h2 className="text-sm font-medium text-muted-foreground">
-        {judul} <span className="font-normal">({satuan})</span>
-      </h2>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">{angka(nilai.gabungan)}</p>
-      <p className="text-xs text-muted-foreground">Gabungan</p>
-      <dl className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-sm">
-        <div>
-          <dt className="text-xs text-muted-foreground">Berangkat</dt>
-          <dd className="font-medium tabular-nums">{angka(nilai.berangkat)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-muted-foreground">Datang</dt>
-          <dd className="font-medium tabular-nums">{angka(nilai.datang)}</dd>
-        </div>
+    <section className="px-4 py-3" aria-label={judul}>
+      <h2 className="text-xs font-medium text-muted-foreground">{judul} <span className="font-normal">({satuan})</span></h2>
+      <p className="text-2xl font-semibold tabular-nums">{angka(nilai.gabungan)}</p>
+      <dl className="mt-1 flex gap-4 text-xs">
+        <div className="flex gap-1"><dt className="text-muted-foreground">Berangkat</dt><dd className="font-medium tabular-nums">{angka(nilai.berangkat)}</dd></div>
+        <div className="flex gap-1"><dt className="text-muted-foreground">Datang</dt><dd className="font-medium tabular-nums">{angka(nilai.datang)}</dd></div>
       </dl>
     </section>
   )
+}
+
+const keDate = (t) => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d) }
+const keTanggal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const SEMUA = '__semua'
+
+/** Pilih rentang tanggal lewat kalender. */
+function PilihRentang({ dari, sampai, onPilih }) {
+  const [buka, setBuka] = useState(false)
+  const [rentang, setRentang] = useState({ from: keDate(dari), to: keDate(sampai) })
+  const pilih = (r) => {
+    setRentang(r)
+    if (r?.from && r?.to) {
+      setBuka(false)
+      onPilih(keTanggal(r.from), keTanggal(r.to))
+    }
+  }
+  return (
+    <Popover open={buka} onOpenChange={(o) => { setBuka(o); if (o) setRentang({ from: keDate(dari), to: keDate(sampai) }) }}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline" size="sm" id="rentang" className="mb-1 flex w-full justify-start bg-transparent font-normal dark:bg-input/30"><CalendarDays className="text-muted-foreground" /><span className="truncate">{tanggalPanjang(dari)} – {tanggalPanjang(sampai)}</span></Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-3" align="start">
+        <Calendar mode="range" locale={localeId} selected={rentang} defaultMonth={keDate(dari)} onSelect={pilih} />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function Kosong({ children }) {
+  return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }
 
 export default function Index({ filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian }) {
@@ -313,189 +342,196 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, perbandin
   }
 
   const simpulPilihan = opsi.simpul.filter((s) => !filter.moda || s.moda === filter.moda)
+  const dariSemua = (v) => (v === SEMUA ? null : v)
 
   const config = Object.fromEntries(
     opsi.moda.map((m) => [m.value, { label: m.label, color: WARNA_MODA[m.value] }]),
   )
 
-  const kolomField = 'min-h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30'
-
   return (
     <>
       <Head title="Dashboard Pelaporan Transportasi Kalteng" />
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
           <a href="/" aria-label="Kembali ke beranda">
-            <img src="/assets/images/logo-dishub.png" alt="Logo Dishub Kalteng" className="h-12 w-auto" />
+            <img src="/assets/images/logo-dishub.png" alt="Logo Dishub Kalteng" className="h-10 w-auto" />
           </a>
-          <h1 className="text-lg font-semibold md:text-xl">Dashboard Pelaporan Transportasi Kalteng</h1>
+          <h1 className="text-lg font-semibold">Dashboard Pelaporan Transportasi Kalteng</h1>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
-        <form
-          onSubmit={(e) => e.preventDefault()}
-          className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-4 md:grid-cols-4"
-          aria-label="Filter"
-        >
-          <div>
-            <label htmlFor="dari" className="mb-1 block text-xs font-medium">Dari</label>
-            <input id="dari" type="date" className={`${kolomField} w-full`} value={filter.dari} max={filter.sampai}
-              onChange={(e) => e.target.value && ubah({ dari: e.target.value })} />
+      <main className="mx-auto max-w-7xl space-y-3 px-4 py-4">
+        <Card className="py-0" aria-label="Filter">
+          <CardContent className="p-3">
+            <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-1">
+                <Label htmlFor="rentang" className="text-xs">Rentang tanggal</Label>
+                <PilihRentang key={`${filter.dari}-${filter.sampai}`} dari={filter.dari} sampai={filter.sampai} onPilih={(dari, sampai) => ubah({ dari, sampai })} />
+              </div>
+              {periodes.length > 0 && (
+                <div className="space-y-1">
+                  <Label htmlFor="periode" className="text-xs">Periode Pemantauan</Label>
+                  <Select value={filter.periode ? String(filter.periode) : SEMUA} onValueChange={(v) => ubah({ periode: dariSemua(v) })}>
+                    <SelectTrigger id="periode" size="sm" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={SEMUA}>Rentang tanggal sendiri</SelectItem>
+                      {periodes.map((p) => (
+                        <SelectItem key={p.id} value={String(p.id)}>{p.nama} ({tanggalPendek(p.dari)}–{tanggalPendek(p.sampai)})</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              <div className="space-y-1">
+                <Label htmlFor="moda" className="text-xs">Moda</Label>
+                <Select value={filter.moda ?? SEMUA} onValueChange={(v) => ubah({ moda: dariSemua(v), simpul: null })}>
+                  <SelectTrigger id="moda" size="sm" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={SEMUA}>Semua moda</SelectItem>
+                    {opsi.moda.map((m) => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="simpul" className="text-xs">Simpul</Label>
+                <Select value={filter.simpul ? String(filter.simpul) : SEMUA} onValueChange={(v) => ubah({ simpul: dariSemua(v) })}>
+                  <SelectTrigger id="simpul" size="sm" className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={SEMUA}>Semua simpul</SelectItem>
+                    {simpulPilihan.map((s) => <SelectItem key={s.id} value={String(s.id)}>{s.nama}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 py-0">
+          <CardContent className="grid grid-cols-1 divide-y px-0 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {KARTU.map((k) => <Kartu key={k.kunci} judul={k.judul} satuan={k.satuan} nilai={rekap.total[k.kunci]} />)}
+          </CardContent>
+        </Card>
+
+        <Tabs defaultValue="tren">
+          <div className="max-w-full overflow-x-auto">
+            <TabsList>
+              <TabsTrigger value="tren">Tren</TabsTrigger>
+              <TabsTrigger value="rute">Rute</TabsTrigger>
+              <TabsTrigger value="status">Status Simpul</TabsTrigger>
+              <TabsTrigger value="kejadian">Kejadian <Badge variant="secondary" className="px-1.5">{kejadian.length}</Badge></TabsTrigger>
+              <TabsTrigger value="dokumentasi">Dokumentasi <Badge variant="secondary" className="px-1.5">{dokumentasi.length}</Badge></TabsTrigger>
+              {rincian && <TabsTrigger value="rincian">Rincian internal</TabsTrigger>}
+            </TabsList>
           </div>
-          <div>
-            <label htmlFor="sampai" className="mb-1 block text-xs font-medium">Sampai</label>
-            <input id="sampai" type="date" className={`${kolomField} w-full`} value={filter.sampai} min={filter.dari}
-              onChange={(e) => e.target.value && ubah({ sampai: e.target.value })} />
-          </div>
-          <div>
-            <label htmlFor="moda" className="mb-1 block text-xs font-medium">Moda</label>
-            <select id="moda" className={`${kolomField} w-full`} value={filter.moda ?? ''}
-              onChange={(e) => ubah({ moda: e.target.value || null, simpul: null })}>
-              <option value="">Semua moda</option>
-              {opsi.moda.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="simpul" className="mb-1 block text-xs font-medium">Simpul</label>
-            <select id="simpul" className={`${kolomField} w-full`} value={filter.simpul ?? ''}
-              onChange={(e) => ubah({ simpul: e.target.value || null })}>
-              <option value="">Semua simpul</option>
-              {simpulPilihan.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}
-            </select>
-          </div>
-          {periodes.length > 0 && (
-            <div className="col-span-2 md:col-span-4">
-              <label htmlFor="periode" className="mb-1 block text-xs font-medium">Periode Pemantauan</label>
-              <select id="periode" className={`${kolomField} w-full`} value={filter.periode ?? ''}
-                onChange={(e) => ubah({ periode: e.target.value || null })}>
-                <option value="">Rentang tanggal sendiri</option>
-                {periodes.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nama} ({tanggalPendek(p.dari)}–{tanggalPendek(p.sampai)})
-                  </option>
+
+          <TabsContent value="tren" className="space-y-3">
+            <Card className="gap-2 py-4">
+              <CardHeader className="px-4"><CardTitle>Tren penumpang harian per moda</CardTitle></CardHeader>
+              <CardContent className="px-4">
+                <ChartContainer config={config} className="aspect-auto h-56 w-full md:h-64">
+                  <LineChart data={rekap.tren} margin={{ left: 0, right: 12, top: 8 }}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
+                    <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
+                    <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
+                    <ChartLegend content={<ChartLegendContent />} />
+                    {opsi.moda.map((m) => (
+                      <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren.length <= 31} />
+                    ))}
+                  </LineChart>
+                </ChartContainer>
+              </CardContent>
+            </Card>
+            {perbandingan && <Perbandingan data={perbandingan} />}
+          </TabsContent>
+
+          <TabsContent value="rute">
+            <Rute rute={rekap.rute} onKelompok={(kelompok) => ubah({ kelompok })} />
+          </TabsContent>
+
+          <TabsContent value="status">
+            {rekap.simpul.length === 0 ? (
+              <Kosong>Tidak ada Simpul untuk filter ini.</Kosong>
+            ) : (
+              <div className="rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Simpul</TableHead>
+                      {STATUS.map((s) => <TableHead key={s.kunci} className="text-right">{s.label}</TableHead>)}
+                      <TableHead className="text-right">Armada</TableHead>
+                      <TableHead>Belum Lapor</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rekap.simpul.map((s) => (
+                      <TableRow key={s.id}>
+                        <TableCell className="font-medium">
+                          {s.nama}
+                          <span className="block text-xs font-normal text-muted-foreground">{s.moda_label}{!s.aktif && ' · Nonaktif'}</span>
+                        </TableCell>
+                        {STATUS.map((st) => <TableCell key={st.kunci} className="text-right tabular-nums">{angka(s.status[st.kunci])}</TableCell>)}
+                        <TableCell className="text-right font-medium tabular-nums">{angka(s.armada)}</TableCell>
+                        <TableCell>
+                          {s.belum_lapor.length > 0 ? (
+                            <Badge variant="destructive" title={s.belum_lapor.map(tanggalPanjang).join(', ')}>Belum Lapor · {s.belum_lapor.length} hari</Badge>
+                          ) : (
+                            <span className="text-muted-foreground">–</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="kejadian" aria-label="Kejadian Menonjol">
+            {kejadian.length === 0 ? (
+              <Kosong>Tidak ada Kejadian Menonjol untuk filter ini.</Kosong>
+            ) : (
+              <ul className="divide-y rounded-lg border">
+                {kejadian.map((k) => (
+                  <li key={k.id} className="space-y-1 p-3 text-sm">
+                    <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                      {k.simpul} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
+                      {labelH[k.tanggal] && ` · ${labelH[k.tanggal]}`}
+                      {k.disembunyikan && <Badge variant="secondary" className="ml-1">Disembunyikan dari publik</Badge>}
+                    </p>
+                    <p className="font-medium">{k.judul}</p>
+                    <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
+                  </li>
                 ))}
-              </select>
-            </div>
+              </ul>
+            )}
+          </TabsContent>
+
+          <TabsContent value="dokumentasi" aria-label="Dokumentasi">
+            {dokumentasi.length === 0 ? (
+              <Kosong>Tidak ada Dokumentasi untuk filter ini.</Kosong>
+            ) : (
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                {dokumentasi.map((d) => (
+                  <li key={d.id}>
+                    <a href={d.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border">
+                      <img src={d.url} alt={`Dokumentasi ${d.simpul}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    </a>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {d.simpul} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </TabsContent>
+
+          {rincian && (
+            <TabsContent value="rincian">
+              <RincianInternal rincian={rincian} labelH={labelH} />
+            </TabsContent>
           )}
-          <p className="col-span-2 text-xs text-muted-foreground md:col-span-4">
-            Periode {tanggalPanjang(filter.dari)} – {tanggalPanjang(filter.sampai)} (WIB)
-          </p>
-        </form>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {KARTU.map((k) => <Kartu key={k.kunci} judul={k.judul} satuan={k.satuan} nilai={rekap.total[k.kunci]} />)}
-        </div>
-
-        <section className="rounded-lg border bg-card p-4">
-          <h2 className="font-semibold">Tren penumpang harian per moda</h2>
-          <ChartContainer config={config} className="mt-3 aspect-auto h-64 w-full md:h-80">
-            <LineChart data={rekap.tren} margin={{ left: 0, right: 12, top: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
-              <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
-              <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
-              <ChartLegend content={<ChartLegendContent />} />
-              {opsi.moda.map((m) => (
-                <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren.length <= 31} />
-              ))}
-            </LineChart>
-          </ChartContainer>
-        </section>
-
-        {perbandingan && <Perbandingan data={perbandingan} />}
-
-        <Rute rute={rekap.rute} onKelompok={(kelompok) => ubah({ kelompok })} />
-
-        <section className="rounded-lg border bg-card p-4">
-          <h2 className="font-semibold">Status Operasional per Simpul</h2>
-          {rekap.simpul.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">Tidak ada Simpul untuk filter ini.</p>
-          ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[34rem] text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th scope="col" className="py-2 pr-3 font-medium">Simpul</th>
-                    {STATUS.map((s) => <th key={s.kunci} scope="col" className="px-2 py-2 text-right font-medium">{s.label}</th>)}
-                    <th scope="col" className="px-2 py-2 text-right font-medium">Armada</th>
-                    <th scope="col" className="py-2 pl-3 font-medium">Belum Lapor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rekap.simpul.map((s) => (
-                    <tr key={s.id} className="border-b last:border-0">
-                      <th scope="row" className="py-2 pr-3 text-left font-medium">
-                        {s.nama}
-                        <span className="block text-xs font-normal text-muted-foreground">
-                          {s.moda_label}{!s.aktif && ' · Nonaktif'}
-                        </span>
-                      </th>
-                      {STATUS.map((st) => <td key={st.kunci} className="px-2 py-2 text-right tabular-nums">{angka(s.status[st.kunci])}</td>)}
-                      <td className="px-2 py-2 text-right font-medium tabular-nums">{angka(s.armada)}</td>
-                      <td className="py-2 pl-3">
-                        {s.belum_lapor.length > 0 ? (
-                          <span
-                            className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
-                            title={s.belum_lapor.map(tanggalPanjang).join(', ')}
-                          >
-                            Belum Lapor · {s.belum_lapor.length} hari
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">–</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        {rincian && <RincianInternal rincian={rincian} labelH={labelH} />}
-
-        <section className="rounded-lg border bg-card p-4" aria-label="Kejadian Menonjol">
-          <h2 className="font-semibold">Kejadian Menonjol</h2>
-          {kejadian.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">Tidak ada Kejadian Menonjol untuk filter ini.</p>
-          ) : (
-            <ul className="mt-3 divide-y">
-              {kejadian.map((k) => (
-                <li key={k.id} className="space-y-1 py-3 text-sm first:pt-0 last:pb-0">
-                  <p className="text-xs text-muted-foreground">
-                    {k.simpul} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
-                    {labelH[k.tanggal] && ` · ${labelH[k.tanggal]}`}
-                    {k.disembunyikan && (
-                      <span className="ml-2 rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">Disembunyikan dari publik</span>
-                    )}
-                  </p>
-                  <p className="font-medium">{k.judul}</p>
-                  <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="rounded-lg border bg-card p-4" aria-label="Dokumentasi">
-          <h2 className="font-semibold">Dokumentasi</h2>
-          {dokumentasi.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">Tidak ada Dokumentasi untuk filter ini.</p>
-          ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {dokumentasi.map((d) => (
-                <li key={d.id}>
-                  <a href={d.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border">
-                    <img src={d.url} alt={`Dokumentasi ${d.simpul}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                  </a>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {d.simpul} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        </Tabs>
       </main>
     </>
   )
