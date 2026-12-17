@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\BlockIpMiddleware;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectIfWrongRole;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'block.ip' => BlockIpMiddleware::class, // 🔒 IP auto blocker
 
             // Bawaan Laravel
+            'account.active' => EnsureAccountIsActive::class,
             'verified' => EnsureEmailIsVerified::class,
 
             // Spatie Role-Permission

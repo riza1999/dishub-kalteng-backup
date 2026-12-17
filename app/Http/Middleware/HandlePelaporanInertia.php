@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 /**
@@ -11,4 +12,12 @@ use Inertia\Middleware;
 class HandlePelaporanInertia extends Middleware
 {
     protected $rootView = 'pelaporan';
+
+    public function share(Request $request): array
+    {
+        return [
+            ...parent::share($request),
+            'flash' => ['success' => fn () => $request->session()->get('success')],
+        ];
+    }
 }

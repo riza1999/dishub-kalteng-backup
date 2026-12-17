@@ -16,6 +16,11 @@ class Authenticate extends Middleware
             return null;
         }
 
+        // Area Pelaporan punya halaman login sendiri
+        if ($request->is('pelaporan/*')) {
+            return route('pelaporan.login');
+        }
+
         // 🔐 arahkan ke halaman login rahasia dengan key
         return route('login', ['key' => 'dishubkalteng2025']);
 

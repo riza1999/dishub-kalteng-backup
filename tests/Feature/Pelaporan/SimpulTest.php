@@ -1,0 +1,188 @@
+<?php
+
+namespace Tests\Feature\Pelaporan;
+
+use App\Models\Simpul;
+use App\Models\User;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\SimpulSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class SimpulTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+    }
+
+    private function akun(string $role): User
+    {
+        $user = User::factory()->create(['username' => $role.'-uji', 'email' => $role.'@uji.test']);
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private function data(array $override = []): array
+    {
+        return array_merge([
+            'nama' => 'Bandara Uji',
+            'moda' => 'udara',
+            'kabupaten_kota' => 'Kota Uji',
+        ], $override);
+    }
+
+    public function test_daftar_simpul_tampil_untuk_admin_pelaporan_dan_superadmin(): void
+    {
+        Simpul::factory()->count(2)->create();
+
+        foreach (['admin-pelaporan', 'superadmin'] as $role) {
+            $this->actingAs($this->akun($role))
+                ->get('/pelaporan/simpul')
+                ->assertOk()
+                ->assertInertia(fn (Assert $p) => $p->component('Simpul/Index')->has('simpuls', 2));
+        }
+    }
+
+    public function test_daftar_menyertakan_simpul_nonaktif(): void
+    {
+        Simpul::factory()->create(['is_active' => false]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->get('/pelaporan/simpul')
+            ->assertInertia(fn (Assert $p) => $p->has('simpuls', 1)->where('simpuls.0.is_active', false));
+    }
+
+    public function test_peran_lain_dan_tamu_ditolak_di_semua_halaman(): void
+    {
+        $simpul = Simpul::factory()->create();
+        $endpoints = [
+            ['get', '/pelaporan/simpul'],
+            ['get', '/pelaporan/simpul/create'],
+            ['post', '/pelaporan/simpul'],
+            ['get', "/pelaporan/simpul/{$simpul->id}/edit"],
+            ['put', "/pelaporan/simpul/{$simpul->id}"],
+            ['patch', "/pelaporan/simpul/{$simpul->id}/nonaktifkan"],
+            ['patch', "/pelaporan/simpul/{$simpul->id}/aktifkan"],
+        ];
+
+        foreach (['admin', 'operator-simpul'] as $role) {
+            $user = $this->akun($role);
+            foreach ($endpoints as [$method, $url]) {
+                $this->actingAs($user)->$method($url, $this->data())->assertForbidden();
+            }
+        }
+
+        auth()->logout();
+        foreach ($endpoints as [$method, $url]) {
+            $this->$method($url, $this->data())->assertRedirect(route('pelaporan.login'));
+        }
+        $this->assertDatabaseCount('simpuls', 1);
+        $this->assertTrue($simpul->fresh()->is_active);
+    }
+
+    public function test_admin_pelaporan_menambah_simpul(): void
+    {
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->post('/pelaporan/simpul', $this->data())
+            ->assertRedirect(route('pelaporan.simpul.index'));
+
+        $this->assertDatabaseHas('simpuls', $this->data() + ['is_active' => true]);
+    }
+
+    public function test_superadmin_menambah_simpul(): void
+    {
+        $this->actingAs($this->akun('superadmin'))
+            ->post('/pelaporan/simpul', $this->data(['moda' => 'laut_sungai']))
+            ->assertRedirect(route('pelaporan.simpul.index'));
+
+        $this->assertDatabaseHas('simpuls', ['nama' => 'Bandara Uji', 'moda' => 'laut_sungai']);
+    }
+
+    public function test_validasi_simpul(): void
+    {
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->post('/pelaporan/simpul', [])->assertSessionHasErrors(['nama', 'moda', 'kabupaten_kota']);
+        $this->post('/pelaporan/simpul', $this->data(['moda' => 'antariksa']))->assertSessionHasErrors('moda');
+        $this->assertDatabaseCount('simpuls', 0);
+    }
+
+    public function test_form_edit_dan_pembaruan_simpul(): void
+    {
+        $simpul = Simpul::factory()->create();
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->get("/pelaporan/simpul/{$simpul->id}/edit")
+            ->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Simpul/Form')->where('simpul.id', $simpul->id));
+
+        $this->put("/pelaporan/simpul/{$simpul->id}", $this->data(['nama' => 'Nama Baru', 'moda' => 'darat']))
+            ->assertRedirect(route('pelaporan.simpul.index'));
+
+        $this->assertDatabaseHas('simpuls', ['id' => $simpul->id, 'nama' => 'Nama Baru', 'moda' => 'darat']);
+    }
+
+    public function test_pembaruan_tidak_mengubah_status_aktif(): void
+    {
+        $simpul = Simpul::factory()->create(['is_active' => false]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->put("/pelaporan/simpul/{$simpul->id}", $this->data(['is_active' => true]));
+
+        $this->assertFalse($simpul->fresh()->is_active);
+    }
+
+    public function test_nonaktifkan_dan_aktifkan_kembali_tanpa_menghapus(): void
+    {
+        $simpul = Simpul::factory()->create();
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->patch("/pelaporan/simpul/{$simpul->id}/nonaktifkan")->assertRedirect(route('pelaporan.simpul.index'));
+        $this->assertFalse($simpul->fresh()->is_active);
+
+        $this->patch("/pelaporan/simpul/{$simpul->id}/aktifkan")->assertRedirect(route('pelaporan.simpul.index'));
+        $this->assertTrue($simpul->fresh()->is_active);
+        $this->assertDatabaseCount('simpuls', 1);
+    }
+
+    public function test_simpul_tidak_bisa_dihapus(): void
+    {
+        $simpul = Simpul::factory()->create();
+
+        $this->actingAs($this->akun('superadmin'))
+            ->delete("/pelaporan/simpul/{$simpul->id}")
+            ->assertStatus(405);
+
+        $this->assertDatabaseCount('simpuls', 1);
+    }
+
+    public function test_seeder_menghasilkan_15_simpul_dan_peran_baru(): void
+    {
+        $this->seed(SimpulSeeder::class);
+
+        $this->assertDatabaseCount('simpuls', 15);
+        $this->assertSame(9, Simpul::where('moda', 'udara')->count());
+        $this->assertSame(3, Simpul::where('moda', 'laut_sungai')->count());
+        $this->assertSame(3, Simpul::where('moda', 'darat')->count());
+        $this->assertSame(15, Simpul::where('is_active', true)->count());
+        $this->assertDatabaseHas('roles', ['name' => 'admin-pelaporan']);
+        $this->assertDatabaseHas('roles', ['name' => 'operator-simpul']);
+    }
+
+    public function test_database_seeder_lengkap_berjalan_dan_membuat_admin_pelaporan_contoh(): void
+    {
+        $this->seed();
+
+        $admin = User::where('username', 'adminpelaporan')->first();
+        $this->assertNotNull($admin);
+        $this->assertTrue($admin->hasRole('admin-pelaporan'));
+        $this->assertDatabaseCount('simpuls', 15);
+        $this->assertTrue(User::where('email', 'admin@gmail.com')->first()->hasRole('admin'));
+    }
+}

@@ -26,6 +26,10 @@ class RoleSeeder extends Seeder
             ['guard_name' => 'web']
         );
 
+        // Pelaporan Transportasi
+        Role::firstOrCreate(['name' => 'admin-pelaporan'], ['guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'operator-simpul'], ['guard_name' => 'web']);
+
         // === Seeder Role Akun Sebelumnya ===
         // Role::firstOrCreate([
         //     'name' => 'superadmin'

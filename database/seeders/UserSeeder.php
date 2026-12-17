@@ -13,6 +13,7 @@ class UserSeeder extends Seeder
         // 🧑‍💼 Super Admin
         $superadmin = User::create([
             'name' => 'Admin Web DishubKalteng',
+            'username' => 'superadmin',
             'email' => 'superadmin@gmail.com',
             'password' => Hash::make('123456'),
         ]);
@@ -25,5 +26,13 @@ class UserSeeder extends Seeder
             'password' => Hash::make('123456'),
         ]);
         $mainAdmin->assignRole('admin');
+
+        // Contoh Admin Pelaporan (ganti password setelah deploy)
+        $adminPelaporan = User::create([
+            'name' => 'Admin Pelaporan',
+            'username' => 'adminpelaporan',
+            'password' => Hash::make('123456'),
+        ]);
+        $adminPelaporan->assignRole('admin-pelaporan');
     }
 }

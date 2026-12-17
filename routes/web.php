@@ -68,6 +68,8 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCre
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
+use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
+use App\Http\Controllers\Pelaporan\SimpulController;
 use App\Http\Middleware\HandlePelaporanInertia;
 use Illuminate\Support\Facades\Route;
 
@@ -245,3 +247,32 @@ Route::middleware(['block.ip', 'auth', 'redirect.wrongrole', 'role:admin'])->gro
         Route::get('all', AdminBlogAll::class)->name('all');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| 🚦 PELAPORAN TRANSPORTASI (Inertia + React, lihat docs/adr/0001)
+|--------------------------------------------------------------------------
+|
+| Semua route pengelolaan memakai prefix `pelaporan/`, karena RedirectIfWrongRole
+| menganggap path berawalan `admin` atau `superadmin` sebagai panel Livewire.
+|
+*/
+Route::middleware(['block.ip', 'throttle:login', HandlePelaporanInertia::class])->group(function () {
+    Route::get('/login-pelaporan', [PelaporanLoginController::class, 'create'])->name('pelaporan.login');
+    Route::post('/login-pelaporan', [PelaporanLoginController::class, 'store'])->name('pelaporan.login.store');
+});
+
+Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.active'])
+    ->prefix('pelaporan')->name('pelaporan.')->group(function () {
+        Route::post('logout', [PelaporanLoginController::class, 'destroy'])->name('logout');
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('simpul')->name('simpul.')->group(function () {
+            Route::get('/', [SimpulController::class, 'index'])->name('index');
+            Route::get('create', [SimpulController::class, 'create'])->name('create');
+            Route::post('/', [SimpulController::class, 'store'])->name('store');
+            Route::get('{simpul}/edit', [SimpulController::class, 'edit'])->name('edit');
+            Route::put('{simpul}', [SimpulController::class, 'update'])->name('update');
+            Route::patch('{simpul}/nonaktifkan', [SimpulController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{simpul}/aktifkan', [SimpulController::class, 'aktifkan'])->name('aktifkan');
+        });
+    });
