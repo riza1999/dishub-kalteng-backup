@@ -196,11 +196,10 @@ class TempatTest extends TestCase
         $this->assertSame('Jawa Timur', $tempat->provinsi->nama);
     }
 
-    public function test_seeder_hanya_membuat_tempat_15_simpul_dan_mengikatnya(): void
+    public function test_seeder_membuat_tempat_workbook_dan_mengikat_15_simpul(): void
     {
         $this->seed(SimpulSeeder::class);
 
-        $this->assertDatabaseCount('tempats', 15);
         $this->assertSame(15, Simpul::whereNotNull('tempat_id')->count());
         foreach (Simpul::with('tempat')->get() as $simpul) {
             $this->assertSame($simpul->moda, $simpul->tempat->moda);
@@ -208,6 +207,18 @@ class TempatTest extends TestCase
 
         $this->assertDatabaseHas('tempats', ['kode' => 'PKY', 'moda' => 'udara', 'nama' => 'Bandara Tjilik Riwut']);
         $this->assertDatabaseHas('tempats', ['kode' => 'PKY', 'moda' => 'darat']);
+        foreach (['CGK', 'SUB', 'BPN', 'SRG', 'YIA', 'HMS', 'PCU', 'KLP', 'DPS', 'UPG', 'LOP', 'BDJ', 'PKN', 'SMQ'] as $kode) {
+            $this->assertDatabaseHas('tempats', ['kode' => $kode, 'moda' => 'udara']);
+        }
+        foreach (['KUMAI', 'SAMPIT', 'SBY', 'SMG', 'KENDAL'] as $kode) {
+            $this->assertDatabaseHas('tempats', ['kode' => $kode, 'moda' => 'laut_sungai']);
+        }
+        foreach (['PKY', 'SMPT', 'P.BUN', 'BJM', 'PONTIANAK', 'LAMANDAU', 'BUNTOK', 'GADABUNG', 'PARAHANGAN', 'MUARA TEWEH'] as $kode) {
+            $this->assertDatabaseHas('tempats', ['kode' => $kode, 'moda' => 'darat']);
+        }
+        foreach (['GADABUNG', 'PARAHANGAN'] as $kode) {
+            $this->assertSame('Kabupaten Pulang Pisau', Tempat::where('kode', $kode)->first()->kabupatenKota->nama);
+        }
     }
 
     public function test_seeder_tempat_aman_dijalankan_ulang(): void
