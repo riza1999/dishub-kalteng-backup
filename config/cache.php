@@ -105,4 +105,18 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | Laravel 13: kelas PHP apa saja yang boleh di-unserialize dari cache.
+    | `false` berarti tidak ada objek yang boleh (lebih aman jika APP_KEY
+    | bocor). Aplikasi ini hanya menyimpan nilai biasa dan array di cache
+    | (rate limiter, cache permission Spatie), jadi tidak perlu daftar kelas.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];
