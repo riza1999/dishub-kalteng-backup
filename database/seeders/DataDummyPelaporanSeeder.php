@@ -127,7 +127,18 @@ class DataDummyPelaporanSeeder extends Seeder
 
         $hariIni = now('Asia/Jakarta')->startOfDay();
 
-        PeriodePemantauan::firstOrCreate(
+        // Rantai Periode Pembanding: Dummy → Nataru 2025/26 → Nataru 2024/25.
+        $nataru2425 = PeriodePemantauan::firstOrCreate(
+            ['nama' => 'Nataru 2024/25'],
+            ['tanggal_mulai' => '2024-12-18', 'tanggal_selesai' => '2025-01-03', 'hari_h' => '2024-12-25'],
+        );
+        $nataru2526 = PeriodePemantauan::firstOrCreate(
+            ['nama' => 'Nataru 2025/26'],
+            ['tanggal_mulai' => '2025-12-18', 'tanggal_selesai' => '2026-01-03', 'hari_h' => '2025-12-25'],
+        );
+        $nataru2526->update(['periode_pembanding_id' => $nataru2425->id]);
+
+        $dummy = PeriodePemantauan::firstOrCreate(
             ['nama' => 'Periode Dummy'],
             [
                 'tanggal_mulai' => $hariIni->copy()->subDays(7)->toDateString(),
@@ -135,6 +146,7 @@ class DataDummyPelaporanSeeder extends Seeder
                 'hari_h' => $hariIni->toDateString(),
             ],
         );
+        $dummy->update(['periode_pembanding_id' => $nataru2526->id]);
 
         foreach (Simpul::with('tempat')->orderBy('id')->get() as $i => $simpul) {
             $operator = User::firstOrCreate(
