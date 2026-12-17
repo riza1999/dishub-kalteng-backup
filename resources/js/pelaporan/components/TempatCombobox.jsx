@@ -20,7 +20,7 @@ export default function TempatCombobox({ id, value, onChange, options, invalid, 
           role="combobox"
           aria-expanded={open}
           aria-invalid={invalid || undefined}
-          className="flex w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-left"
+          className="flex min-h-9 w-full rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 items-center justify-between text-left"
         >
           <span className={cn('truncate', !terpilih && 'text-muted-foreground')}>{terpilih ? labelTempat(terpilih) : placeholder}</span>
           <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" aria-hidden="true" />

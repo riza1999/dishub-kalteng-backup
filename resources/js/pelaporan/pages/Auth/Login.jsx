@@ -25,7 +25,7 @@ export default function Login() {
               value={data.username}
               onChange={(e) => setData('username', e.target.value)}
               aria-invalid={!!errors.username}
-              className="w-full rounded-md border bg-background px-3 py-2"
+              className="min-h-9 w-full rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30"
             />
             {errors.username && <p role="alert" className="mt-1 text-sm text-destructive">{errors.username}</p>}
           </div>
@@ -38,7 +38,7 @@ export default function Login() {
               value={data.password}
               onChange={(e) => setData('password', e.target.value)}
               aria-invalid={!!errors.password}
-              className="w-full rounded-md border bg-background px-3 py-2"
+              className="min-h-9 w-full rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30"
             />
             {errors.password && <p role="alert" className="mt-1 text-sm text-destructive">{errors.password}</p>}
           </div>

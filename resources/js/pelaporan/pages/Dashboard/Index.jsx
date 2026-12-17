@@ -145,7 +145,7 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian,
     opsi.moda.map((m) => [m.value, { label: m.label, color: WARNA_MODA[m.value] }]),
   )
 
-  const kolomField = 'rounded-md border bg-background px-3 py-2 text-sm'
+  const kolomField = 'min-h-9 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30'
 
   return (
     <>
