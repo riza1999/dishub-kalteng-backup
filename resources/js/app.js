@@ -6,7 +6,7 @@ import Swiper from 'swiper'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
-import { Navigation, Pagination, Autoplay } from 'swiper/modules'
+import { Navigation, Pagination, Autoplay, Keyboard } from 'swiper/modules'
 
 // import 'preline/plugin'
 import 'preline'
@@ -15,18 +15,10 @@ window.Alpine = Alpine
 Alpine.start()
 window.Swal = Swal
 
-document.addEventListener('DOMContentLoaded', () => {
-  const heroSwiper = document.querySelector('.hero-swiper')
-  if (heroSwiper) {
-    new Swiper('.hero-swiper', {
-      modules: [Navigation, Pagination, Autoplay],
-      loop: true,
-      autoplay: { delay: 4000, disableOnInteraction: false },
-      pagination: { el: '.swiper-pagination', clickable: true },
-      navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-    })
-  }
-})
+// Swiper dari npm (menggantikan CDN). Modul didaftarkan global supaya
+// inisialisasi di Blade (hero-swiper, newsSwiper) bisa memakai `new Swiper(...)`.
+Swiper.use([Navigation, Pagination, Autoplay, Keyboard])
+window.Swiper = Swiper
 
 import('preline').then(() => {
   const originalGetComputedStyle = window.getComputedStyle

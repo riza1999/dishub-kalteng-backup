@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>429 | Terlalu Banyak Permintaan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css'])
 </head>
 <body class="bg-neutral-950 text-gray-300 flex flex-col items-center justify-center h-full text-center px-4">
     <div class="animate-fade-in">
