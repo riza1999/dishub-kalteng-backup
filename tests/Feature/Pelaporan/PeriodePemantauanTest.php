@@ -302,4 +302,100 @@ class PeriodePemantauanTest extends TestCase
         $this->assertSame('2026-12-14', $filter['dari']);
         $this->assertSame('udara', $filter['moda']);
     }
+
+    private function lama(): PeriodePemantauan
+    {
+        return $this->periode(['nama' => 'Nataru 2024/25', 'tanggal_mulai' => '2025-12-10', 'tanggal_selesai' => '2025-12-30', 'hari_h' => '2025-12-25']);
+    }
+
+    public function test_admin_menetapkan_mengubah_dan_mengosongkan_periode_pembanding(): void
+    {
+        $lama = $this->lama();
+        $lebihLama = $this->periode(['nama' => 'Nataru 2023/24', 'tanggal_mulai' => '2024-12-10', 'tanggal_selesai' => '2024-12-30', 'hari_h' => '2024-12-25']);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->post('/pelaporan/periode', $this->data(['periode_pembanding_id' => $lama->id]))
+            ->assertRedirect(route('pelaporan.periode.index'));
+        $baru = PeriodePemantauan::where('nama', 'Nataru 2025/26')->firstOrFail();
+        $this->assertSame($lama->id, $baru->periode_pembanding_id);
+
+        $this->put("/pelaporan/periode/{$baru->id}", $this->data(['periode_pembanding_id' => $lebihLama->id]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame($lebihLama->id, $baru->fresh()->periode_pembanding_id);
+
+        $this->put("/pelaporan/periode/{$baru->id}", $this->data(['periode_pembanding_id' => null]))
+            ->assertSessionHasNoErrors();
+        $this->assertNull($baru->fresh()->periode_pembanding_id);
+    }
+
+    public function test_periode_pembanding_ditolak_bila_diri_sendiri_atau_tidak_berakhir_sebelum_mulai(): void
+    {
+        $periode = $this->periode();
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->put("/pelaporan/periode/{$periode->id}", $this->data(['periode_pembanding_id' => $periode->id]))
+            ->assertSessionHasErrors('periode_pembanding_id');
+
+        $tumpang = $this->periode(['nama' => 'Tumpang', 'tanggal_mulai' => '2026-11-20', 'tanggal_selesai' => '2026-12-10', 'hari_h' => '2026-12-01']);
+        $this->put("/pelaporan/periode/{$periode->id}", $this->data(['periode_pembanding_id' => $tumpang->id]))
+            ->assertSessionHasErrors('periode_pembanding_id');
+
+        $sesudah = $this->periode(['nama' => 'Sesudah', 'tanggal_mulai' => '2027-12-10', 'tanggal_selesai' => '2027-12-30', 'hari_h' => '2027-12-25']);
+        $this->put("/pelaporan/periode/{$periode->id}", $this->data(['periode_pembanding_id' => $sesudah->id]))
+            ->assertSessionHasErrors('periode_pembanding_id');
+
+        $this->post('/pelaporan/periode', $this->data(['nama' => 'Baru', 'periode_pembanding_id' => 9999]))
+            ->assertSessionHasErrors('periode_pembanding_id');
+
+        $this->assertNull($periode->fresh()->periode_pembanding_id);
+    }
+
+    public function test_periode_pembanding_boleh_berakhir_sehari_sebelum_mulai(): void
+    {
+        $sebelum = $this->periode(['nama' => 'Sebelum', 'tanggal_mulai' => '2026-11-20', 'tanggal_selesai' => '2026-12-09', 'hari_h' => '2026-12-01']);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->post('/pelaporan/periode', $this->data(['nama' => 'Baru', 'periode_pembanding_id' => $sebelum->id]))
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_menghapus_periode_pembanding_mengosongkan_pasangan_tanpa_menghapus_periode_lain(): void
+    {
+        $lama = $this->lama();
+        $baru = $this->periode(['periode_pembanding_id' => $lama->id]);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->delete("/pelaporan/periode/{$lama->id}")->assertRedirect(route('pelaporan.periode.index'));
+
+        $this->assertNotNull($baru->fresh());
+        $this->assertNull($baru->fresh()->periode_pembanding_id);
+    }
+
+    public function test_daftar_pengelolaan_dan_form_menampilkan_periode_pembanding(): void
+    {
+        $lama = $this->lama();
+        $baru = $this->periode(['periode_pembanding_id' => $lama->id]);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->get('/pelaporan/periode')->assertInertia(function (Assert $p) use ($lama, $baru) {
+            $rows = collect($p->toArray()['props']['periodes'])->keyBy('id');
+            $this->assertSame('Nataru 2024/25', $rows[$baru->id]['pembanding']);
+            $this->assertNull($rows[$lama->id]['pembanding']);
+        });
+
+        $this->get("/pelaporan/periode/{$baru->id}/edit")->assertInertia(
+            fn (Assert $p) => $p->where('periode.periode_pembanding_id', $lama->id)->has('kandidatPembanding', 1)
+        );
+    }
+
+    public function test_dashboard_publik_tidak_berubah_oleh_periode_pembanding(): void
+    {
+        $lama = $this->lama();
+        $baru = $this->periode(['periode_pembanding_id' => $lama->id]);
+
+        $this->assertSame(
+            ['id' => $baru->id, 'nama' => 'Nataru 2025/26', 'dari' => '2026-12-10', 'sampai' => '2026-12-30', 'hari_h' => '2026-12-25'],
+            $this->dashboard()['periodes'][0],
+        );
+    }
 }

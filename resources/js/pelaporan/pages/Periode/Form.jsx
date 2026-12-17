@@ -1,22 +1,16 @@
 import { Head, Link, useForm } from '@inertiajs/react'
+import { Field, SelectField } from '@/components/FormField'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
-function Field({ id, label, error, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{label}</label>
-      {children}
-      {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
-    </div>
-  )
-}
+const TANPA = 'none'
 
-export default function Form({ periode }) {
+export default function Form({ periode, kandidatPembanding = [] }) {
   const { data, setData, post, put, processing, errors } = useForm({
     nama: periode?.nama ?? '',
     tanggal_mulai: periode?.dari ?? '',
     tanggal_selesai: periode?.sampai ?? '',
     hari_h: periode?.hari_h ?? '',
+    periode_pembanding_id: periode?.periode_pembanding_id ?? '',
   })
 
   const submit = (e) => {
@@ -43,6 +37,18 @@ export default function Form({ periode }) {
         </Field>
         <Field id="hari_h" label="Hari-H" error={errors.hari_h}>
           <input id="hari_h" type="date" className={input} value={data.hari_h} min={data.tanggal_mulai} max={data.tanggal_selesai} onChange={(e) => setData('hari_h', e.target.value)} />
+        </Field>
+        <Field id="periode_pembanding_id" label="Periode Pembanding (opsional)" error={errors.periode_pembanding_id}>
+          <SelectField
+            id="periode_pembanding_id"
+            value={data.periode_pembanding_id === '' ? TANPA : String(data.periode_pembanding_id)}
+            onChange={(v) => setData('periode_pembanding_id', v === TANPA ? '' : v)}
+            invalid={!!errors.periode_pembanding_id}
+            options={[
+              { value: TANPA, label: 'Tanpa Periode Pembanding' },
+              ...kandidatPembanding.map((k) => ({ value: String(k.id), label: `${k.nama} (${k.dari} s.d. ${k.sampai})` })),
+            ]}
+          />
         </Field>
         <div className="flex gap-2">
           <button type="submit" disabled={processing} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">

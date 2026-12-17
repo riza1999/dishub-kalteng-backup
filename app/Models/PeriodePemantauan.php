@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PeriodePemantauan extends Model
 {
     protected $table = 'periode_pemantauans';
 
-    protected $fillable = ['nama', 'tanggal_mulai', 'tanggal_selesai', 'hari_h'];
+    protected $fillable = ['nama', 'tanggal_mulai', 'tanggal_selesai', 'hari_h', 'periode_pembanding_id'];
 
     protected function casts(): array
     {
@@ -18,6 +19,11 @@ class PeriodePemantauan extends Model
             'tanggal_selesai' => 'date:Y-m-d',
             'hari_h' => 'date:Y-m-d',
         ];
+    }
+
+    public function periodePembanding(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'periode_pembanding_id');
     }
 
     /** Periode yang mencakup tanggal itu; bila tumpang tindih, yang mulainya terbaru (lalu id terbesar). */

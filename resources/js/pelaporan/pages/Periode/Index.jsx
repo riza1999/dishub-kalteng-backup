@@ -26,6 +26,7 @@ export default function Index({ periodes }) {
               <th className="px-3 py-2">Mulai</th>
               <th className="px-3 py-2">Selesai</th>
               <th className="px-3 py-2">Hari-H</th>
+              <th className="px-3 py-2">Periode Pembanding</th>
               <th className="px-3 py-2"><span className="sr-only">Aksi</span></th>
             </tr>
           </thead>
@@ -36,6 +37,7 @@ export default function Index({ periodes }) {
                 <td className="px-3 py-2">{tanggal(p.dari)}</td>
                 <td className="px-3 py-2">{tanggal(p.sampai)}</td>
                 <td className="px-3 py-2">{tanggal(p.hari_h)}</td>
+                <td className="px-3 py-2">{p.pembanding ?? '—'}</td>
                 <td className="flex justify-end gap-2 px-3 py-2">
                   <Link href={`/pelaporan/periode/${p.id}/edit`} className="rounded-md border px-2 py-1 hover:bg-accent">Ubah</Link>
                   <button type="button" onClick={() => hapus(p)} className="rounded-md border px-2 py-1 hover:bg-accent">Hapus</button>
@@ -43,7 +45,7 @@ export default function Index({ periodes }) {
               </tr>
             ))}
             {periodes.length === 0 && (
-              <tr><td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">Belum ada Periode Pemantauan.</td></tr>
+              <tr><td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">Belum ada Periode Pemantauan.</td></tr>
             )}
           </tbody>
         </table>
