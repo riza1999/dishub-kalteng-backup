@@ -67,6 +67,8 @@ use App\Livewire\Dashboard\SuperAdmin\Website\StandarPelayanan\Index as StandarP
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
+use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
+use App\Http\Middleware\HandlePelaporanInertia;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -104,6 +106,11 @@ Route::middleware(['block.ip', 'throttle:public'])->group(function () {
     // Malumat dan standar Pelayanan
     Route::get('/maklumatdanstandarpelayanan', [StandarMaklumatPelayananController::class, 'index'])
     ->name('standar.maklumat.pelayanan.index');
+
+    // Pelaporan Transportasi (Inertia + React, lihat docs/adr/0001)
+    Route::get('/dashboard-transportasi', [DashboardTransportasiController::class, 'index'])
+    ->middleware(HandlePelaporanInertia::class)
+    ->name('dashboard.transportasi');
 });
 
 /*

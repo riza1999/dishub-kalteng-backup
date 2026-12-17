@@ -228,6 +228,7 @@
                         </div>
                     </div>
 
+                    <a href="{{ route('dashboard.transportasi') }}" class="hover:text-indigo-300">Dashboard&nbsp;Transportasi</a>
                     <a href="/#contact" class="hover:text-indigo-300">Kontak</a>
                     <a href="https://ppid.dishub.kalteng.go.id/posting/ppid/full/2" target="_blank"
                         class="hover:text-indigo-300">PPID</a>
@@ -289,6 +290,8 @@
                         <a href="{{ route('kinerja.prestasi.index') }}" @click="open=false" class="block text-sm">Prestasi & Kinerja</a>
                     </div>
                 </div>
+
+                <a href="{{ route('dashboard.transportasi') }}" @click="open=false" class="block">Dashboard Transportasi</a>
 
                 <a href="/#contact" @click="open=false" class="block">Kontak</a>
 
