@@ -334,6 +334,7 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::get('laporan/{simpul}/{tanggal}', [LaporanHarianController::class, 'show'])->name('laporan.show');
             Route::put('laporan/{simpul}/{tanggal}', [LaporanHarianController::class, 'updateCatatan'])->name('laporan.catatan');
             Route::post('laporan/{simpul}/{tanggal}/salin', [LaporanHarianController::class, 'salin'])->name('laporan.salin');
+            Route::post('laporan/{simpul}/{tanggal}/isi-jadwal', [LaporanHarianController::class, 'isiJadwal'])->name('laporan.isi-jadwal');
             Route::post('laporan/{simpul}/{tanggal}/perjalanan', [LaporanHarianController::class, 'storePerjalanan'])->name('perjalanan.store');
             Route::put('perjalanan/{perjalanan}', [LaporanHarianController::class, 'updatePerjalanan'])->name('perjalanan.update');
             Route::delete('perjalanan/{perjalanan}', [LaporanHarianController::class, 'destroyPerjalanan'])->name('perjalanan.destroy');

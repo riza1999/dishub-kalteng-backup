@@ -233,6 +233,7 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
   const opsi = { arahOptions, statusOptions, tempatOptions, simpulTempatId: simpul.tempat_id }
   const { errors } = usePage().props
   const salin = () => router.post(`${dasar}/salin`, {}, { preserveScroll: true })
+  const isiJadwal = () => router.post(`${dasar}/isi-jadwal`, {}, { preserveScroll: true })
 
   const hapus = (p) => {
     if (window.confirm(`Hapus perjalanan ${p.rute}?`)) router.delete(`/pelaporan/perjalanan/${p.id}`, { preserveScroll: true })
@@ -255,11 +256,13 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
             {!tambah && (
               <div className="flex gap-2">
                 {perjalanans.length === 0 && <button type="button" onClick={salin} className="rounded-md border px-3 py-2 text-sm hover:bg-accent">Salin dari tanggal sebelumnya</button>}
+                {perjalanans.length === 0 && <button type="button" onClick={isiJadwal} className="rounded-md border px-3 py-2 text-sm hover:bg-accent">Isi dari Jadwal Rutin</button>}
                 <button type="button" onClick={() => setTambah(true)} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Tambah Perjalanan</button>
               </div>
             )}
           </div>
           {errors?.salin && <p role="alert" className="text-sm text-destructive">{errors.salin}</p>}
+          {errors?.isiJadwal && <p role="alert" className="text-sm text-destructive">{errors.isiJadwal}</p>}
           {tambah && <FormPerjalanan aksi={{ method: 'post', url: `${dasar}/perjalanan` }} onSelesai={() => setTambah(false)} {...opsi} />}
           <ul className="space-y-2">
             {perjalanans.map((p) => (

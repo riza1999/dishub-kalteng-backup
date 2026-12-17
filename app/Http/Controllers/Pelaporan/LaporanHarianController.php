@@ -7,6 +7,7 @@ use App\Enums\StatusOperasional;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\PerjalananRequest;
 use App\Models\Dokumentasi;
+use App\Models\JadwalRutin;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
@@ -24,6 +25,8 @@ use Inertia\Response;
 class LaporanHarianController extends Controller
 {
     private const RIWAYAT_HARI = 30;
+
+    private const NAMA_HARI = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
 
     /** Admin Pelaporan/superadmin memilih Simpul dan tanggal. */
     public function pilih(): Response
@@ -117,6 +120,51 @@ class LaporanHarianController extends Controller
         $sumber = $hasil;
 
         return $this->kembali($laporan)->with('success', 'Perjalanan disalin dari '.$sumber->tanggal->toDateString().'.');
+    }
+
+    /** Buat Perjalanan dari Jadwal Rutin Simpul yang berlaku pada hari (WIB) Laporan Harian ini. */
+    public function isiJadwal(Request $request, Simpul $simpul, string $tanggal): RedirectResponse
+    {
+        $laporan = $this->laporan($request, $simpul, $tanggal);
+        $hari = $laporan->tanggal->dayOfWeekIso;
+
+        $galat = DB::transaction(function () use ($laporan, $simpul, $request, $hari) {
+            // Kunci baris laporan agar klik ganda tidak mengisi dua kali.
+            LaporanHarian::whereKey($laporan->id)->lockForUpdate()->first();
+
+            if ($laporan->perjalanans()->exists()) {
+                return 'Laporan Harian tanggal ini sudah punya Perjalanan, tidak bisa diisi dari Jadwal Rutin.';
+            }
+
+            $baris = $simpul->jadwalRutins()->with('persinggahans')->orderBy('waktu')->orderBy('id')->get()
+                ->filter(fn (JadwalRutin $j) => in_array($hari, $j->hari, true));
+
+            if ($baris->isEmpty()) {
+                return 'Tidak ada Jadwal Rutin yang berlaku pada hari '.self::NAMA_HARI[$hari].'.';
+            }
+
+            foreach ($baris as $j) {
+                $perjalanan = $laporan->perjalanans()->create([
+                    'arah' => $j->arah,
+                    'tempat_lawan_id' => $j->tempat_lawan_id,
+                    'kendaraan' => $j->kendaraan,
+                    'waktu' => $j->waktu,
+                    'penumpang' => 0,
+                    'kargo_kg' => null,
+                    'status' => StatusOperasional::Normal,
+                ]);
+                $perjalanan->simpanPersinggahan($j->persinggahans->pluck('id')->all());
+            }
+            $laporan->tandaiDiubah($request->user());
+
+            return null;
+        });
+
+        if ($galat !== null) {
+            return $this->kembali($laporan)->withErrors(['isiJadwal' => $galat]);
+        }
+
+        return $this->kembali($laporan)->with('success', 'Perjalanan diisi dari Jadwal Rutin.');
     }
 
     public function updatePerjalanan(PerjalananRequest $request, Perjalanan $perjalanan): RedirectResponse
