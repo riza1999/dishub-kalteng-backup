@@ -73,6 +73,7 @@ use App\Http\Controllers\Pelaporan\LaporanHarianController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
 use App\Http\Controllers\Pelaporan\OperatorController;
 use App\Http\Controllers\Pelaporan\PasswordController;
+use App\Http\Controllers\Pelaporan\PeriodePemantauanController;
 use App\Http\Controllers\Pelaporan\SimpulController;
 use App\Http\Middleware\HandlePelaporanInertia;
 use Illuminate\Support\Facades\Route;
@@ -282,6 +283,15 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::get('{simpul}/operator', [OperatorController::class, 'index'])->name('operator.index');
             Route::get('{simpul}/operator/create', [OperatorController::class, 'create'])->name('operator.create');
             Route::post('{simpul}/operator', [OperatorController::class, 'store'])->name('operator.store');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('periode')->name('periode.')->group(function () {
+            Route::get('/', [PeriodePemantauanController::class, 'index'])->name('index');
+            Route::get('create', [PeriodePemantauanController::class, 'create'])->name('create');
+            Route::post('/', [PeriodePemantauanController::class, 'store'])->name('store');
+            Route::get('{periode}/edit', [PeriodePemantauanController::class, 'edit'])->name('edit');
+            Route::put('{periode}', [PeriodePemantauanController::class, 'update'])->name('update');
+            Route::delete('{periode}', [PeriodePemantauanController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('role:admin-pelaporan|superadmin')->prefix('operator')->name('operator.')->group(function () {

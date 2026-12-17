@@ -59,9 +59,12 @@ function Kartu({ judul, satuan, nilai }) {
   )
 }
 
-export default function Index({ filter, opsi, rekap }) {
+export default function Index({ filter, opsi, rekap, periodes, labelH }) {
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
+    // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
+    if ('dari' in perubahan || 'sampai' in perubahan) query.periode = null
+    if (query.periode) { delete query.dari; delete query.sampai }
     Object.keys(query).forEach((k) => (query[k] === null || query[k] === '') && delete query[k])
     router.get('/dashboard-transportasi', query, { preserveScroll: true, preserveState: true, replace: true })
   }
@@ -118,6 +121,20 @@ export default function Index({ filter, opsi, rekap }) {
               {simpulPilihan.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}
             </select>
           </div>
+          {periodes.length > 0 && (
+            <div className="col-span-2 md:col-span-4">
+              <label htmlFor="periode" className="mb-1 block text-xs font-medium">Periode Pemantauan</label>
+              <select id="periode" className={`${kolomField} w-full`} value={filter.periode ?? ''}
+                onChange={(e) => ubah({ periode: e.target.value || null })}>
+                <option value="">Rentang tanggal sendiri</option>
+                {periodes.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nama} ({tanggalPendek(p.dari)}–{tanggalPendek(p.sampai)})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <p className="col-span-2 text-xs text-muted-foreground md:col-span-4">
             Periode {tanggalPanjang(filter.dari)} – {tanggalPanjang(filter.sampai)} (WIB)
           </p>
@@ -132,9 +149,9 @@ export default function Index({ filter, opsi, rekap }) {
           <ChartContainer config={config} className="mt-3 aspect-auto h-64 w-full md:h-80">
             <LineChart data={rekap.tren} margin={{ left: 0, right: 12, top: 8 }}>
               <CartesianGrid vertical={false} />
-              <XAxis dataKey="tanggal" tickFormatter={tanggalPendek} tickLine={false} axisLine={false} minTickGap={24} />
+              <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
               <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
-              <ChartTooltip content={<ChartTooltipContent labelFormatter={tanggalPanjang} />} />
+              <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
               <ChartLegend content={<ChartLegendContent />} />
               {opsi.moda.map((m) => (
                 <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren.length <= 31} />

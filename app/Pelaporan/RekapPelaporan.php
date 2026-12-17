@@ -6,6 +6,7 @@ use App\Enums\Moda;
 use App\Enums\StatusOperasional;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
+use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
 use Carbon\CarbonImmutable;
 
@@ -24,6 +25,14 @@ class RekapPelaporan
     public static function filterDariQuery(array $query, ?CarbonImmutable $sekarang = null): FilterRekap
     {
         $hariIni = ($sekarang ?? CarbonImmutable::now('Asia/Jakarta'))->setTimezone('Asia/Jakarta')->startOfDay();
+
+        // Periode Pemantauan menentukan rentang: dipilih lewat ?periode=, atau otomatis
+        // (yang mencakup hari ini) bila tidak ada filter tanggal sama sekali.
+        $periode = self::periodeDariQuery($query, $hariIni);
+        if ($periode) {
+            $query['dari'] = $periode->tanggal_mulai->format('Y-m-d');
+            $query['sampai'] = $periode->tanggal_selesai->format('Y-m-d');
+        }
 
         $sampai = self::tanggal($query['sampai'] ?? null) ?? $hariIni;
         if ($sampai->greaterThan($hariIni)) {
@@ -44,7 +53,25 @@ class RekapPelaporan
             sampai: $sampai,
             moda: is_string($query['moda'] ?? null) ? Moda::tryFrom($query['moda']) : null,
             simpulId: is_string($simpul) && ctype_digit($simpul) ? (int) $simpul : null,
+            periodeId: $periode?->id,
         );
+    }
+
+    private static function periodeDariQuery(array $query, CarbonImmutable $hariIni): ?PeriodePemantauan
+    {
+        $id = $query['periode'] ?? null;
+        if (is_string($id) && ctype_digit($id)) {
+            $periode = PeriodePemantauan::find((int) $id);
+
+            // Periode yang belum mulai belum punya data: jatuh ke default.
+            return $periode && $periode->tanggal_mulai->format('Y-m-d') <= $hariIni->format('Y-m-d') ? $periode : null;
+        }
+
+        if (isset($query['dari']) || isset($query['sampai'])) {
+            return null;
+        }
+
+        return PeriodePemantauan::yangMencakup($hariIni);
     }
 
     /**

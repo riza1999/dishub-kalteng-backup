@@ -12,9 +12,10 @@ final class FilterRekap
         public readonly CarbonImmutable $sampai,
         public readonly ?Moda $moda = null,
         public readonly ?int $simpulId = null,
+        public readonly ?int $periodeId = null,
     ) {}
 
-    /** @return array{dari: string, sampai: string, moda: ?string, simpul: ?int} */
+    /** @return array{dari: string, sampai: string, moda: ?string, simpul: ?int, periode: ?int} */
     public function toArray(): array
     {
         return [
@@ -22,6 +23,7 @@ final class FilterRekap
             'sampai' => $this->sampai->format('Y-m-d'),
             'moda' => $this->moda?->value,
             'simpul' => $this->simpulId,
+            'periode' => $this->periodeId,
         ];
     }
 }
