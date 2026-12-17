@@ -69,7 +69,7 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
-use App\Http\Controllers\Pelaporan\BerandaController;
+use App\Http\Controllers\Pelaporan\LaporanHarianController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
 use App\Http\Controllers\Pelaporan\OperatorController;
 use App\Http\Controllers\Pelaporan\PasswordController;
@@ -296,9 +296,17 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::post('/', [AdminPelaporanController::class, 'store'])->name('store');
         });
 
-        Route::get('beranda', [BerandaController::class, 'index'])->middleware('role:operator-simpul')->name('beranda');
+        Route::get('beranda', [LaporanHarianController::class, 'beranda'])->middleware('role:operator-simpul')->name('beranda');
+
+        Route::get('laporan', [LaporanHarianController::class, 'pilih'])->middleware('role:admin-pelaporan|superadmin')->name('laporan.pilih');
 
         Route::middleware('role:operator-simpul|admin-pelaporan|superadmin')->group(function () {
+            Route::get('laporan/{simpul}/{tanggal}', [LaporanHarianController::class, 'show'])->name('laporan.show');
+            Route::put('laporan/{simpul}/{tanggal}', [LaporanHarianController::class, 'updateCatatan'])->name('laporan.catatan');
+            Route::post('laporan/{simpul}/{tanggal}/perjalanan', [LaporanHarianController::class, 'storePerjalanan'])->name('perjalanan.store');
+            Route::put('perjalanan/{perjalanan}', [LaporanHarianController::class, 'updatePerjalanan'])->name('perjalanan.update');
+            Route::delete('perjalanan/{perjalanan}', [LaporanHarianController::class, 'destroyPerjalanan'])->name('perjalanan.destroy');
+
             Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
             Route::put('password', [PasswordController::class, 'update'])->name('password.update');
         });

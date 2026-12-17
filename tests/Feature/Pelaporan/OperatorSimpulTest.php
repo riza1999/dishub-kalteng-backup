@@ -297,7 +297,7 @@ class OperatorSimpulTest extends TestCase
             ->assertRedirect(route('pelaporan.beranda'));
     }
 
-    public function test_beranda_operator_menampilkan_placeholder_laporan_harian_hari_ini(): void
+    public function test_beranda_operator_menampilkan_laporan_harian_hari_ini(): void
     {
         $this->travelTo('2026-12-17 20:00:00'); // WIB
         $simpul = Simpul::factory()->create(['nama' => 'Bandara Uji']);
@@ -306,10 +306,10 @@ class OperatorSimpulTest extends TestCase
             ->get('/pelaporan/beranda')
             ->assertOk()
             ->assertInertia(fn (Assert $p) => $p
-                ->component('Beranda/Index')
+                ->component('Laporan/Show')
                 ->where('simpul.id', $simpul->id)
                 ->where('simpul.nama', 'Bandara Uji')
-                ->where('tanggal', '2026-12-17'));
+                ->where('laporan.tanggal', '2026-12-17'));
     }
 
     public function test_beranda_operator_tidak_untuk_peran_lain(): void
