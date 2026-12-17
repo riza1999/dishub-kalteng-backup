@@ -1,4 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import WilayahCombobox from '@/components/WilayahCombobox'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
@@ -36,10 +37,14 @@ export default function Form({ simpul, modaOptions, wilayahOptions }) {
           <input id="nama" className={input} value={data.nama} onChange={(e) => setData('nama', e.target.value)} />
         </Field>
         <Field id="moda" label="Moda" error={errors.moda}>
-          <select id="moda" className={input} value={data.moda} onChange={(e) => setData('moda', e.target.value)}>
-            <option value="">Pilih Moda</option>
-            {modaOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
+          <Select value={data.moda} onValueChange={(v) => setData('moda', v)}>
+            <SelectTrigger id="moda" className="w-full" aria-invalid={!!errors.moda || undefined}>
+              <SelectValue placeholder="Pilih Moda" />
+            </SelectTrigger>
+            <SelectContent>
+              {modaOptions.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </Field>
         <Field id="kabupaten_kota_id" label="Kabupaten/Kota" error={errors.kabupaten_kota_id}>
           <WilayahCombobox id="kabupaten_kota_id" value={data.kabupaten_kota_id} onChange={(v) => setData('kabupaten_kota_id', v)} options={wilayahOptions} invalid={!!errors.kabupaten_kota_id} />
