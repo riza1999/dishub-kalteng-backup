@@ -188,7 +188,7 @@ class RekapDashboardTest extends TestCase
     {
         $s = Simpul::factory()->create();
         $this->laporan($s, '2026-12-16', [
-            ['tempat_lawan_id' => Tempat::factory()->create(['kode' => 'TMP-RAHASIA-XYZ', 'nama' => 'Tempat Rahasia', 'moda' => $s->moda])->id, 'kendaraan' => 'KENDARAAN-RAHASIA-XYZ', 'penumpang' => 3, 'tujuan_divert' => 'TUJUAN-RAHASIA-XYZ'],
+            ['tempat_lawan_id' => Tempat::factory()->create(['kode' => 'TMP-RAHASIA-XYZ', 'nama' => 'Tempat Rahasia', 'moda' => $s->moda])->id, 'kendaraan' => 'KENDARAAN-RAHASIA-XYZ', 'penumpang' => 3, 'tujuan_divert_id' => Tempat::factory()->create(['kode' => 'TUJUAN-RAHASIA-XYZ', 'moda' => $s->moda])->id],
         ], 'CATATAN-RAHASIA-XYZ');
 
         $json = json_encode($this->rekap());

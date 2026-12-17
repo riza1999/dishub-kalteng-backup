@@ -205,7 +205,7 @@ class RekapPelaporan
     public function rincianInternal(FilterRekap $filter, ?int $batasSimpulId = null): array
     {
         $laporans = LaporanHarian::query()
-            ->with(['simpul.tempat', 'perjalanans' => fn ($q) => $q->with(['tempatLawan', 'persinggahans'])->orderBy('waktu')->orderBy('id')])
+            ->with(['simpul.tempat', 'perjalanans' => fn ($q) => $q->with(['tempatLawan', 'persinggahans', 'tujuanDivert'])->orderBy('waktu')->orderBy('id')])
             ->whereBetween('tanggal', [$filter->dari->format('Y-m-d'), $filter->sampai->format('Y-m-d')])
             ->when($batasSimpulId, fn ($q, $id) => $q->where('simpul_id', $id))
             ->whereHas('simpul', fn ($q) => $q
@@ -230,7 +230,7 @@ class RekapPelaporan
                         'waktu' => $p->waktu,
                         'status' => $p->status->value,
                         'menit_delay' => $p->menit_delay,
-                        'tujuan_divert' => $p->tujuan_divert,
+                        'tujuan_divert' => $p->tujuanDivert?->kode,
                     ])->all(),
                 ])->values()->all(),
             ])

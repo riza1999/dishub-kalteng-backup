@@ -155,7 +155,7 @@ class LaporanHarianController extends Controller
             return ['tanggal' => $t, 'belum_lapor' => ! $ada->has($t)];
         })->values();
 
-        $perjalanans = $laporan->perjalanans()->with(['tempatLawan', 'persinggahans'])->orderBy('waktu')->orderBy('id')->get();
+        $perjalanans = $laporan->perjalanans()->with(['tempatLawan', 'persinggahans', 'tujuanDivert'])->orderBy('waktu')->orderBy('id')->get();
         $kodeSimpul = $simpul->tempat?->kode ?? $simpul->nama;
 
         return Inertia::render('Laporan/Show', [
@@ -186,7 +186,8 @@ class LaporanHarianController extends Controller
                 'kargo_kg' => $p->kargo_kg,
                 'status' => $p->status->value,
                 'menit_delay' => $p->menit_delay,
-                'tujuan_divert' => $p->tujuan_divert,
+                'tujuan_divert_id' => $p->tujuan_divert_id,
+                'tujuan_divert' => $p->tujuanDivert?->kode,
             ]),
             'ringkasan' => $laporan->ringkasan(),
             'riwayat' => $riwayat,
@@ -206,7 +207,7 @@ class LaporanHarianController extends Controller
      */
     private function tempatOptions(Simpul $simpul, Collection $perjalanans): Collection
     {
-        $dipakai = $perjalanans->flatMap(fn (Perjalanan $p) => [$p->tempat_lawan_id, ...$p->persinggahans->pluck('id')])->filter()->unique();
+        $dipakai = $perjalanans->flatMap(fn (Perjalanan $p) => [$p->tempat_lawan_id, $p->tujuan_divert_id, ...$p->persinggahans->pluck('id')])->filter()->unique();
 
         $frekuensi = Perjalanan::query()
             ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')

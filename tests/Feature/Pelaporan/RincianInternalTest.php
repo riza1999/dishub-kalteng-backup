@@ -49,9 +49,10 @@ class RincianInternalTest extends TestCase
             'arah' => Arah::Berangkat, 'tempat_lawan_id' => $lawan->id, 'kendaraan' => 'KDR-'.$rute, 'waktu' => '07:15',
             'penumpang' => 10, 'status' => StatusOperasional::Delay, 'menit_delay' => 45,
         ]);
+        $divert = Tempat::factory()->create(['kode' => 'DIV-'.$rute, 'moda' => $simpul->moda]);
         $l->perjalanans()->create([
             'arah' => Arah::Datang, 'tempat_lawan_id' => $lawan->id, 'kendaraan' => 'KDR2-'.$rute, 'waktu' => '09:00',
-            'penumpang' => 5, 'status' => StatusOperasional::Divert, 'tujuan_divert' => 'DIV-'.$rute,
+            'penumpang' => 5, 'status' => StatusOperasional::Divert, 'tujuan_divert_id' => $divert->id,
         ])->simpanPersinggahan([$singgah->id]);
     }
 

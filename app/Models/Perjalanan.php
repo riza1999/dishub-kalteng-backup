@@ -20,7 +20,7 @@ class Perjalanan extends Model
 
     protected $fillable = [
         'arah', 'tempat_lawan_id', 'kendaraan', 'waktu', 'penumpang', 'kargo_kg',
-        'status', 'menit_delay', 'tujuan_divert',
+        'status', 'menit_delay', 'tujuan_divert_id',
     ];
 
     protected function casts(): array
@@ -42,6 +42,12 @@ class Perjalanan extends Model
     public function tempatLawan(): BelongsTo
     {
         return $this->belongsTo(Tempat::class, 'tempat_lawan_id');
+    }
+
+    /** Tujuan Divert; boleh Tempat milik Simpul sendiri (RTB). */
+    public function tujuanDivert(): BelongsTo
+    {
+        return $this->belongsTo(Tempat::class, 'tujuan_divert_id');
     }
 
     /** Persinggahan menurut urutan input; hanya untuk keterangan. */

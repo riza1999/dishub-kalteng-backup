@@ -61,7 +61,7 @@ class SalinPerjalananTest extends TestCase
             'arah' => 'datang', 'tempat_lawan_id' => $this->tempat('CGK')->id, 'kendaraan' => 'GA-123', 'waktu' => '08:30',
             'penumpang' => 90, 'kargo_kg' => 500, 'status' => 'delay', 'menit_delay' => 45,
         ]);
-        Perjalanan::factory()->for($sumber)->create(['arah' => 'berangkat', 'tempat_lawan_id' => $this->tempat('SUB')->id, 'status' => 'divert', 'tujuan_divert' => 'BDJ']);
+        Perjalanan::factory()->for($sumber)->create(['arah' => 'berangkat', 'tempat_lawan_id' => $this->tempat('SUB')->id, 'status' => 'divert', 'tujuan_divert_id' => $this->tempat('BDJ')->id]);
 
         $this->actingAs($this->operator())->post($this->url())
             ->assertRedirect('/pelaporan/laporan/'.$this->simpul->id.'/2026-12-17')
@@ -77,7 +77,7 @@ class SalinPerjalananTest extends TestCase
         $this->assertSame(0, $p->penumpang);
         $this->assertNull($p->kargo_kg);
         $this->assertNull($p->menit_delay);
-        $this->assertNull($target->perjalanans()->whereHas('tempatLawan', fn ($q) => $q->where('kode', 'SUB'))->first()->tujuan_divert);
+        $this->assertNull($target->perjalanans()->whereHas('tempatLawan', fn ($q) => $q->where('kode', 'SUB'))->first()->tujuan_divert_id);
         $this->assertSame(2, $sumber->perjalanans()->count());
     }
 

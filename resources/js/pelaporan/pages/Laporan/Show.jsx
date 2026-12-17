@@ -31,7 +31,7 @@ function SelectField({ id, value, onChange, options, invalid }) {
   )
 }
 
-const kosong = { arah: 'berangkat', tempat_lawan_id: '', persinggahan: [], kendaraan: '', waktu: '', penumpang: '0', kargo_kg: '', status: 'normal', menit_delay: '', tujuan_divert: '' }
+const kosong = { arah: 'berangkat', tempat_lawan_id: '', persinggahan: [], kendaraan: '', waktu: '', penumpang: '0', kargo_kg: '', status: 'normal', menit_delay: '', tujuan_divert_id: '' }
 
 /** Daftar Persinggahan berurutan: tambah lewat combobox, ubah urutan, hapus. */
 function Persinggahan({ nilai, onChange, options, errors }) {
@@ -102,7 +102,16 @@ function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, tempatOptions,
         <Field id="menit_delay" label="Lama delay (menit)" error={errors.menit_delay}><input type="number" inputMode="numeric" min="1" {...f('menit_delay')} /></Field>
       )}
       {data.status === 'divert' && (
-        <Field id="tujuan_divert" label="Tujuan divert" error={errors.tujuan_divert}><input {...f('tujuan_divert')} /></Field>
+        <Field id="tujuan_divert_id" label="Tujuan divert (opsional)" error={errors.tujuan_divert_id}>
+          <TempatCombobox
+            id="tujuan_divert_id"
+            value={data.tujuan_divert_id}
+            onChange={(id) => setData('tujuan_divert_id', id)}
+            options={tempatOptions.filter((t) => t.aktif || t.id === data.tujuan_divert_id)}
+            invalid={!!errors.tujuan_divert_id}
+            placeholder="Pilih Tempat tujuan divert"
+          />
+        </Field>
       )}
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={processing} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">Simpan</button>
@@ -312,7 +321,7 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
               <li key={p.id}>
                 {edit === p.id ? (
                   <FormPerjalanan
-                    awal={{ ...p, rute: undefined, kendaraan: p.kendaraan ?? '', waktu: p.waktu ?? '', kargo_kg: p.kargo_kg ?? '', menit_delay: p.menit_delay ?? '', tujuan_divert: p.tujuan_divert ?? '' }}
+                    awal={{ ...p, rute: undefined, kendaraan: p.kendaraan ?? '', waktu: p.waktu ?? '', kargo_kg: p.kargo_kg ?? '', menit_delay: p.menit_delay ?? '', tujuan_divert_id: p.tujuan_divert_id ?? '', tujuan_divert: undefined }}
                     aksi={{ method: 'put', url: `/pelaporan/perjalanan/${p.id}` }}
                     onSelesai={() => setEdit(null)}
                     {...opsi}

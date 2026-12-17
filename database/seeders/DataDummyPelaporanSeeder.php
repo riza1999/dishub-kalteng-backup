@@ -12,6 +12,7 @@ use App\Models\Simpul;
 use App\Models\Tempat;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -107,7 +108,7 @@ class DataDummyPelaporanSeeder extends Seeder
                 },
                 'kargo_kg' => $status === StatusOperasional::Cancel || mt_rand(0, 2) === 0 ? null : mt_rand(50, 3000),
                 'menit_delay' => $status === StatusOperasional::Delay ? mt_rand(15, 120) : null,
-                'tujuan_divert' => $status === StatusOperasional::Divert ? 'Bandara Syamsudin Noor' : null,
+                'tujuan_divert_id' => $status === StatusOperasional::Divert ? $this->tujuanDivert($tempat, $simpul) : null,
             ];
             $laporan->perjalanans()->create($data)->simpanPersinggahan(array_map(fn ($k) => $tempat[$k], $singgah));
         }
@@ -116,6 +117,16 @@ class DataDummyPelaporanSeeder extends Seeder
             'catatan' => $mundur % 5 === 0 ? 'Jarak pandang terbatas akibat asap tipis pada pagi hari.' : null,
         ])->save();
         $laporan->tandaiDiubah($operator);
+    }
+
+    /** Tujuan Divert acak dari Tempat semoda; kadang Tempat Simpul sendiri (RTB). */
+    private function tujuanDivert(Collection $tempat, Simpul $simpul): int
+    {
+        if ($simpul->tempat_id && mt_rand(0, 2) === 0) {
+            return $simpul->tempat_id;
+        }
+
+        return $tempat->values()->random();
     }
 
     private function acakStatus(): StatusOperasional

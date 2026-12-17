@@ -26,7 +26,7 @@ class PerjalananRequest extends FormRequest
         // Tempat yang sudah tercatat pada Perjalanan ini tetap boleh dipertahankan walau kini nonaktif.
         $lama = $this->route('perjalanan') instanceof Perjalanan
             ? $this->route('perjalanan')->persinggahans()->pluck('tempats.id')
-                ->push($this->route('perjalanan')->tempat_lawan_id)->filter()->all()
+                ->push($this->route('perjalanan')->tempat_lawan_id, $this->route('perjalanan')->tujuan_divert_id)->filter()->all()
             : [];
         $tempat = fn () => Rule::exists('tempats', 'id')->where(fn ($q) => $q
             ->where('moda', $simpul->moda->value)
@@ -43,7 +43,7 @@ class PerjalananRequest extends FormRequest
             'kargo_kg' => ['nullable', 'integer', 'min:0', 'max:4000000000'],
             'status' => ['required', Rule::enum(StatusOperasional::class)],
             'menit_delay' => [Rule::requiredIf($this->input('status') === 'delay'), 'nullable', 'integer', 'min:1', 'max:100000'],
-            'tujuan_divert' => ['nullable', 'string', 'max:255'],
+            'tujuan_divert_id' => ['nullable', 'integer', $tempat()],
         ];
     }
 
@@ -70,7 +70,7 @@ class PerjalananRequest extends FormRequest
             $data['menit_delay'] = null;
         }
         if ($status !== 'divert') {
-            $data['tujuan_divert'] = null;
+            $data['tujuan_divert_id'] = null;
         }
 
         return $data;
@@ -80,7 +80,7 @@ class PerjalananRequest extends FormRequest
     {
         return [
             'tempat_lawan_id' => 'tempat lawan', 'persinggahan.*' => 'persinggahan', 'kargo_kg' => 'kargo', 'menit_delay' => 'menit delay',
-            'tujuan_divert' => 'tujuan divert', 'penumpang' => 'jumlah penumpang',
+            'tujuan_divert_id' => 'tujuan divert', 'penumpang' => 'jumlah penumpang',
         ];
     }
 }

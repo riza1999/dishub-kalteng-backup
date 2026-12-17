@@ -196,13 +196,14 @@ class LaporanHarianTest extends TestCase
     public function test_tujuan_divert_hanya_disimpan_saat_divert_dan_delay_dibersihkan_saat_bukan_delay(): void
     {
         $op = $this->actingAs($this->operator());
-        $op->post($this->url().'/perjalanan', $this->data(['status' => 'divert', 'tujuan_divert' => 'BDJ', 'menit_delay' => 30]));
-        $op->post($this->url().'/perjalanan', $this->data(['status' => 'normal', 'tujuan_divert' => 'BDJ']));
+        $bdj = Tempat::factory()->create(['kode' => 'BDJ', 'moda' => $this->simpul->moda]);
+        $op->post($this->url().'/perjalanan', $this->data(['status' => 'divert', 'tujuan_divert_id' => $bdj->id, 'menit_delay' => 30]));
+        $op->post($this->url().'/perjalanan', $this->data(['status' => 'normal', 'tujuan_divert_id' => $bdj->id]));
 
         [$a, $b] = Perjalanan::orderBy('id')->get();
-        $this->assertSame('BDJ', $a->tujuan_divert);
+        $this->assertSame($bdj->id, $a->tujuan_divert_id);
         $this->assertNull($a->menit_delay);
-        $this->assertNull($b->tujuan_divert);
+        $this->assertNull($b->tujuan_divert_id);
     }
 
     // --- Catatan, ringkasan, audit --------------------------------------------------------
