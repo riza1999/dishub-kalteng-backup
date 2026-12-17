@@ -58,6 +58,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             foreach ($limiters as $type => $config) {
                 RateLimiter::for($type, function (Request $request) use ($type, $config) {
+                    // Saat development (APP_ENV=local) throttle dan auto-blocker dimatikan.
+                    if (app()->environment('local')) {
+                        return Limit::none();
+                    }
+
                     $ip = $request->ip();
                     $key = "{$type}:{$ip}";
                     $limit = Limit::perMinute($config['limit'])->by($key);
