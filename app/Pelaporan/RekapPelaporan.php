@@ -215,8 +215,8 @@ class RekapPelaporan
             ->get();
 
         return $laporans->groupBy('simpul_id')
-            ->map(fn ($grup) => [
-                'id' => $grup->first()->simpul->id,
+            ->map(fn ($grup, $simpul) => [
+                'id' => (int) $simpul,
                 'nama' => $grup->first()->simpul->nama,
                 'moda_label' => $grup->first()->simpul->moda->label(),
                 'laporan' => $grup->map(fn (LaporanHarian $l) => [

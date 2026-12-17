@@ -181,4 +181,28 @@ class RincianInternalTest extends TestCase
         $this->assertStringNotContainsString('CATATAN-', $json);
         $this->assertStringNotContainsString('KEJADIAN-TERSEMBUNYI', $json);
     }
+
+    public function test_operator_tanpa_simpul_tidak_mendapat_rincian(): void
+    {
+        $this->assertNull($this->props($this->akun('operator-simpul', ['simpul_id' => null]))['rincian']);
+    }
+
+    public function test_akun_nonaktif_yang_sesinya_masih_hidup_diperlakukan_seperti_pengunjung(): void
+    {
+        foreach (['admin-pelaporan', 'superadmin', 'operator-simpul'] as $role) {
+            $user = $this->akun($role, ['is_active' => false, 'simpul_id' => $this->milik->id]);
+            $props = $this->props($user);
+
+            $this->assertNull($props['rincian'], $role);
+            $this->assertStringNotContainsString('KEJADIAN-TERSEMBUNYI', $this->teks($props), $role);
+        }
+    }
+
+    public function test_operator_dari_simpul_nonaktif_diperlakukan_seperti_pengunjung(): void
+    {
+        $op = $this->akun('operator-simpul', ['simpul_id' => $this->milik->id]);
+        $this->milik->update(['is_active' => false]);
+
+        $this->assertNull($this->props($op)['rincian']);
+    }
 }

@@ -29,7 +29,12 @@ class DashboardTransportasiController extends Controller
 
         // Rincian internal hanya untuk akun Pelaporan: Operator Simpul (Simpul sendiri) dan
         // Admin Pelaporan/superadmin (semua). Peran `admin` (blog) dan pengunjung tidak dapat.
+        // Rute ini publik (tanpa middleware account.active), jadi akun nonaktif, atau Operator
+        // Simpul yang Simpul-nya nonaktif, diperlakukan seperti pengunjung.
         $user = $request->user();
+        if ($user && (! $user->is_active || ($user->hasRole('operator-simpul') && ! $user->simpul?->is_active))) {
+            $user = null;
+        }
         $lihatSemua = $user?->hasAnyRole(['admin-pelaporan', 'superadmin']) ?? false;
         $operatorSimpulId = ! $lihatSemua && $user?->hasRole('operator-simpul') ? $user->simpul_id : null;
         $rincian = null;
