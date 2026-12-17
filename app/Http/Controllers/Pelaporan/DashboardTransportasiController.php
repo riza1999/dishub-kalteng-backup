@@ -38,6 +38,7 @@ class DashboardTransportasiController extends Controller
             ],
             'rekap' => $rekap->hitung($filter),
             'kejadian' => $rekap->kejadianMenonjol($filter),
+            'dokumentasi' => $rekap->dokumentasi($filter),
         ]);
     }
 }

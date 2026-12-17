@@ -4,6 +4,7 @@ namespace App\Pelaporan;
 
 use App\Enums\Moda;
 use App\Enums\StatusOperasional;
+use App\Models\Dokumentasi;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
@@ -189,6 +190,37 @@ class RekapPelaporan
                 'judul' => $k->judul,
                 'uraian' => $k->uraian,
             ])->all();
+    }
+
+    /**
+     * Galeri Dokumentasi dalam rentang dan filter, terbaru dulu. Foto Kejadian Menonjol
+     * yang disembunyikan tidak ikut.
+     *
+     * @return array<int, array{id: int, url: string, simpul: string, tanggal: string}>
+     */
+    public function dokumentasi(FilterRekap $filter): array
+    {
+        $dari = $filter->dari->format('Y-m-d');
+        $sampai = $filter->sampai->format('Y-m-d');
+
+        return Dokumentasi::query()
+            ->whereHasMorph('dokumentable', [LaporanHarian::class, KejadianMenonjol::class],
+                function ($q, string $tipe) use ($dari, $sampai, $filter) {
+                    $q->whereBetween('tanggal', [$dari, $sampai])
+                        ->when($tipe === KejadianMenonjol::class, fn ($q) => $q->where('is_hidden', false))
+                        ->whereHas('simpul', fn ($q) => $q
+                            ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
+                            ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id)));
+                })
+            ->with('dokumentable.simpul:id,nama')
+            ->get()
+            ->sortByDesc(fn (Dokumentasi $d) => $d->dokumentable->tanggal->format('Y-m-d').sprintf('%012d', $d->id))
+            ->map(fn (Dokumentasi $d) => [
+                'id' => $d->id,
+                'url' => $d->url(),
+                'simpul' => $d->dokumentable->simpul->nama,
+                'tanggal' => $d->dokumentable->tanggal->format('Y-m-d'),
+            ])->values()->all();
     }
 
     /** @return array{berangkat: int, datang: int, gabungan: int} */

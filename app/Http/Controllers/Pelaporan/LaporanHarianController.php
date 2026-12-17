@@ -6,6 +6,7 @@ use App\Enums\Arah;
 use App\Enums\StatusOperasional;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\PerjalananRequest;
+use App\Models\Dokumentasi;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
@@ -147,9 +148,12 @@ class LaporanHarianController extends Controller
 
         return Inertia::render('Laporan/Show', [
             'kejadian' => KejadianMenonjol::where('simpul_id', $simpul->id)->where('tanggal', $laporan->tanggal->toDateString())
-                ->orderBy('waktu')->orderBy('id')->get()->map(fn (KejadianMenonjol $k) => [
+                ->with('dokumentasis')->orderBy('waktu')->orderBy('id')->get()->map(fn (KejadianMenonjol $k) => [
                     'id' => $k->id, 'waktu' => $k->waktu, 'judul' => $k->judul, 'uraian' => $k->uraian, 'is_hidden' => $k->is_hidden,
+                    'dokumentasi' => $k->dokumentasis->map(fn (Dokumentasi $d) => $d->untuk($user))->values(),
                 ]),
+            'dokumentasi' => $laporan->dokumentasis->map(fn (Dokumentasi $d) => $d->untuk($user))->values(),
+            'maksFoto' => Dokumentasi::MAKS_PER_INDUK,
             'bisaSembunyikan' => $pengelola,
             'simpul' => $simpul->only(['id', 'nama']),
             'laporan' => array_filter([

@@ -59,7 +59,7 @@ function Kartu({ judul, satuan, nilai }) {
   )
 }
 
-export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian }) {
+export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian, dokumentasi }) {
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -220,6 +220,25 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian 
                   </p>
                   <p className="font-medium">{k.judul}</p>
                   <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="rounded-lg border bg-card p-4" aria-label="Dokumentasi">
+          <h2 className="font-semibold">Dokumentasi</h2>
+          {dokumentasi.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Tidak ada Dokumentasi untuk filter ini.</p>
+          ) : (
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {dokumentasi.map((d) => (
+                <li key={d.id}>
+                  <a href={d.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border">
+                    <img src={d.url} alt={`Dokumentasi ${d.simpul}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                  </a>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {d.simpul} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
+                  </p>
                 </li>
               ))}
             </ul>

@@ -4,12 +4,15 @@ namespace App\Models;
 
 use App\Enums\Arah;
 use App\Enums\StatusOperasional;
+use App\Models\Concerns\MemilikiDokumentasi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LaporanHarian extends Model
 {
+    use MemilikiDokumentasi;
+
     protected $table = 'laporan_harians';
 
     protected $fillable = ['simpul_id', 'tanggal', 'catatan'];

@@ -37,6 +37,7 @@ class KejadianMenonjolController extends Controller
     public function destroy(Request $request, KejadianMenonjol $kejadian): RedirectResponse
     {
         $this->izinkan($request->user(), $kejadian->simpul_id);
+        $kejadian->dokumentasis->each->hapusBerkas();
         $kejadian->delete();
 
         return $this->kembali($kejadian)->with('success', 'Kejadian Menonjol dihapus.');

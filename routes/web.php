@@ -69,6 +69,7 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
+use App\Http\Controllers\Pelaporan\DokumentasiController;
 use App\Http\Controllers\Pelaporan\KejadianMenonjolController;
 use App\Http\Controllers\Pelaporan\LaporanHarianController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
@@ -322,6 +323,9 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::post('laporan/{simpul}/{tanggal}/kejadian', [KejadianMenonjolController::class, 'store'])->name('kejadian.store');
             Route::put('kejadian/{kejadian}', [KejadianMenonjolController::class, 'update'])->name('kejadian.update');
             Route::delete('kejadian/{kejadian}', [KejadianMenonjolController::class, 'destroy'])->name('kejadian.destroy');
+            Route::post('laporan/{simpul}/{tanggal}/dokumentasi', [DokumentasiController::class, 'storeLaporan'])->name('dokumentasi.laporan');
+            Route::post('kejadian/{kejadian}/dokumentasi', [DokumentasiController::class, 'storeKejadian'])->name('dokumentasi.kejadian');
+            Route::delete('dokumentasi/{dokumentasi}', [DokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
             Route::middleware('role:admin-pelaporan|superadmin')->group(function () {
                 Route::patch('kejadian/{kejadian}/sembunyikan', [KejadianMenonjolController::class, 'sembunyikan'])->name('kejadian.sembunyikan');
                 Route::patch('kejadian/{kejadian}/tampilkan', [KejadianMenonjolController::class, 'tampilkan'])->name('kejadian.tampilkan');

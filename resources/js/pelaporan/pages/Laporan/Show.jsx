@@ -83,7 +83,60 @@ function FormKejadian({ awal, aksi, onSelesai }) {
   )
 }
 
-function KejadianMenonjol({ dasar, daftar, bisaSembunyikan }) {
+function Dokumentasi({ url, daftar, maks, label }) {
+  const { data, setData, post, processing, errors, reset, clearErrors } = useForm({ foto: [] })
+  const penuh = daftar.length >= maks
+  const kunci = `foto-${url}`
+  const galat = errors.foto ?? Object.entries(errors).find(([k]) => k.startsWith('foto.'))?.[1]
+
+  const kirim = (e) => {
+    e.preventDefault()
+    if (data.foto.length === 0) return
+    post(url, { preserveScroll: true, forceFormData: true, onSuccess: () => reset() })
+  }
+  const hapus = (d) => {
+    if (window.confirm('Hapus foto ini?')) router.delete(`/pelaporan/dokumentasi/${d.id}`, { preserveScroll: true })
+  }
+
+  return (
+    <div className="space-y-2" aria-label={`Dokumentasi ${label}`}>
+      <h3 className="text-sm font-medium">Dokumentasi <span className="font-normal text-muted-foreground">({daftar.length}/{maks} foto)</span></h3>
+      {daftar.length > 0 && (
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {daftar.map((d) => (
+            <li key={d.id} className="relative overflow-hidden rounded-md border bg-card">
+              <a href={d.url} target="_blank" rel="noreferrer"><img src={d.url} alt={`Foto Dokumentasi ${label}`} loading="lazy" className="aspect-square w-full object-cover" /></a>
+              {d.bisa_hapus && (
+                <button type="button" onClick={() => hapus(d)} aria-label="Hapus foto" className="absolute right-1 top-1 rounded bg-background/90 px-2 py-1 text-xs hover:bg-accent">Hapus</button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {penuh ? (
+        <p className="text-sm text-muted-foreground">Batas {maks} foto tercapai. Hapus foto untuk menambah yang baru.</p>
+      ) : (
+        <form onSubmit={kirim} className="flex flex-wrap items-center gap-2">
+          <label htmlFor={kunci} className="sr-only">Pilih foto {label}</label>
+          <input
+            key={data.foto.length === 0 ? 'kosong' : 'isi'}
+            id={kunci}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            onChange={(e) => { clearErrors(); setData('foto', Array.from(e.target.files ?? [])) }}
+            className="max-w-full text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-2 file:text-sm"
+          />
+          <button type="submit" disabled={processing || data.foto.length === 0} className="rounded-md border px-3 py-2 text-sm hover:bg-accent disabled:opacity-60">Unggah foto</button>
+          <p className="w-full text-xs text-muted-foreground">Maksimal {maks} foto per {label}, JPG/PNG/WebP, 2 MB per foto. Foto langsung tampil di dashboard publik.</p>
+        </form>
+      )}
+      {galat && <p role="alert" className="text-sm text-destructive">{galat}</p>}
+    </div>
+  )
+}
+
+function KejadianMenonjol({ dasar, daftar, bisaSembunyikan, maksFoto }) {
   const [tambah, setTambah] = useState(false)
   const [edit, setEdit] = useState(null)
   const hapus = (k) => {
@@ -116,6 +169,7 @@ function KejadianMenonjol({ dasar, daftar, bisaSembunyikan }) {
                   </span>
                 </div>
                 <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
+                <Dokumentasi url={`/pelaporan/kejadian/${k.id}/dokumentasi`} daftar={k.dokumentasi} maks={maksFoto} label="Kejadian Menonjol" />
               </div>
             )}
           </li>
@@ -160,7 +214,7 @@ function Ringkasan({ r }) {
   )
 }
 
-export default function Show({ kejadian, bisaSembunyikan, simpul, laporan, perjalanans, ringkasan, riwayat, saranRute, arahOptions, statusOptions, bisaPilihSimpul }) {
+export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan, simpul, laporan, perjalanans, ringkasan, riwayat, saranRute, arahOptions, statusOptions, bisaPilihSimpul }) {
   const [tambah, setTambah] = useState(false)
   const [edit, setEdit] = useState(null)
   const dasar = `/pelaporan/laporan/${simpul.id}/${laporan.tanggal}`
@@ -231,7 +285,11 @@ export default function Show({ kejadian, bisaSembunyikan, simpul, laporan, perja
           </ul>
         </section>
 
-        <KejadianMenonjol dasar={dasar} daftar={kejadian} bisaSembunyikan={bisaSembunyikan} />
+        <KejadianMenonjol dasar={dasar} daftar={kejadian} bisaSembunyikan={bisaSembunyikan} maksFoto={maksFoto} />
+
+        <section className="space-y-3 rounded-lg border bg-card p-4" aria-label="Dokumentasi Laporan Harian">
+          <Dokumentasi url={`${dasar}/dokumentasi`} daftar={dokumentasi} maks={maksFoto} label="Laporan Harian" />
+        </section>
 
         <Catatan url={dasar} awal={laporan.catatan} />
 
