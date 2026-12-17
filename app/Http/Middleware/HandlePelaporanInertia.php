@@ -17,6 +17,10 @@ class HandlePelaporanInertia extends Middleware
     {
         return [
             ...parent::share($request),
+            'auth' => fn () => $request->user() ? [
+                'name' => $request->user()->name,
+                'roles' => $request->user()->getRoleNames(),
+            ] : null,
             'flash' => ['success' => fn () => $request->session()->get('success')],
         ];
     }

@@ -17,10 +17,13 @@ class LoginController extends Controller
     /** Peran yang boleh masuk ke area pengelolaan Pelaporan. */
     public const PERAN_PENGELOLA = ['admin-pelaporan', 'superadmin'];
 
+    /** Semua peran yang boleh masuk lewat /login-pelaporan. */
+    public const PERAN_LOGIN = ['admin-pelaporan', 'superadmin', 'operator-simpul'];
+
     public function create(Request $request): Response|RedirectResponse
     {
-        if ($request->user()?->hasAnyRole(self::PERAN_PENGELOLA)) {
-            return redirect()->route('pelaporan.simpul.index');
+        if ($request->user()?->hasAnyRole(self::PERAN_LOGIN)) {
+            return $this->tujuan($request->user());
         }
 
         return Inertia::render('Auth/Login');
@@ -44,14 +47,30 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['username' => 'Akun Anda dinonaktifkan. Hubungi Admin Pelaporan.']);
         }
 
-        if (! $user->hasAnyRole(self::PERAN_PENGELOLA)) {
+        if (! $user->hasAnyRole(self::PERAN_LOGIN)) {
             throw ValidationException::withMessages(['username' => 'Akun Anda tidak memiliki akses ke halaman ini.']);
+        }
+
+        if ($user->hasRole('operator-simpul')) {
+            if (! $user->simpul) {
+                throw ValidationException::withMessages(['username' => 'Akun Anda belum terikat ke Simpul. Hubungi Admin Pelaporan.']);
+            }
+            if (! $user->simpul->is_active) {
+                throw ValidationException::withMessages(['username' => 'Simpul Anda dinonaktifkan. Hubungi Admin Pelaporan.']);
+            }
         }
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('pelaporan.simpul.index');
+        return $this->tujuan($user);
+    }
+
+    private function tujuan(User $user): RedirectResponse
+    {
+        return $user->hasRole('operator-simpul')
+            ? redirect()->route('pelaporan.beranda')
+            : redirect()->route('pelaporan.simpul.index');
     }
 
     public function destroy(Request $request): RedirectResponse

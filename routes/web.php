@@ -68,7 +68,11 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCre
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
+use App\Http\Controllers\Pelaporan\AdminPelaporanController;
+use App\Http\Controllers\Pelaporan\BerandaController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
+use App\Http\Controllers\Pelaporan\OperatorController;
+use App\Http\Controllers\Pelaporan\PasswordController;
 use App\Http\Controllers\Pelaporan\SimpulController;
 use App\Http\Middleware\HandlePelaporanInertia;
 use Illuminate\Support\Facades\Route;
@@ -274,5 +278,28 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::put('{simpul}', [SimpulController::class, 'update'])->name('update');
             Route::patch('{simpul}/nonaktifkan', [SimpulController::class, 'nonaktifkan'])->name('nonaktifkan');
             Route::patch('{simpul}/aktifkan', [SimpulController::class, 'aktifkan'])->name('aktifkan');
+
+            Route::get('{simpul}/operator', [OperatorController::class, 'index'])->name('operator.index');
+            Route::get('{simpul}/operator/create', [OperatorController::class, 'create'])->name('operator.create');
+            Route::post('{simpul}/operator', [OperatorController::class, 'store'])->name('operator.store');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('operator')->name('operator.')->group(function () {
+            Route::patch('{operator}/reset-password', [OperatorController::class, 'resetPassword'])->name('reset-password');
+            Route::patch('{operator}/nonaktifkan', [OperatorController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{operator}/aktifkan', [OperatorController::class, 'aktifkan'])->name('aktifkan');
+        });
+
+        Route::middleware('role:superadmin')->prefix('admin-pelaporan')->name('admin-pelaporan.')->group(function () {
+            Route::get('/', [AdminPelaporanController::class, 'index'])->name('index');
+            Route::get('create', [AdminPelaporanController::class, 'create'])->name('create');
+            Route::post('/', [AdminPelaporanController::class, 'store'])->name('store');
+        });
+
+        Route::get('beranda', [BerandaController::class, 'index'])->middleware('role:operator-simpul')->name('beranda');
+
+        Route::middleware('role:operator-simpul|admin-pelaporan|superadmin')->group(function () {
+            Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
+            Route::put('password', [PasswordController::class, 'update'])->name('password.update');
         });
     });

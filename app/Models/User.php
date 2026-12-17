@@ -23,6 +23,8 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
+        'simpul_id',
+        'is_active',
     ];
 
     /**

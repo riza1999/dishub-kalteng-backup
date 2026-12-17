@@ -1,8 +1,10 @@
 import { Link, router, usePage } from '@inertiajs/react'
 
 export default function PengelolaanLayout({ title, children }) {
-  const { flash } = usePage().props
+  const { flash, auth } = usePage().props
   const success = flash?.success
+  const roles = auth?.roles ?? []
+  const pengelola = roles.includes('admin-pelaporan') || roles.includes('superadmin')
 
   return (
     <>
@@ -11,7 +13,10 @@ export default function PengelolaanLayout({ title, children }) {
           <img src="/assets/images/logo-dishub.png" alt="Logo Dishub Kalteng" className="h-10 w-auto" />
           <span className="font-semibold">Pengelolaan Pelaporan</span>
           <nav className="ml-6 flex gap-4 text-sm">
-            <Link href="/pelaporan/simpul" className="hover:underline">Simpul</Link>
+            {roles.includes('operator-simpul') && <Link href="/pelaporan/beranda" className="hover:underline">Beranda</Link>}
+            {pengelola && <Link href="/pelaporan/simpul" className="hover:underline">Simpul</Link>}
+            {roles.includes('superadmin') && <Link href="/pelaporan/admin-pelaporan" className="hover:underline">Admin Pelaporan</Link>}
+            <Link href="/pelaporan/password" className="hover:underline">Ganti Password</Link>
           </nav>
           <button
             type="button"

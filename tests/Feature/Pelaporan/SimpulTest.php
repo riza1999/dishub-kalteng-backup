@@ -22,7 +22,11 @@ class SimpulTest extends TestCase
 
     private function akun(string $role): User
     {
-        $user = User::factory()->create(['username' => $role.'-uji', 'email' => $role.'@uji.test']);
+        $user = User::factory()->create([
+            'username' => $role.'-uji',
+            'email' => $role.'@uji.test',
+            'simpul_id' => $role === 'operator-simpul' ? Simpul::factory()->create()->id : null,
+        ]);
         $user->assignRole($role);
 
         return $user;
@@ -82,7 +86,7 @@ class SimpulTest extends TestCase
         foreach ($endpoints as [$method, $url]) {
             $this->$method($url, $this->data())->assertRedirect(route('pelaporan.login'));
         }
-        $this->assertDatabaseCount('simpuls', 1);
+        $this->assertDatabaseCount('simpuls', 2); // satu Simpul uji, satu milik operator-simpul uji
         $this->assertTrue($simpul->fresh()->is_active);
     }
 
