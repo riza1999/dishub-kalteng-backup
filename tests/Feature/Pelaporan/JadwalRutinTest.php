@@ -224,4 +224,27 @@ class JadwalRutinTest extends TestCase
         $this->assertSame(1, Perjalanan::count());
         $this->assertEquals($sebelum, $p->fresh()->toArray());
     }
+
+    public function test_seeder_mengisi_jadwal_rutin_dari_workbook_dan_aman_dijalankan_ulang(): void
+    {
+        $this->seed(\Database\Seeders\JadwalRutinSeeder::class);
+        $jumlah = JadwalRutin::count();
+        $this->assertGreaterThan(0, $jumlah);
+
+        $pky = Simpul::whereHas('tempat', fn ($q) => $q->where('moda', 'darat')->where('kode', 'PKY'))->firstOrFail();
+        $ke_pbun = $pky->jadwalRutins()->whereHas('tempatLawan', fn ($q) => $q->where('kode', 'P.BUN'))->where('arah', 'berangkat')->with('persinggahans')->firstOrFail();
+        $this->assertSame('PKY-SMPT-P.BUN', $ke_pbun->rute('PKY'));
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7], $ke_pbun->hari);
+
+        // Rute yang tidak pernah berjalan di workbook tidak dibuat.
+        $this->assertFalse($pky->jadwalRutins()->whereHas('tempatLawan', fn ($q) => $q->where('kode', 'PARAHANGAN'))->where('arah', 'berangkat')->exists());
+
+        // Jadwal buatan operator dipertahankan; menjalankan ulang tidak menggandakan.
+        $ke_pbun->update(['hari' => [1]]);
+        $milik_operator = JadwalRutin::factory()->for($pky)->create();
+        $this->seed(\Database\Seeders\JadwalRutinSeeder::class);
+        $this->assertSame($jumlah + 1, JadwalRutin::count());
+        $this->assertTrue(JadwalRutin::whereKey($milik_operator->id)->exists());
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7], $ke_pbun->fresh()->hari);
+    }
 }
