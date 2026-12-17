@@ -8,31 +8,31 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
+    /** Aman dijalankan ulang: akun yang sudah ada tidak diduplikasi dan password-nya tidak diubah. */
     public function run(): void
     {
         // 🧑‍💼 Super Admin
-        $superadmin = User::create([
-            'name' => 'Admin Web DishubKalteng',
-            'username' => 'superadmin',
-            'email' => 'superadmin@gmail.com',
-            'password' => Hash::make('123456'),
-        ]);
+        $superadmin = User::firstOrCreate(
+            ['email' => 'superadmin@gmail.com'],
+            ['name' => 'Admin Web DishubKalteng', 'password' => Hash::make('123456')],
+        );
+        if (! $superadmin->username) {
+            $superadmin->update(['username' => 'superadmin']);
+        }
         $superadmin->assignRole('superadmin');
 
         // 👨‍💻 Admin utama (opsional)
-        $mainAdmin = User::create([
-            'name' => 'Admin',
-            'email' => 'admin@gmail.com',
-            'password' => Hash::make('123456'),
-        ]);
+        $mainAdmin = User::firstOrCreate(
+            ['email' => 'admin@gmail.com'],
+            ['name' => 'Admin', 'password' => Hash::make('123456')],
+        );
         $mainAdmin->assignRole('admin');
 
         // Contoh Admin Pelaporan (ganti password setelah deploy)
-        $adminPelaporan = User::create([
-            'name' => 'Admin Pelaporan',
-            'username' => 'adminpelaporan',
-            'password' => Hash::make('123456'),
-        ]);
+        $adminPelaporan = User::firstOrCreate(
+            ['username' => 'adminpelaporan'],
+            ['name' => 'Admin Pelaporan', 'password' => Hash::make('123456')],
+        );
         $adminPelaporan->assignRole('admin-pelaporan');
     }
 }
