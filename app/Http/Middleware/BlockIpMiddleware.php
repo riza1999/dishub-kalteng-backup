@@ -18,12 +18,13 @@ class BlockIpMiddleware
             ->where('ip', $ip)
             ->whereNotNull('blocked_until')
             ->where('blocked_until', '>', now())
-            ->exists();
+            ->orderByDesc('blocked_until')
+            ->first();
 
-         if ($blocked) {
+        if ($blocked) {
             return response()->view('errors.blocked', [
                 'ip' => $ip,
-                'until' => $blocked->blocked_until
+                'until' => $blocked->blocked_until,
             ], 429);
         }
 

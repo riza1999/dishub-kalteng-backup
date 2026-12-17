@@ -43,6 +43,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
+        // block.ip harus jalan sebelum throttle; urutan bawaan Laravel menaruh throttle lebih dulu.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\ThrottleRequests::class,
+            prepend: BlockIpMiddleware::class,
+        );
+
         /*
         |--------------------------------------------------------------------------
         | 🔐 RATE LIMITER (Throttle) + AUTO BLOCKER
@@ -70,7 +76,8 @@ return Application::configure(basePath: dirname(__DIR__))
                     $limit = Limit::perMinute($config['limit'])->by($key);
 
                     // Jika melewati limit
-                    if (RateLimiter::tooManyAttempts($key, $limit->maxAttempts)) {
+                    // Kunci hitungan di middleware throttle adalah md5(namaLimiter.kunci), bukan kunci mentah.
+                    if (RateLimiter::tooManyAttempts(md5($type.$key), $limit->maxAttempts)) {
                         $violations = DB::table('rate_limit_logs')
                             ->where('ip', $ip)
                             ->where('type', $type)
