@@ -4,6 +4,7 @@ namespace Tests\Feature\Pelaporan;
 
 use App\Models\KabupatenKota;
 use App\Models\Simpul;
+use App\Models\Tempat;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\SimpulSeeder;
@@ -39,6 +40,7 @@ class SimpulTest extends TestCase
             'nama' => 'Bandara Uji',
             'moda' => 'udara',
             'kabupaten_kota_id' => KabupatenKota::where('kode', '62.71')->value('id'),
+            'tempat_id' => Tempat::factory()->create(['moda' => 'udara'])->id,
         ], $override);
     }
 
@@ -93,17 +95,19 @@ class SimpulTest extends TestCase
 
     public function test_admin_pelaporan_menambah_simpul(): void
     {
+        $data = $this->data();
+
         $this->actingAs($this->akun('admin-pelaporan'))
-            ->post('/pelaporan/simpul', $this->data())
+            ->post('/pelaporan/simpul', $data)
             ->assertRedirect(route('pelaporan.simpul.index'));
 
-        $this->assertDatabaseHas('simpuls', $this->data() + ['is_active' => true]);
+        $this->assertDatabaseHas('simpuls', $data + ['is_active' => true]);
     }
 
     public function test_superadmin_menambah_simpul(): void
     {
         $this->actingAs($this->akun('superadmin'))
-            ->post('/pelaporan/simpul', $this->data(['moda' => 'laut_sungai']))
+            ->post('/pelaporan/simpul', $this->data(['moda' => 'laut_sungai', 'tempat_id' => Tempat::factory()->create(['moda' => 'laut_sungai'])->id]))
             ->assertRedirect(route('pelaporan.simpul.index'));
 
         $this->assertDatabaseHas('simpuls', ['nama' => 'Bandara Uji', 'moda' => 'laut_sungai']);
@@ -113,11 +117,49 @@ class SimpulTest extends TestCase
     {
         $this->actingAs($this->akun('admin-pelaporan'));
 
-        $this->post('/pelaporan/simpul', [])->assertSessionHasErrors(['nama', 'moda', 'kabupaten_kota_id']);
+        $this->post('/pelaporan/simpul', [])->assertSessionHasErrors(['nama', 'moda', 'kabupaten_kota_id', 'tempat_id']);
         $this->post('/pelaporan/simpul', $this->data(['moda' => 'antariksa']))->assertSessionHasErrors('moda');
         $this->post('/pelaporan/simpul', $this->data(['kabupaten_kota_id' => 'Kota Uji']))->assertSessionHasErrors('kabupaten_kota_id');
         $this->post('/pelaporan/simpul', $this->data(['kabupaten_kota_id' => 999999]))->assertSessionHasErrors('kabupaten_kota_id');
         $this->assertDatabaseCount('simpuls', 0);
+    }
+
+    public function test_simpul_wajib_terikat_ke_tempat_dengan_moda_yang_sama(): void
+    {
+        $this->actingAs($this->akun('admin-pelaporan'));
+        $darat = Tempat::factory()->create(['moda' => 'darat']);
+
+        $this->post('/pelaporan/simpul', $this->data(['tempat_id' => $darat->id]))->assertSessionHasErrors('tempat_id');
+        $this->post('/pelaporan/simpul', $this->data(['tempat_id' => 999999]))->assertSessionHasErrors('tempat_id');
+        $this->assertDatabaseCount('simpuls', 0);
+
+        $this->post('/pelaporan/simpul', $this->data(['moda' => 'darat', 'tempat_id' => $darat->id]))->assertSessionDoesntHaveErrors();
+        $this->assertDatabaseHas('simpuls', ['nama' => 'Bandara Uji', 'tempat_id' => $darat->id]);
+    }
+
+    public function test_pembaruan_simpul_menolak_tempat_moda_lain(): void
+    {
+        $simpul = Simpul::factory()->create(['moda' => 'udara']);
+        $darat = Tempat::factory()->create(['moda' => 'darat']);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->put("/pelaporan/simpul/{$simpul->id}", $this->data(['tempat_id' => $darat->id]))
+            ->assertSessionHasErrors('tempat_id');
+        $this->assertNotSame($darat->id, $simpul->fresh()->tempat_id);
+    }
+
+    public function test_form_menyediakan_pilihan_tempat_aktif_beserta_tempat_simpul_sendiri(): void
+    {
+        $simpul = Simpul::factory()->create(['moda' => 'udara']);
+        $simpul->tempat->update(['is_active' => false]);
+        Tempat::factory()->create(['kode' => 'AKT']);
+        Tempat::factory()->create(['kode' => 'OFF', 'is_active' => false]);
+
+        $this->actingAs($this->akun('admin-pelaporan'));
+        $this->get('/pelaporan/simpul/create')
+            ->assertInertia(fn (Assert $p) => $p->has('tempatOptions', 1)->where('tempatOptions.0.kode', 'AKT'));
+        $this->get("/pelaporan/simpul/{$simpul->id}/edit")
+            ->assertInertia(fn (Assert $p) => $p->has('tempatOptions', 2));
     }
 
     public function test_daftar_menampilkan_nama_kabupaten_kota_dan_provinsi_dari_daftar_baku(): void
@@ -151,7 +193,7 @@ class SimpulTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $p) => $p->component('Simpul/Form')->where('simpul.id', $simpul->id));
 
-        $this->put("/pelaporan/simpul/{$simpul->id}", $this->data(['nama' => 'Nama Baru', 'moda' => 'darat']))
+        $this->put("/pelaporan/simpul/{$simpul->id}", $this->data(['nama' => 'Nama Baru', 'moda' => 'darat', 'tempat_id' => Tempat::factory()->create(['moda' => 'darat'])->id]))
             ->assertRedirect(route('pelaporan.simpul.index'));
 
         $this->assertDatabaseHas('simpuls', ['id' => $simpul->id, 'nama' => 'Nama Baru', 'moda' => 'darat']);

@@ -16,6 +16,7 @@ export default function PengelolaanLayout({ title, children }) {
             {roles.includes('operator-simpul') && <Link href="/pelaporan/beranda" className="hover:underline">Beranda</Link>}
             {pengelola && <Link href="/pelaporan/laporan" className="hover:underline">Laporan</Link>}
             {pengelola && <Link href="/pelaporan/simpul" className="hover:underline">Simpul</Link>}
+            {pengelola && <Link href="/pelaporan/tempat" className="hover:underline">Tempat</Link>}
             {pengelola && <Link href="/pelaporan/periode" className="hover:underline">Periode</Link>}
             {roles.includes('superadmin') && <Link href="/pelaporan/admin-pelaporan" className="hover:underline">Admin Pelaporan</Link>}
             <Link href="/pelaporan/password" className="hover:underline">Ganti Password</Link>

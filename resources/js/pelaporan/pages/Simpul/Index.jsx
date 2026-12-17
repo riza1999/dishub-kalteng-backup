@@ -22,6 +22,7 @@ export default function Index({ simpuls }) {
             <tr>
               <th className="px-3 py-2">Nama</th>
               <th className="px-3 py-2">Moda</th>
+              <th className="px-3 py-2">Tempat</th>
               <th className="px-3 py-2">Kabupaten/Kota</th>
               <th className="px-3 py-2">Status</th>
               <th className="px-3 py-2"><span className="sr-only">Aksi</span></th>
@@ -32,6 +33,7 @@ export default function Index({ simpuls }) {
               <tr key={s.id} className="border-b last:border-0">
                 <td className="px-3 py-2 font-medium">{s.nama}</td>
                 <td className="px-3 py-2">{s.moda_label}</td>
+                <td className="px-3 py-2">{s.tempat}</td>
                 <td className="px-3 py-2">{s.kabupaten_kota}<span className="block text-xs text-muted-foreground">{s.provinsi}</span></td>
                 <td className="px-3 py-2">{s.is_active ? 'Aktif' : 'Nonaktif'}</td>
                 <td className="flex justify-end gap-2 px-3 py-2">
@@ -44,7 +46,7 @@ export default function Index({ simpuls }) {
               </tr>
             ))}
             {simpuls.length === 0 && (
-              <tr><td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">Belum ada Simpul.</td></tr>
+              <tr><td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">Belum ada Simpul.</td></tr>
             )}
           </tbody>
         </table>

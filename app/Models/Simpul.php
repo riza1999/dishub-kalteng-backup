@@ -18,7 +18,7 @@ class Simpul extends Model
 
     protected $table = 'simpuls';
 
-    protected $fillable = ['nama', 'moda', 'kabupaten_kota_id', 'is_active'];
+    protected $fillable = ['nama', 'moda', 'kabupaten_kota_id', 'tempat_id', 'is_active'];
 
     protected function casts(): array
     {
@@ -31,6 +31,11 @@ class Simpul extends Model
     public function kabupatenKota(): BelongsTo
     {
         return $this->belongsTo(KabupatenKota::class);
+    }
+
+    public function tempat(): BelongsTo
+    {
+        return $this->belongsTo(Tempat::class);
     }
 
     /** Provinsi diturunkan dari kabupaten/kota, tidak disimpan terpisah. */

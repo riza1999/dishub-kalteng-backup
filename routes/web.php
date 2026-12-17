@@ -77,6 +77,7 @@ use App\Http\Controllers\Pelaporan\OperatorController;
 use App\Http\Controllers\Pelaporan\PasswordController;
 use App\Http\Controllers\Pelaporan\PeriodePemantauanController;
 use App\Http\Controllers\Pelaporan\SimpulController;
+use App\Http\Controllers\Pelaporan\TempatController;
 use App\Http\Middleware\HandlePelaporanInertia;
 use Illuminate\Support\Facades\Route;
 
@@ -285,6 +286,16 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::get('{simpul}/operator', [OperatorController::class, 'index'])->name('operator.index');
             Route::get('{simpul}/operator/create', [OperatorController::class, 'create'])->name('operator.create');
             Route::post('{simpul}/operator', [OperatorController::class, 'store'])->name('operator.store');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('tempat')->name('tempat.')->group(function () {
+            Route::get('/', [TempatController::class, 'index'])->name('index');
+            Route::get('create', [TempatController::class, 'create'])->name('create');
+            Route::post('/', [TempatController::class, 'store'])->name('store');
+            Route::get('{tempat}/edit', [TempatController::class, 'edit'])->name('edit');
+            Route::put('{tempat}', [TempatController::class, 'update'])->name('update');
+            Route::patch('{tempat}/nonaktifkan', [TempatController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{tempat}/aktifkan', [TempatController::class, 'aktifkan'])->name('aktifkan');
         });
 
         Route::middleware('role:admin-pelaporan|superadmin')->prefix('periode')->name('periode.')->group(function () {

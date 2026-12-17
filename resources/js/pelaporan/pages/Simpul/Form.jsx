@@ -13,12 +13,19 @@ function Field({ id, label, error, children }) {
   )
 }
 
-export default function Form({ simpul, modaOptions, wilayahOptions }) {
+export default function Form({ simpul, modaOptions, wilayahOptions, tempatOptions }) {
   const { data, setData, post, put, processing, errors } = useForm({
     nama: simpul?.nama ?? '',
     moda: simpul?.moda ?? '',
     kabupaten_kota_id: simpul?.kabupaten_kota_id ?? '',
+    tempat_id: simpul?.tempat_id ?? '',
   })
+
+  // Tempat harus semoda dengan Simpul.
+  const tempatSemoda = tempatOptions.filter((t) => t.moda === data.moda)
+  const ubahModa = (moda) => {
+    setData((d) => ({ ...d, moda, tempat_id: tempatOptions.some((t) => t.id === d.tempat_id && t.moda === moda) ? d.tempat_id : '' }))
+  }
 
   const submit = (e) => {
     e.preventDefault()
@@ -37,7 +44,7 @@ export default function Form({ simpul, modaOptions, wilayahOptions }) {
           <input id="nama" className={input} value={data.nama} onChange={(e) => setData('nama', e.target.value)} />
         </Field>
         <Field id="moda" label="Moda" error={errors.moda}>
-          <Select value={data.moda} onValueChange={(v) => setData('moda', v)}>
+          <Select value={data.moda} onValueChange={ubahModa}>
             <SelectTrigger id="moda" className="w-full" aria-invalid={!!errors.moda || undefined}>
               <SelectValue placeholder="Pilih Moda" />
             </SelectTrigger>
@@ -48,6 +55,16 @@ export default function Form({ simpul, modaOptions, wilayahOptions }) {
         </Field>
         <Field id="kabupaten_kota_id" label="Kabupaten/Kota" error={errors.kabupaten_kota_id}>
           <WilayahCombobox id="kabupaten_kota_id" value={data.kabupaten_kota_id} onChange={(v) => setData('kabupaten_kota_id', v)} options={wilayahOptions} invalid={!!errors.kabupaten_kota_id} />
+        </Field>
+        <Field id="tempat_id" label="Tempat" error={errors.tempat_id}>
+          <Select value={data.tempat_id ? String(data.tempat_id) : ''} onValueChange={(v) => setData('tempat_id', Number(v))} disabled={!data.moda}>
+            <SelectTrigger id="tempat_id" className="w-full" aria-invalid={!!errors.tempat_id || undefined}>
+              <SelectValue placeholder={data.moda ? 'Pilih Tempat' : 'Pilih Moda dulu'} />
+            </SelectTrigger>
+            <SelectContent>
+              {tempatSemoda.map((t) => <SelectItem key={t.id} value={String(t.id)}>{t.nama} ({t.kode})</SelectItem>)}
+            </SelectContent>
+          </Select>
         </Field>
         <div className="flex gap-2">
           <button type="submit" disabled={processing} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
