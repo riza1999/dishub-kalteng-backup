@@ -70,6 +70,7 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkInde
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
 use App\Http\Controllers\Pelaporan\DokumentasiController;
+use App\Http\Controllers\Pelaporan\JadwalRutinController;
 use App\Http\Controllers\Pelaporan\KejadianMenonjolController;
 use App\Http\Controllers\Pelaporan\LaporanHarianController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
@@ -324,6 +325,12 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
         Route::get('laporan', [LaporanHarianController::class, 'pilih'])->middleware('role:admin-pelaporan|superadmin')->name('laporan.pilih');
 
         Route::middleware('role:operator-simpul|admin-pelaporan|superadmin')->group(function () {
+            Route::get('jadwal-rutin', [JadwalRutinController::class, 'arahkan'])->name('jadwal-rutin.arahkan');
+            Route::get('jadwal-rutin/{simpul}', [JadwalRutinController::class, 'index'])->name('jadwal-rutin.index');
+            Route::post('jadwal-rutin/{simpul}', [JadwalRutinController::class, 'store'])->name('jadwal-rutin.store');
+            Route::put('jadwal-rutin/{simpul}/{jadwal}', [JadwalRutinController::class, 'update'])->name('jadwal-rutin.update');
+            Route::delete('jadwal-rutin/{simpul}/{jadwal}', [JadwalRutinController::class, 'destroy'])->name('jadwal-rutin.destroy');
+
             Route::get('laporan/{simpul}/{tanggal}', [LaporanHarianController::class, 'show'])->name('laporan.show');
             Route::put('laporan/{simpul}/{tanggal}', [LaporanHarianController::class, 'updateCatatan'])->name('laporan.catatan');
             Route::post('laporan/{simpul}/{tanggal}/salin', [LaporanHarianController::class, 'salin'])->name('laporan.salin');

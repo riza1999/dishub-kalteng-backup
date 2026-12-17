@@ -44,6 +44,11 @@ class Simpul extends Model
         return $this->hasOneThrough(Provinsi::class, KabupatenKota::class, 'id', 'id', 'kabupaten_kota_id', 'provinsi_id');
     }
 
+    public function jadwalRutins(): HasMany
+    {
+        return $this->hasMany(JadwalRutin::class);
+    }
+
     public function operators(): HasMany
     {
         return $this->hasMany(User::class);

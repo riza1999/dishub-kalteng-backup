@@ -15,6 +15,7 @@ export default function PengelolaanLayout({ title, children }) {
           <nav className="ml-6 flex gap-4 text-sm">
             {roles.includes('operator-simpul') && <Link href="/pelaporan/beranda" className="hover:underline">Beranda</Link>}
             {pengelola && <Link href="/pelaporan/laporan" className="hover:underline">Laporan</Link>}
+            {(pengelola || roles.includes('operator-simpul')) && <Link href="/pelaporan/jadwal-rutin" className="hover:underline">Jadwal Rutin</Link>}
             {pengelola && <Link href="/pelaporan/simpul" className="hover:underline">Simpul</Link>}
             {pengelola && <Link href="/pelaporan/tempat" className="hover:underline">Tempat</Link>}
             {pengelola && <Link href="/pelaporan/periode" className="hover:underline">Periode</Link>}
