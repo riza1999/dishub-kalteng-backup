@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Pelaporan;
+
+use App\Enums\Moda;
+use App\Enums\StatusOperasional;
+use App\Models\LaporanHarian;
+use App\Models\Perjalanan;
+use App\Models\Simpul;
+use Carbon\CarbonImmutable;
+
+/**
+ * Rekap Pelaporan: satu-satunya tempat angka dashboard dihitung (filter -> hasil).
+ * Hanya memakai kolom biasa (tanpa fungsi tanggal khusus DB) agar jalan di SQLite dan MySQL.
+ * Hasilnya sengaja hanya angka: tanpa Catatan, daftar Perjalanan, kendaraan, maupun rute.
+ */
+class RekapPelaporan
+{
+    public const MAKS_HARI = 366;
+
+    public const DEFAULT_HARI = 7;
+
+    /** Bentuk filter dari query string; nilai tidak valid jatuh ke default. */
+    public static function filterDariQuery(array $query, ?CarbonImmutable $sekarang = null): FilterRekap
+    {
+        $hariIni = ($sekarang ?? CarbonImmutable::now('Asia/Jakarta'))->setTimezone('Asia/Jakarta')->startOfDay();
+
+        $sampai = self::tanggal($query['sampai'] ?? null) ?? $hariIni;
+        if ($sampai->greaterThan($hariIni)) {
+            $sampai = $hariIni;
+        }
+        $dari = self::tanggal($query['dari'] ?? null) ?? $sampai->subDays(self::DEFAULT_HARI - 1);
+        if ($dari->greaterThan($sampai)) {
+            $dari = $sampai->subDays(self::DEFAULT_HARI - 1);
+        }
+        if ($dari->diffInDays($sampai) >= self::MAKS_HARI) {
+            $dari = $sampai->subDays(self::MAKS_HARI - 1);
+        }
+
+        $simpul = $query['simpul'] ?? null;
+
+        return new FilterRekap(
+            dari: $dari,
+            sampai: $sampai,
+            moda: is_string($query['moda'] ?? null) ? Moda::tryFrom($query['moda']) : null,
+            simpulId: is_string($simpul) && ctype_digit($simpul) ? (int) $simpul : null,
+        );
+    }
+
+    /**
+     * @return array{
+     *   total: array{penumpang: array, kargo: array, armada: array},
+     *   tren: array<int, array<string, int|string>>,
+     *   simpul: array<int, array<string, mixed>>
+     * }
+     */
+    public function hitung(FilterRekap $filter): array
+    {
+        $dari = $filter->dari->format('Y-m-d');
+        $sampai = $filter->sampai->format('Y-m-d');
+
+        $simpuls = Simpul::query()
+            ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
+            ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id))
+            ->orderBy('nama')->orderBy('id')
+            ->get()->keyBy('id');
+
+        $baris = Perjalanan::query()
+            ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')
+            ->whereIn('laporan_harians.simpul_id', $simpuls->keys())
+            ->whereBetween('laporan_harians.tanggal', [$dari, $sampai])
+            ->groupBy('laporan_harians.simpul_id', 'laporan_harians.tanggal', 'perjalanans.arah', 'perjalanans.status')
+            ->selectRaw('laporan_harians.simpul_id as simpul_id, laporan_harians.tanggal as tanggal, perjalanans.arah as arah, perjalanans.status as status')
+            ->selectRaw('COUNT(*) as jumlah, COALESCE(SUM(perjalanans.penumpang), 0) as penumpang, COALESCE(SUM(perjalanans.kargo_kg), 0) as kargo')
+            ->toBase()
+            ->get();
+
+        $laporanAda = LaporanHarian::query()
+            ->whereIn('simpul_id', $simpuls->keys())
+            ->whereBetween('tanggal', [$dari, $sampai])
+            ->get(['simpul_id', 'tanggal'])
+            ->groupBy('simpul_id')
+            ->map(fn ($g) => $g->map(fn ($l) => $l->tanggal->format('Y-m-d'))->flip());
+
+        $total = ['penumpang' => $this->nolArah(), 'kargo' => $this->nolArah(), 'armada' => $this->nolArah()];
+        $perSimpul = [];
+        $tren = [];
+        for ($t = $filter->dari; $t->lessThanOrEqualTo($filter->sampai); $t = $t->addDay()) {
+            $tren[$t->format('Y-m-d')] = ['tanggal' => $t->format('Y-m-d')] + array_fill_keys(array_column(Moda::cases(), 'value'), 0);
+        }
+
+        foreach ($baris as $b) {
+            $simpul = $simpuls[$b->simpul_id];
+            $arah = $b->arah;
+            $tgl = substr((string) $b->tanggal, 0, 10);
+
+            $total['penumpang'][$arah] += (int) $b->penumpang;
+            $total['kargo'][$arah] += (int) $b->kargo;
+            $total['armada'][$arah] += (int) $b->jumlah;
+
+            $perSimpul[$b->simpul_id][$b->status] = ($perSimpul[$b->simpul_id][$b->status] ?? 0) + (int) $b->jumlah;
+            $tren[$tgl][$simpul->moda->value] += (int) $b->penumpang;
+        }
+        foreach ($total as $k => $v) {
+            $total[$k]['gabungan'] = $v['berangkat'] + $v['datang'];
+        }
+
+        $semuaTanggal = array_keys($tren);
+        $tabel = [];
+        foreach ($simpuls as $simpul) {
+            $status = [];
+            foreach (StatusOperasional::cases() as $s) {
+                $status[$s->value] = $perSimpul[$simpul->id][$s->value] ?? 0;
+            }
+            $armada = array_sum($status);
+            $adaLaporan = $laporanAda[$simpul->id] ?? collect();
+
+            // Simpul nonaktif hanya tampil bila punya data pada rentang ini.
+            if (! $simpul->is_active && $adaLaporan->isEmpty()) {
+                continue;
+            }
+
+            $tabel[] = [
+                'id' => $simpul->id,
+                'nama' => $simpul->nama,
+                'moda' => $simpul->moda->value,
+                'moda_label' => $simpul->moda->label(),
+                'aktif' => $simpul->is_active,
+                'armada' => $armada,
+                'status' => $status,
+                'belum_lapor' => $simpul->is_active
+                    ? array_values(array_filter($semuaTanggal, fn ($tgl) => ! $adaLaporan->has($tgl)))
+                    : [],
+            ];
+        }
+
+        return ['total' => $total, 'tren' => array_values($tren), 'simpul' => $tabel];
+    }
+
+    /** @return array{berangkat: int, datang: int, gabungan: int} */
+    private function nolArah(): array
+    {
+        return ['berangkat' => 0, 'datang' => 0, 'gabungan' => 0];
+    }
+
+    private static function tanggal(mixed $nilai): ?CarbonImmutable
+    {
+        if (! is_string($nilai) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai)) {
+            return null;
+        }
+        try {
+            $t = CarbonImmutable::createFromFormat('!Y-m-d', $nilai, 'Asia/Jakarta');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $t && $t->format('Y-m-d') === $nilai ? $t : null;
+    }
+}

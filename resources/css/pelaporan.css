@@ -25,6 +25,9 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --radius: 0.625rem;
+  --chart-udara: oklch(0.55 0.2 260);
+  --chart-laut: oklch(0.6 0.15 200);
+  --chart-darat: oklch(0.65 0.18 60);
 }
 
 @theme inline {

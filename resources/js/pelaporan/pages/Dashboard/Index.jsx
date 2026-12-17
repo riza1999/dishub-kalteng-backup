@@ -1,6 +1,79 @@
-import { Head } from '@inertiajs/react'
+import { Head, router } from '@inertiajs/react'
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart'
 
-export default function Index() {
+const angka = (n) => Number(n ?? 0).toLocaleString('id-ID')
+
+const tanggalPendek = (iso) => {
+  const [, m, d] = iso.split('-')
+  return `${d}/${m}`
+}
+
+const tanggalPanjang = (iso) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+
+const KARTU = [
+  { kunci: 'penumpang', judul: 'Penumpang', satuan: 'orang' },
+  { kunci: 'armada', judul: 'Armada', satuan: 'perjalanan' },
+  { kunci: 'kargo', judul: 'Kargo', satuan: 'kg' },
+]
+
+const STATUS = [
+  { kunci: 'normal', label: 'Normal' },
+  { kunci: 'divert', label: 'Divert' },
+  { kunci: 'delay', label: 'Delay' },
+  { kunci: 'cancel', label: 'Cancel' },
+]
+
+const WARNA_MODA = {
+  udara: 'var(--chart-udara)',
+  laut_sungai: 'var(--chart-laut)',
+  darat: 'var(--chart-darat)',
+}
+
+function Kartu({ judul, satuan, nilai }) {
+  return (
+    <section className="rounded-lg border bg-card p-4" aria-label={judul}>
+      <h2 className="text-sm font-medium text-muted-foreground">
+        {judul} <span className="font-normal">({satuan})</span>
+      </h2>
+      <p className="mt-1 text-3xl font-semibold tabular-nums">{angka(nilai.gabungan)}</p>
+      <p className="text-xs text-muted-foreground">Gabungan</p>
+      <dl className="mt-3 grid grid-cols-2 gap-2 border-t pt-3 text-sm">
+        <div>
+          <dt className="text-xs text-muted-foreground">Berangkat</dt>
+          <dd className="font-medium tabular-nums">{angka(nilai.berangkat)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Datang</dt>
+          <dd className="font-medium tabular-nums">{angka(nilai.datang)}</dd>
+        </div>
+      </dl>
+    </section>
+  )
+}
+
+export default function Index({ filter, opsi, rekap }) {
+  const ubah = (perubahan) => {
+    const query = { ...filter, ...perubahan }
+    Object.keys(query).forEach((k) => (query[k] === null || query[k] === '') && delete query[k])
+    router.get('/dashboard-transportasi', query, { preserveScroll: true, preserveState: true, replace: true })
+  }
+
+  const simpulPilihan = opsi.simpul.filter((s) => !filter.moda || s.moda === filter.moda)
+
+  const config = Object.fromEntries(
+    opsi.moda.map((m) => [m.value, { label: m.label, color: WARNA_MODA[m.value] }]),
+  )
+
+  const kolomField = 'rounded-md border bg-background px-3 py-2 text-sm'
+
   return (
     <>
       <Head title="Dashboard Pelaporan Transportasi Kalteng" />
@@ -12,7 +85,110 @@ export default function Index() {
           <h1 className="text-lg font-semibold md:text-xl">Dashboard Pelaporan Transportasi Kalteng</h1>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6" />
+
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-4 md:grid-cols-4"
+          aria-label="Filter"
+        >
+          <div>
+            <label htmlFor="dari" className="mb-1 block text-xs font-medium">Dari</label>
+            <input id="dari" type="date" className={`${kolomField} w-full`} value={filter.dari} max={filter.sampai}
+              onChange={(e) => e.target.value && ubah({ dari: e.target.value })} />
+          </div>
+          <div>
+            <label htmlFor="sampai" className="mb-1 block text-xs font-medium">Sampai</label>
+            <input id="sampai" type="date" className={`${kolomField} w-full`} value={filter.sampai} min={filter.dari}
+              onChange={(e) => e.target.value && ubah({ sampai: e.target.value })} />
+          </div>
+          <div>
+            <label htmlFor="moda" className="mb-1 block text-xs font-medium">Moda</label>
+            <select id="moda" className={`${kolomField} w-full`} value={filter.moda ?? ''}
+              onChange={(e) => ubah({ moda: e.target.value || null, simpul: null })}>
+              <option value="">Semua moda</option>
+              {opsi.moda.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="simpul" className="mb-1 block text-xs font-medium">Simpul</label>
+            <select id="simpul" className={`${kolomField} w-full`} value={filter.simpul ?? ''}
+              onChange={(e) => ubah({ simpul: e.target.value || null })}>
+              <option value="">Semua simpul</option>
+              {simpulPilihan.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}
+            </select>
+          </div>
+          <p className="col-span-2 text-xs text-muted-foreground md:col-span-4">
+            Periode {tanggalPanjang(filter.dari)} – {tanggalPanjang(filter.sampai)} (WIB)
+          </p>
+        </form>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {KARTU.map((k) => <Kartu key={k.kunci} judul={k.judul} satuan={k.satuan} nilai={rekap.total[k.kunci]} />)}
+        </div>
+
+        <section className="rounded-lg border bg-card p-4">
+          <h2 className="font-semibold">Tren penumpang harian per moda</h2>
+          <ChartContainer config={config} className="mt-3 aspect-auto h-64 w-full md:h-80">
+            <LineChart data={rekap.tren} margin={{ left: 0, right: 12, top: 8 }}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="tanggal" tickFormatter={tanggalPendek} tickLine={false} axisLine={false} minTickGap={24} />
+              <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
+              <ChartTooltip content={<ChartTooltipContent labelFormatter={tanggalPanjang} />} />
+              <ChartLegend content={<ChartLegendContent />} />
+              {opsi.moda.map((m) => (
+                <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren.length <= 31} />
+              ))}
+            </LineChart>
+          </ChartContainer>
+        </section>
+
+        <section className="rounded-lg border bg-card p-4">
+          <h2 className="font-semibold">Status Operasional per Simpul</h2>
+          {rekap.simpul.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Tidak ada Simpul untuk filter ini.</p>
+          ) : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[34rem] text-sm">
+                <thead>
+                  <tr className="border-b text-left text-xs text-muted-foreground">
+                    <th scope="col" className="py-2 pr-3 font-medium">Simpul</th>
+                    {STATUS.map((s) => <th key={s.kunci} scope="col" className="px-2 py-2 text-right font-medium">{s.label}</th>)}
+                    <th scope="col" className="px-2 py-2 text-right font-medium">Armada</th>
+                    <th scope="col" className="py-2 pl-3 font-medium">Belum Lapor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rekap.simpul.map((s) => (
+                    <tr key={s.id} className="border-b last:border-0">
+                      <th scope="row" className="py-2 pr-3 text-left font-medium">
+                        {s.nama}
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {s.moda_label}{!s.aktif && ' · Nonaktif'}
+                        </span>
+                      </th>
+                      {STATUS.map((st) => <td key={st.kunci} className="px-2 py-2 text-right tabular-nums">{angka(s.status[st.kunci])}</td>)}
+                      <td className="px-2 py-2 text-right font-medium tabular-nums">{angka(s.armada)}</td>
+                      <td className="py-2 pl-3">
+                        {s.belum_lapor.length > 0 ? (
+                          <span
+                            className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
+                            title={s.belum_lapor.map(tanggalPanjang).join(', ')}
+                          >
+                            Belum Lapor · {s.belum_lapor.length} hari
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">–</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
     </>
   )
 }
