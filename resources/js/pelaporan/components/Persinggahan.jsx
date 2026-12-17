@@ -18,7 +18,7 @@ export default function Persinggahan({ nilai, onChange, options, errors }) {
       {nilai.length > 0 && (
         <ol className="space-y-1">
           {nilai.map((id, i) => (
-            <li key={`${id}-${i}`} className="flex items-center gap-2 rounded-md border bg-background px-3 py-1 text-sm">
+            <li key={`${id}-${i}`} className="flex items-center gap-2 rounded-md border border-input bg-transparent px-3 py-1 dark:bg-input/30 text-sm">
               <span className="w-5 text-muted-foreground">{i + 1}.</span>
               <span className="flex-1">{nama(id) ? labelTempat(nama(id)) : `Tempat #${id}`}</span>
               <Button type="button" variant="ghost" size="icon-sm" disabled={i === 0} onClick={() => geser(i, -1)} aria-label="Naikkan"><ArrowUp /></Button>

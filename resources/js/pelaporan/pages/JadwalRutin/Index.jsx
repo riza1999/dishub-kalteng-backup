@@ -62,7 +62,7 @@ function FormJadwal({ awal, url, method, simpul, arahOptions, tempatOptions, onS
         <legend className="mb-1 text-sm font-medium">Hari berlaku</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
           {HARI.map((h) => (
-            <label key={h.n} htmlFor={`hari-${h.n}`} className="flex min-h-11 items-center gap-2 rounded-md border bg-background px-3 text-sm">
+            <label key={h.n} htmlFor={`hari-${h.n}`} className="flex min-h-11 items-center gap-2 rounded-md border border-input bg-transparent px-3 text-sm dark:bg-input/30">
               <Checkbox id={`hari-${h.n}`} checked={data.hari.includes(h.n)} onCheckedChange={(c) => ubahHari(h.n, c === true)} />
               {h.nama}
             </label>
@@ -96,7 +96,7 @@ export default function Index({ simpul, simpuls, bisaPilihSimpul, jadwals, tempa
         Daftar Perjalanan baku Simpul ini beserta hari berlakunya. Mengubahnya tidak mengubah Laporan Harian yang sudah ada.
       </p>
       {bisaPilihSimpul && (
-        <div className="mb-4 max-w-sm">
+        <div className="mb-4 max-w-sm rounded-lg border bg-card p-4">
           <Field id="pilih-simpul" label="Simpul">
             <SelectField
               id="pilih-simpul"
