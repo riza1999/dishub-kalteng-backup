@@ -227,6 +227,94 @@ class RekapPelaporan
     }
 
     /**
+     * Perbandingan antartahun: hanya bila filter memilih sebuah Periode Pemantauan dan rentangnya
+     * masih persis rentang Periode itu, dan Periode itu punya Periode Pembanding. Hari dicocokkan
+     * menurut label H±n, bukan tanggal kalender. Baris memuat setiap label Periode terpilih
+     * (pembanding null bila Periode Pembanding tak punya label itu); total dan persen hanya
+     * dari label yang ada di kedua Periode. Hanya agregat Gabungan.
+     *
+     * @return ?array{periode: array, pembanding: array, total: array, baris: array}
+     */
+    public function perbandingan(FilterRekap $filter): ?array
+    {
+        $periode = $filter->periodeId ? PeriodePemantauan::with('periodePembanding')->find($filter->periodeId) : null;
+        $pembanding = $periode?->periodePembanding;
+        if (! $periode || ! $pembanding
+            || $filter->dari->format('Y-m-d') !== $periode->tanggal_mulai->format('Y-m-d')
+            || $filter->sampai->format('Y-m-d') !== $periode->tanggal_selesai->format('Y-m-d')) {
+            return null;
+        }
+
+        $perLabel = function (PeriodePemantauan $p) use ($filter): array {
+            $dari = $p->tanggal_mulai->format('Y-m-d');
+            $sampai = $p->tanggal_selesai->format('Y-m-d');
+            $agregat = Perjalanan::query()
+                ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')
+                ->join('simpuls', 'simpuls.id', '=', 'laporan_harians.simpul_id')
+                ->whereBetween('laporan_harians.tanggal', [$dari, $sampai])
+                ->when($filter->moda, fn ($q, $moda) => $q->where('simpuls.moda', $moda->value))
+                ->when($filter->simpulId, fn ($q, $id) => $q->where('simpuls.id', $id))
+                ->groupBy('laporan_harians.tanggal')
+                ->selectRaw('laporan_harians.tanggal as tanggal, COALESCE(SUM(perjalanans.penumpang), 0) as penumpang, COUNT(*) as armada, COALESCE(SUM(perjalanans.kargo_kg), 0) as kargo')
+                ->toBase()->get()
+                ->keyBy(fn ($b) => substr((string) $b->tanggal, 0, 10));
+
+            $hasil = [];
+            for ($t = CarbonImmutable::parse($dari); $t->format('Y-m-d') <= $sampai; $t = $t->addDay()) {
+                $tgl = $t->format('Y-m-d');
+                $b = $agregat[$tgl] ?? null;
+                $hasil[$p->labelH($t)] = [
+                    'tanggal' => $tgl,
+                    'penumpang' => (int) ($b->penumpang ?? 0),
+                    'armada' => (int) ($b->armada ?? 0),
+                    'kargo' => (int) ($b->kargo ?? 0),
+                ];
+            }
+
+            return $hasil;
+        };
+
+        $sekarang = $perLabel($periode);
+        $lalu = $perLabel($pembanding);
+        $ukuran = ['penumpang', 'armada', 'kargo'];
+
+        $baris = [];
+        $total = array_fill_keys($ukuran, ['sekarang' => 0, 'pembanding' => 0]);
+        foreach ($sekarang as $label => $nilai) {
+            $banding = $lalu[$label] ?? null;
+            $baris[] = [
+                'label' => $label,
+                'tanggal' => $nilai['tanggal'],
+                'sekarang' => array_intersect_key($nilai, array_flip($ukuran)),
+                'pembanding' => $banding ? array_intersect_key($banding, array_flip($ukuran)) : null,
+                'persen' => $banding ? array_combine($ukuran, array_map(fn ($u) => self::persen($nilai[$u], $banding[$u]), $ukuran)) : null,
+            ];
+            if ($banding) {
+                foreach ($ukuran as $u) {
+                    $total[$u]['sekarang'] += $nilai[$u];
+                    $total[$u]['pembanding'] += $banding[$u];
+                }
+            }
+        }
+        foreach ($total as $u => $t) {
+            $total[$u]['persen'] = self::persen($t['sekarang'], $t['pembanding']);
+        }
+
+        return [
+            'periode' => ['id' => $periode->id, 'nama' => $periode->nama],
+            'pembanding' => ['id' => $pembanding->id, 'nama' => $pembanding->nama],
+            'total' => $total,
+            'baris' => $baris,
+        ];
+    }
+
+    /** Perubahan dalam persen (1 desimal); null bila pembanding 0. */
+    private static function persen(int $sekarang, int $pembanding): ?float
+    {
+        return $pembanding === 0 ? null : round(($sekarang - $pembanding) / $pembanding * 100, 1);
+    }
+
+    /**
      * Kejadian Menonjol yang tidak disembunyikan dalam rentang dan filter, terbaru dulu.
      *
      * Dengan $termasukTersembunyi (hanya Admin Pelaporan/superadmin) yang disembunyikan ikut,

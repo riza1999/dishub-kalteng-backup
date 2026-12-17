@@ -192,6 +192,94 @@ function Rute({ rute, onKelompok }) {
   )
 }
 
+const persenTeks = (n) => (n == null ? '–' : `${n > 0 ? '+' : ''}${n.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`)
+const warnaPersen = (n) => (n == null || n === 0 ? 'text-muted-foreground' : n > 0 ? 'text-emerald-700' : 'text-red-700')
+
+function Perbandingan({ data }) {
+  const [ukuran, setUkuran] = useState('penumpang')
+  const kartu = KARTU.find((k) => k.kunci === ukuran)
+  const nilai = (b, sisi) => b[sisi]?.[ukuran] ?? null
+  const config = {
+    sekarang: { label: data.periode.nama, color: 'var(--chart-udara)' },
+    pembanding: { label: data.pembanding.nama, color: 'var(--chart-darat)' },
+  }
+  const seri = data.baris.map((b) => ({ label: b.label, sekarang: nilai(b, 'sekarang'), pembanding: nilai(b, 'pembanding') }))
+
+  return (
+    <section className="rounded-lg border bg-card p-4" aria-label="Perbandingan antartahun">
+      <h2 className="font-semibold">Perbandingan dengan {data.pembanding.nama}</h2>
+      <p className="text-xs text-muted-foreground">
+        {data.periode.nama} dibandingkan hari demi hari menurut label H±n. Total hanya menghitung label yang ada di kedua periode.
+      </p>
+
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {KARTU.map((k) => {
+          const t = data.total[k.kunci]
+          return (
+            <section key={k.kunci} className="rounded-md border p-3" aria-label={`Total ${k.judul}`}>
+              <h3 className="text-sm font-medium text-muted-foreground">{k.judul} <span className="font-normal">({k.satuan}, Gabungan)</span></h3>
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                <span className="text-2xl font-semibold tabular-nums">{angka(t.sekarang)}</span>
+                <span className={`text-sm font-medium tabular-nums ${warnaPersen(t.persen)}`}>{persenTeks(t.persen)}</span>
+              </p>
+              <p className="text-xs text-muted-foreground">{data.pembanding.nama}: <span className="tabular-nums">{angka(t.pembanding)}</span></p>
+            </section>
+          )
+        })}
+      </div>
+
+      <div className="mt-4 w-full sm:w-48">
+        <label id="banding-ukuran-label" className="mb-1 block text-xs font-medium">Tampilkan</label>
+        <Select value={ukuran} onValueChange={setUkuran}>
+          <SelectTrigger aria-labelledby="banding-ukuran-label" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {KARTU.map((k) => <SelectItem key={k.kunci} value={k.kunci}>{k.judul}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <ChartContainer config={config} className="mt-3 aspect-auto h-64 w-full md:h-80">
+        <LineChart data={seri} margin={{ left: 0, right: 12, top: 8 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={16} />
+          <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Line dataKey="sekarang" type="monotone" stroke="var(--color-sekarang)" strokeWidth={2} dot={seri.length <= 31} />
+          <Line dataKey="pembanding" type="monotone" stroke="var(--color-pembanding)" strokeWidth={2} dot={seri.length <= 31} />
+        </LineChart>
+      </ChartContainer>
+
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[28rem] text-sm">
+          <caption className="sr-only">{kartu.judul} per label H±n, {data.periode.nama} dan {data.pembanding.nama}</caption>
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th scope="col" className="py-2 pr-3 font-medium">Label</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">{data.periode.nama}</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">{data.pembanding.nama}</th>
+              <th scope="col" className="py-2 pl-2 text-right font-medium">Perubahan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.baris.map((b) => (
+              <tr key={b.label} className="border-b last:border-0">
+                <th scope="row" className="py-2 pr-3 text-left font-medium">
+                  {b.label}
+                  <span className="block text-xs font-normal text-muted-foreground">{tanggalPendek(b.tanggal)}</span>
+                </th>
+                <td className="px-2 py-2 text-right tabular-nums">{angka(nilai(b, 'sekarang'))}</td>
+                <td className="px-2 py-2 text-right tabular-nums">{b.pembanding ? angka(nilai(b, 'pembanding')) : '–'}</td>
+                <td className={`py-2 pl-2 text-right tabular-nums ${warnaPersen(b.persen?.[ukuran])}`}>{persenTeks(b.persen?.[ukuran])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
 function Kartu({ judul, satuan, nilai }) {
   return (
     <section className="rounded-lg border bg-card p-4" aria-label={judul}>
@@ -214,7 +302,7 @@ function Kartu({ judul, satuan, nilai }) {
   )
 }
 
-export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian, dokumentasi, rincian }) {
+export default function Index({ filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian }) {
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -314,6 +402,8 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian,
             </LineChart>
           </ChartContainer>
         </section>
+
+        {perbandingan && <Perbandingan data={perbandingan} />}
 
         <Rute rute={rekap.rute} onKelompok={(kelompok) => ubah({ kelompok })} />
 
