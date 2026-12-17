@@ -27,6 +27,18 @@ class DashboardTransportasiController extends Controller
             }
         }
 
+        // Rincian internal hanya untuk akun Pelaporan: Operator Simpul (Simpul sendiri) dan
+        // Admin Pelaporan/superadmin (semua). Peran `admin` (blog) dan pengunjung tidak dapat.
+        $user = $request->user();
+        $lihatSemua = $user?->hasAnyRole(['admin-pelaporan', 'superadmin']) ?? false;
+        $operatorSimpulId = ! $lihatSemua && $user?->hasRole('operator-simpul') ? $user->simpul_id : null;
+        $rincian = null;
+        if ($lihatSemua) {
+            $rincian = $rekap->rincianInternal($filter);
+        } elseif ($operatorSimpulId) {
+            $rincian = $rekap->rincianInternal($filter, $operatorSimpulId);
+        }
+
         return Inertia::render('Dashboard/Index', [
             'filter' => $filter->toArray(),
             'periodes' => $periodes->map(fn (PeriodePemantauan $p) => $p->toOpsi())->all(),
@@ -37,7 +49,8 @@ class DashboardTransportasiController extends Controller
                     ->map(fn (Simpul $s) => ['id' => $s->id, 'nama' => $s->nama, 'moda' => $s->moda->value])->all(),
             ],
             'rekap' => $rekap->hitung($filter),
-            'kejadian' => $rekap->kejadianMenonjol($filter),
+            'kejadian' => $rekap->kejadianMenonjol($filter, termasukTersembunyi: $lihatSemua),
+            'rincian' => $rincian,
             'dokumentasi' => $rekap->dokumentasi($filter),
         ]);
     }

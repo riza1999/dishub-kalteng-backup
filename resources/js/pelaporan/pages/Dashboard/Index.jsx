@@ -37,6 +37,76 @@ const WARNA_MODA = {
   darat: 'var(--chart-darat)',
 }
 
+const LABEL_STATUS = { normal: 'Normal', divert: 'Divert', delay: 'Delay', cancel: 'Cancel' }
+const WARNA_STATUS = {
+  normal: 'bg-emerald-100 text-emerald-900',
+  divert: 'bg-sky-100 text-sky-900',
+  delay: 'bg-amber-100 text-amber-900',
+  cancel: 'bg-red-100 text-red-900',
+}
+
+function Perjalanan({ p }) {
+  const keterangan = [
+    p.status === 'delay' && p.menit_delay != null && `Delay ${p.menit_delay} menit`,
+    p.status === 'divert' && p.tujuan_divert && `Divert ke ${p.tujuan_divert}`,
+  ].filter(Boolean).join(' · ')
+
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-2 text-sm">
+      <div className="min-w-0">
+        <p className="font-medium break-words">
+          {p.rute || '–'}
+          <span className="ml-2 text-xs font-normal text-muted-foreground">{p.arah === 'berangkat' ? 'Berangkat' : 'Datang'}</span>
+        </p>
+        <p className="text-xs text-muted-foreground break-words">
+          {[p.kendaraan, p.waktu && `${p.waktu} WIB`].filter(Boolean).join(' · ') || '–'}
+        </p>
+        {keterangan && <p className="text-xs break-words">{keterangan}</p>}
+      </div>
+      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${WARNA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span>
+    </li>
+  )
+}
+
+function RincianInternal({ rincian, labelH }) {
+  return (
+    <section className="rounded-lg border bg-card p-4" aria-label="Rincian internal">
+      <h2 className="font-semibold">Rincian internal</h2>
+      <p className="text-xs text-muted-foreground">Hanya terlihat oleh akun Pelaporan yang masuk.</p>
+      {rincian.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">Tidak ada Laporan Harian untuk filter ini.</p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          {rincian.map((s) => (
+            <details key={s.id} className="rounded-md border" open={rincian.length === 1}>
+              <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
+                {s.nama} <span className="text-xs font-normal text-muted-foreground">· {s.moda_label} · {s.laporan.length} laporan</span>
+              </summary>
+              <div className="space-y-4 border-t px-3 py-3">
+                {s.laporan.map((l) => (
+                  <article key={l.tanggal} aria-label={`Laporan ${s.nama} ${l.tanggal}`}>
+                    <h3 className="text-sm font-medium">
+                      {tanggalPanjang(l.tanggal)}{labelH[l.tanggal] && ` · ${labelH[l.tanggal]}`}
+                    </h3>
+                    <p className="mt-1 whitespace-pre-line break-words text-sm text-muted-foreground">
+                      {l.catatan ? <><span className="font-medium text-foreground">Catatan:</span> {l.catatan}</> : 'Tidak ada Catatan.'}
+                    </p>
+                    {l.perjalanan.length === 0 ? (
+                      <p className="mt-2 text-sm text-muted-foreground">Tidak ada Perjalanan.</p>
+                    ) : (
+                      <ul className="mt-1 divide-y">{l.perjalanan.map((p) => <Perjalanan key={p.id} p={p} />)}</ul>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function Kartu({ judul, satuan, nilai }) {
   return (
     <section className="rounded-lg border bg-card p-4" aria-label={judul}>
@@ -59,7 +129,7 @@ function Kartu({ judul, satuan, nilai }) {
   )
 }
 
-export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian, dokumentasi }) {
+export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian, dokumentasi, rincian }) {
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -206,6 +276,8 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian,
           )}
         </section>
 
+        {rincian && <RincianInternal rincian={rincian} labelH={labelH} />}
+
         <section className="rounded-lg border bg-card p-4" aria-label="Kejadian Menonjol">
           <h2 className="font-semibold">Kejadian Menonjol</h2>
           {kejadian.length === 0 ? (
@@ -217,6 +289,9 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, kejadian,
                   <p className="text-xs text-muted-foreground">
                     {k.simpul} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
                     {labelH[k.tanggal] && ` · ${labelH[k.tanggal]}`}
+                    {k.disembunyikan && (
+                      <span className="ml-2 rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">Disembunyikan dari publik</span>
+                    )}
                   </p>
                   <p className="font-medium">{k.judul}</p>
                   <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>

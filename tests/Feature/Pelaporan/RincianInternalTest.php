@@ -1,0 +1,184 @@
+<?php
+
+namespace Tests\Feature\Pelaporan;
+
+use App\Enums\Arah;
+use App\Enums\Moda;
+use App\Enums\StatusOperasional;
+use App\Models\KejadianMenonjol;
+use App\Models\LaporanHarian;
+use App\Models\Simpul;
+use App\Models\User;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class RincianInternalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Simpul $milik;
+
+    private Simpul $lain;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+        $this->travelTo('2026-12-17 20:00:00');
+
+        $this->milik = Simpul::factory()->create(['nama' => 'Bandara Milik', 'moda' => Moda::Udara]);
+        $this->lain = Simpul::factory()->create(['nama' => 'Terminal Lain', 'moda' => Moda::Darat]);
+
+        $this->laporan($this->milik, 'CATATAN-MILIK', 'RUTE-MILIK');
+        $this->laporan($this->lain, 'CATATAN-LAIN', 'RUTE-LAIN');
+
+        $this->kejadian($this->milik, 'KEJADIAN-TAMPIL', false);
+        $this->kejadian($this->milik, 'KEJADIAN-TERSEMBUNYI', true);
+    }
+
+    private function laporan(Simpul $simpul, string $catatan, string $rute): void
+    {
+        $l = LaporanHarian::forceCreate(['simpul_id' => $simpul->id, 'tanggal' => '2026-12-17', 'catatan' => $catatan]);
+        $l->perjalanans()->create([
+            'arah' => Arah::Berangkat, 'rute' => $rute, 'kendaraan' => 'KDR-'.$rute, 'waktu' => '07:15',
+            'penumpang' => 10, 'status' => StatusOperasional::Delay, 'menit_delay' => 45,
+        ]);
+        $l->perjalanans()->create([
+            'arah' => Arah::Datang, 'rute' => $rute.'-2', 'kendaraan' => 'KDR2-'.$rute, 'waktu' => '09:00',
+            'penumpang' => 5, 'status' => StatusOperasional::Divert, 'tujuan_divert' => 'DIV-'.$rute,
+        ]);
+    }
+
+    private function kejadian(Simpul $simpul, string $judul, bool $hidden): void
+    {
+        KejadianMenonjol::forceCreate([
+            'simpul_id' => $simpul->id, 'tanggal' => '2026-12-17', 'waktu' => '06:30',
+            'judul' => $judul, 'uraian' => 'Uraian', 'is_hidden' => $hidden,
+        ]);
+    }
+
+    private function akun(string $role, array $attrs = []): User
+    {
+        $user = User::factory()->create(array_merge(['username' => $role.'-'.uniqid(), 'email' => null], $attrs));
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private function props(?User $user, string $query = ''): array
+    {
+        $props = null;
+        $req = $user ? $this->actingAs($user) : $this;
+        $req->get('/dashboard-transportasi'.$query)->assertOk()
+            ->assertInertia(function (Assert $page) use (&$props) {
+                $props = $page->toArray()['props'];
+            });
+
+        return $props;
+    }
+
+    private function teks(array $props): string
+    {
+        return json_encode($props);
+    }
+
+    public function test_pengunjung_publik_tidak_mendapat_rincian_internal(): void
+    {
+        $props = $this->props(null);
+
+        $this->assertNull($props['rincian']);
+        $json = $this->teks($props);
+        foreach (['CATATAN-', 'RUTE-', 'KDR', 'DIV-', 'KEJADIAN-TERSEMBUNYI'] as $rahasia) {
+            $this->assertStringNotContainsString($rahasia, $json);
+        }
+        $this->assertStringContainsString('KEJADIAN-TAMPIL', $json);
+    }
+
+    public function test_operator_hanya_mendapat_rincian_simpulnya_sendiri(): void
+    {
+        $op = $this->akun('operator-simpul', ['simpul_id' => $this->milik->id]);
+        $props = $this->props($op);
+
+        $this->assertCount(1, $props['rincian']);
+        $r = $props['rincian'][0];
+        $this->assertSame($this->milik->id, $r['id']);
+        $this->assertSame('CATATAN-MILIK', $r['laporan'][0]['catatan']);
+        $this->assertSame('2026-12-17', $r['laporan'][0]['tanggal']);
+
+        $perjalanan = collect($r['laporan'][0]['perjalanan'])->keyBy('arah');
+        $this->assertSame(['berangkat', 'datang'], $perjalanan->keys()->sort()->values()->all());
+        $this->assertSame('RUTE-MILIK', $perjalanan['berangkat']['rute']);
+        $this->assertSame('KDR-RUTE-MILIK', $perjalanan['berangkat']['kendaraan']);
+        $this->assertSame('07:15', $perjalanan['berangkat']['waktu']);
+        $this->assertSame('delay', $perjalanan['berangkat']['status']);
+        $this->assertSame(45, $perjalanan['berangkat']['menit_delay']);
+        $this->assertSame('DIV-RUTE-MILIK', $perjalanan['datang']['tujuan_divert']);
+
+        $json = $this->teks($props);
+        foreach (['CATATAN-LAIN', 'RUTE-LAIN', 'KDR-RUTE-LAIN', 'DIV-RUTE-LAIN'] as $rahasia) {
+            $this->assertStringNotContainsString($rahasia, $json);
+        }
+    }
+
+    public function test_operator_tidak_mendapat_data_simpul_lain_walau_filter_memilihnya(): void
+    {
+        $op = $this->akun('operator-simpul', ['simpul_id' => $this->milik->id]);
+
+        foreach (['?simpul='.$this->lain->id, '?moda=darat'] as $query) {
+            $props = $this->props($op, $query);
+            $this->assertSame([], $props['rincian'], $query);
+            $json = $this->teks($props);
+            $this->assertStringNotContainsString('CATATAN-LAIN', $json);
+            $this->assertStringNotContainsString('RUTE-LAIN', $json);
+            $this->assertStringNotContainsString('CATATAN-MILIK', $json);
+        }
+    }
+
+    public function test_operator_tidak_melihat_kejadian_tersembunyi(): void
+    {
+        $op = $this->akun('operator-simpul', ['simpul_id' => $this->milik->id]);
+        $json = $this->teks($this->props($op));
+
+        $this->assertStringContainsString('KEJADIAN-TAMPIL', $json);
+        $this->assertStringNotContainsString('KEJADIAN-TERSEMBUNYI', $json);
+    }
+
+    public function test_admin_pelaporan_dan_superadmin_mendapat_rincian_semua_simpul_dan_kejadian_tersembunyi(): void
+    {
+        foreach (['admin-pelaporan', 'superadmin'] as $role) {
+            $props = $this->props($this->akun($role));
+
+            $this->assertSame(
+                ['Bandara Milik', 'Terminal Lain'],
+                collect($props['rincian'])->pluck('nama')->all(), $role,
+            );
+            $json = $this->teks($props);
+            $this->assertStringContainsString('CATATAN-MILIK', $json);
+            $this->assertStringContainsString('CATATAN-LAIN', $json);
+
+            $kejadian = collect($props['kejadian'])->keyBy('judul');
+            $this->assertFalse($kejadian['KEJADIAN-TAMPIL']['disembunyikan']);
+            $this->assertTrue($kejadian['KEJADIAN-TERSEMBUNYI']['disembunyikan']);
+        }
+    }
+
+    public function test_admin_pelaporan_mengikuti_filter_simpul(): void
+    {
+        $props = $this->props($this->akun('admin-pelaporan'), '?simpul='.$this->lain->id);
+
+        $this->assertSame(['Terminal Lain'], collect($props['rincian'])->pluck('nama')->all());
+        $this->assertStringNotContainsString('CATATAN-MILIK', $this->teks($props));
+    }
+
+    public function test_admin_blog_diperlakukan_seperti_pengunjung(): void
+    {
+        $props = $this->props($this->akun('admin'));
+
+        $this->assertNull($props['rincian']);
+        $json = $this->teks($props);
+        $this->assertStringNotContainsString('CATATAN-', $json);
+        $this->assertStringNotContainsString('KEJADIAN-TERSEMBUNYI', $json);
+    }
+}

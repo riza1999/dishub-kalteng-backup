@@ -15,7 +15,7 @@ use Carbon\CarbonImmutable;
 /**
  * Rekap Pelaporan: satu-satunya tempat angka dashboard dihitung (filter -> hasil).
  * Hanya memakai kolom biasa (tanpa fungsi tanggal khusus DB) agar jalan di SQLite dan MySQL.
- * Hasilnya sengaja hanya angka: tanpa Catatan, daftar Perjalanan, kendaraan, maupun rute.
+ * hitung() sengaja hanya angka; Catatan dan daftar Perjalanan hanya lewat rincianInternal().
  */
 class RekapPelaporan
 {
@@ -169,13 +169,16 @@ class RekapPelaporan
     /**
      * Kejadian Menonjol yang tidak disembunyikan dalam rentang dan filter, terbaru dulu.
      *
-     * @return array<int, array{id: int, simpul: string, tanggal: string, waktu: ?string, judul: string, uraian: string}>
+     * Dengan $termasukTersembunyi (hanya Admin Pelaporan/superadmin) yang disembunyikan ikut,
+     * ditandai `disembunyikan`.
+     *
+     * @return array<int, array{id: int, simpul: string, tanggal: string, waktu: ?string, judul: string, uraian: string, disembunyikan?: bool}>
      */
-    public function kejadianMenonjol(FilterRekap $filter): array
+    public function kejadianMenonjol(FilterRekap $filter, bool $termasukTersembunyi = false): array
     {
         return KejadianMenonjol::query()
             ->with('simpul:id,nama')
-            ->where('is_hidden', false)
+            ->when(! $termasukTersembunyi, fn ($q) => $q->where('is_hidden', false))
             ->whereBetween('tanggal', [$filter->dari->format('Y-m-d'), $filter->sampai->format('Y-m-d')])
             ->whereHas('simpul', fn ($q) => $q
                 ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
@@ -189,7 +192,50 @@ class RekapPelaporan
                 'waktu' => $k->waktu,
                 'judul' => $k->judul,
                 'uraian' => $k->uraian,
-            ])->all();
+            ] + ($termasukTersembunyi ? ['disembunyikan' => (bool) $k->is_hidden] : []))->all();
+    }
+
+    /**
+     * Rincian internal: Catatan dan daftar Perjalanan per Laporan Harian, dikelompokkan per Simpul.
+     * $batasSimpulId membatasi ke satu Simpul (Operator Simpul); filter yang memilih Simpul lain
+     * menghasilkan daftar kosong, bukan data Simpul itu.
+     *
+     * @return array<int, array{id: int, nama: string, moda_label: string, laporan: array<int, array<string, mixed>>}>
+     */
+    public function rincianInternal(FilterRekap $filter, ?int $batasSimpulId = null): array
+    {
+        $laporans = LaporanHarian::query()
+            ->with(['simpul', 'perjalanans' => fn ($q) => $q->orderBy('waktu')->orderBy('id')])
+            ->whereBetween('tanggal', [$filter->dari->format('Y-m-d'), $filter->sampai->format('Y-m-d')])
+            ->when($batasSimpulId, fn ($q, $id) => $q->where('simpul_id', $id))
+            ->whereHas('simpul', fn ($q) => $q
+                ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
+                ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id)))
+            ->orderByDesc('tanggal')->orderBy('id')
+            ->get();
+
+        return $laporans->groupBy('simpul_id')
+            ->map(fn ($grup) => [
+                'id' => $grup->first()->simpul->id,
+                'nama' => $grup->first()->simpul->nama,
+                'moda_label' => $grup->first()->simpul->moda->label(),
+                'laporan' => $grup->map(fn (LaporanHarian $l) => [
+                    'tanggal' => $l->tanggal->format('Y-m-d'),
+                    'catatan' => $l->catatan,
+                    'perjalanan' => $l->perjalanans->map(fn (Perjalanan $p) => [
+                        'id' => $p->id,
+                        'arah' => $p->arah->value,
+                        'rute' => $p->rute,
+                        'kendaraan' => $p->kendaraan,
+                        'waktu' => $p->waktu,
+                        'status' => $p->status->value,
+                        'menit_delay' => $p->menit_delay,
+                        'tujuan_divert' => $p->tujuan_divert,
+                    ])->all(),
+                ])->values()->all(),
+            ])
+            ->sortBy(fn (array $s) => mb_strtolower($s['nama']).sprintf('%012d', $s['id']))
+            ->values()->all();
     }
 
     /**
