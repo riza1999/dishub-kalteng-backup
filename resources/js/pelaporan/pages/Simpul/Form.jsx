@@ -1,4 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react'
+import WilayahCombobox from '@/components/WilayahCombobox'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
 function Field({ id, label, error, children }) {
@@ -41,14 +42,7 @@ export default function Form({ simpul, modaOptions, wilayahOptions }) {
           </select>
         </Field>
         <Field id="kabupaten_kota_id" label="Kabupaten/Kota" error={errors.kabupaten_kota_id}>
-          <select id="kabupaten_kota_id" className={input} value={data.kabupaten_kota_id} onChange={(e) => setData('kabupaten_kota_id', e.target.value)}>
-            <option value="">Pilih Kabupaten/Kota</option>
-            {wilayahOptions.map((p) => (
-              <optgroup key={p.id} label={p.nama}>
-                {p.kabupaten_kotas.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
-              </optgroup>
-            ))}
-          </select>
+          <WilayahCombobox id="kabupaten_kota_id" value={data.kabupaten_kota_id} onChange={(v) => setData('kabupaten_kota_id', v)} options={wilayahOptions} invalid={!!errors.kabupaten_kota_id} />
         </Field>
         <div className="flex gap-2">
           <button type="submit" disabled={processing} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
