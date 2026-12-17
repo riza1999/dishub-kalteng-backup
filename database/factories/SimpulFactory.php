@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Moda;
+use App\Models\KabupatenKota;
 use App\Models\Simpul;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -16,7 +17,7 @@ class SimpulFactory extends Factory
         return [
             'nama' => 'Simpul '.fake()->unique()->city(),
             'moda' => fake()->randomElement(Moda::cases()),
-            'kabupaten_kota' => fake()->city(),
+            'kabupaten_kota_id' => KabupatenKota::where('kode', '62.71')->value('id'),
             'is_active' => true,
         ];
     }

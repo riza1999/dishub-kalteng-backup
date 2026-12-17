@@ -32,7 +32,7 @@ export default function Index({ simpuls }) {
               <tr key={s.id} className="border-b last:border-0">
                 <td className="px-3 py-2 font-medium">{s.nama}</td>
                 <td className="px-3 py-2">{s.moda_label}</td>
-                <td className="px-3 py-2">{s.kabupaten_kota}</td>
+                <td className="px-3 py-2">{s.kabupaten_kota}<span className="block text-xs text-muted-foreground">{s.provinsi}</span></td>
                 <td className="px-3 py-2">{s.is_active ? 'Aktif' : 'Nonaktif'}</td>
                 <td className="flex justify-end gap-2 px-3 py-2">
                   <Link href={`/pelaporan/simpul/${s.id}/operator`} className="rounded-md border px-2 py-1 hover:bg-accent">Operator</Link>

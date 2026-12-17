@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Pelaporan;
 
+use App\Models\KabupatenKota;
 use App\Models\Simpul;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -37,7 +38,7 @@ class SimpulTest extends TestCase
         return array_merge([
             'nama' => 'Bandara Uji',
             'moda' => 'udara',
-            'kabupaten_kota' => 'Kota Uji',
+            'kabupaten_kota_id' => KabupatenKota::where('kode', '62.71')->value('id'),
         ], $override);
     }
 
@@ -112,9 +113,33 @@ class SimpulTest extends TestCase
     {
         $this->actingAs($this->akun('admin-pelaporan'));
 
-        $this->post('/pelaporan/simpul', [])->assertSessionHasErrors(['nama', 'moda', 'kabupaten_kota']);
+        $this->post('/pelaporan/simpul', [])->assertSessionHasErrors(['nama', 'moda', 'kabupaten_kota_id']);
         $this->post('/pelaporan/simpul', $this->data(['moda' => 'antariksa']))->assertSessionHasErrors('moda');
+        $this->post('/pelaporan/simpul', $this->data(['kabupaten_kota_id' => 'Kota Uji']))->assertSessionHasErrors('kabupaten_kota_id');
+        $this->post('/pelaporan/simpul', $this->data(['kabupaten_kota_id' => 999999]))->assertSessionHasErrors('kabupaten_kota_id');
         $this->assertDatabaseCount('simpuls', 0);
+    }
+
+    public function test_daftar_menampilkan_nama_kabupaten_kota_dan_provinsi_dari_daftar_baku(): void
+    {
+        Simpul::factory()->create(['kabupaten_kota_id' => KabupatenKota::where('kode', '62.01')->value('id')]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->get('/pelaporan/simpul')
+            ->assertInertia(fn (Assert $p) => $p
+                ->where('simpuls.0.kabupaten_kota', 'Kabupaten Kotawaringin Barat')
+                ->where('simpuls.0.provinsi', 'Kalimantan Tengah'));
+    }
+
+    public function test_form_menyediakan_pilihan_kabupaten_kota_per_provinsi(): void
+    {
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->get('/pelaporan/simpul/create')
+            ->assertInertia(fn (Assert $p) => $p
+                ->component('Simpul/Form')
+                ->has('wilayahOptions', 38)
+                ->where('wilayahOptions.0.nama', 'Aceh')
+                ->has('wilayahOptions.0.kabupaten_kotas', 23));
     }
 
     public function test_form_edit_dan_pembaruan_simpul(): void

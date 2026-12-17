@@ -18,12 +18,12 @@ class SimpulRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255'],
             'moda' => ['required', Rule::enum(Moda::class)],
-            'kabupaten_kota' => ['required', 'string', 'max:255'],
+            'kabupaten_kota_id' => ['required', 'integer', Rule::exists('kabupaten_kotas', 'id')],
         ];
     }
 
     public function attributes(): array
     {
-        return ['nama' => 'nama', 'moda' => 'moda', 'kabupaten_kota' => 'kabupaten/kota'];
+        return ['nama' => 'nama', 'moda' => 'moda', 'kabupaten_kota_id' => 'kabupaten/kota'];
     }
 }
