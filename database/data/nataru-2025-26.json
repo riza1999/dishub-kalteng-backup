@@ -1,0 +1,6247 @@
+{
+ "periode": {
+  "nama": "Nataru 2025/26",
+  "tanggal_mulai": "2025-12-18",
+  "tanggal_selesai": "2026-01-05",
+  "hari_h": "2025-12-25"
+ },
+ "simpuls": [
+  {
+   "moda": "udara",
+   "kode": "PKY",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 1207,
+      "kargo": 5964,
+      "armada": 14,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1093,
+      "kargo": 45490,
+      "armada": 14,
+      "rute": []
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 1465,
+      "kargo": 5465,
+      "armada": 11,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1313,
+      "kargo": 27435,
+      "armada": 11,
+      "rute": []
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 1395,
+      "kargo": 9985,
+      "armada": 9,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1257,
+      "kargo": 29815,
+      "armada": 9,
+      "rute": []
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 1497,
+      "kargo": null,
+      "armada": 13,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1424,
+      "kargo": null,
+      "armada": 14,
+      "rute": []
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 1764,
+      "kargo": 97080,
+      "armada": 11,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1607,
+      "kargo": 215320,
+      "armada": 12,
+      "rute": []
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 1423,
+      "kargo": 20786,
+      "armada": 11,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1274,
+      "kargo": 32114,
+      "armada": 11,
+      "rute": []
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 1836,
+      "kargo": 5339,
+      "armada": 10,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1633,
+      "kargo": 37712,
+      "armada": 10,
+      "rute": []
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 1518,
+      "kargo": 6194,
+      "armada": 9,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1019,
+      "kargo": 36378,
+      "armada": 9,
+      "rute": []
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 1521,
+      "kargo": 4974,
+      "armada": 10,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 935,
+      "kargo": 28808,
+      "armada": 10,
+      "rute": []
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 1223,
+      "kargo": null,
+      "armada": 9,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 958,
+      "kargo": null,
+      "armada": 9,
+      "rute": []
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 1752,
+      "kargo": 14600,
+      "armada": 14,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1440,
+      "kargo": 25000,
+      "armada": 15,
+      "rute": []
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 1125,
+      "kargo": 6175,
+      "armada": 9,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1141,
+      "kargo": 18618,
+      "armada": 9,
+      "rute": []
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 1171,
+      "kargo": 5445,
+      "armada": 8,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 947,
+      "kargo": 23621,
+      "armada": 8,
+      "rute": []
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 673,
+      "kargo": 7152,
+      "armada": 7,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 689,
+      "kargo": 24748,
+      "armada": 7,
+      "rute": []
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 784,
+      "kargo": 4276,
+      "armada": 6,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 601,
+      "kargo": 26972,
+      "armada": 6,
+      "rute": []
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 1532,
+      "kargo": 1873,
+      "armada": 11,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1273,
+      "kargo": 4227,
+      "armada": 11,
+      "rute": []
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 1359,
+      "kargo": 5619,
+      "armada": 9,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1523,
+      "kargo": 19509,
+      "armada": 9,
+      "rute": []
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 1818,
+      "kargo": 5671,
+      "armada": 13,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1621,
+      "kargo": 26629,
+      "armada": 12,
+      "rute": []
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 1227,
+      "kargo": 4271,
+      "armada": 11,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1786,
+      "kargo": 27563,
+      "armada": 11,
+      "rute": []
+     }
+    }
+   }
+  },
+  {
+   "moda": "udara",
+   "kode": "SMQ",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 347,
+      "kargo": 281,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 86
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 129
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 132
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 254,
+      "kargo": 1950,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 89
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 80
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 85
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 260,
+      "kargo": 460,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 129
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 131
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 213,
+      "kargo": 1111,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 96
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 117
+       }
+      ]
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 264,
+      "kargo": 394,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 130
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 134
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 208,
+      "kargo": 1878,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 104
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 104
+       }
+      ]
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 256,
+      "kargo": 477,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 123
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 133
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 198,
+      "kargo": 1068,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 70
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 128
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 262,
+      "kargo": 454,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 128
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 134
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 254,
+      "kargo": 1047,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 127
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 127
+       }
+      ]
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 264,
+      "kargo": 176,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 131
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 133
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 219,
+      "kargo": 1229,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 90
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 129
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 257,
+      "kargo": 567,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 127
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 223,
+      "kargo": 2037,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 89
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 134
+       }
+      ]
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 386,
+      "kargo": 292,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 122
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 132
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 132
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 317,
+      "kargo": 1526,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 88
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 131
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 98
+       }
+      ]
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 223,
+      "kargo": 261,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 89
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 134
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 204,
+      "kargo": 934,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 74
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 260,
+      "kargo": 322,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 129
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 131
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 187,
+      "kargo": 1064,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 56
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 131
+       }
+      ]
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 258,
+      "kargo": 517,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 128
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 260,
+      "kargo": 996,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 130
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 189,
+      "kargo": 158,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 62
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 127
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 259,
+      "kargo": 982,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 129
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 191,
+      "kargo": 271,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 80
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 111
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 236,
+      "kargo": 901,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 125
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 111
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 189,
+      "kargo": 200,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 62
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 127
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 180,
+      "kargo": 2036,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 49
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 131
+       }
+      ]
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 269,
+      "kargo": 155,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 50
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 135
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 84
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 311,
+      "kargo": 1119,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 54
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 129
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 128
+       }
+      ]
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 191,
+      "kargo": 33,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 59
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 132
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 233,
+      "kargo": 460,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 101
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 132
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 225,
+      "kargo": 89,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 96
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 129
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 263,
+      "kargo": 624,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 128
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 135
+       }
+      ]
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 254,
+      "kargo": 330,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 125
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 129
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 257,
+      "kargo": 1197,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 130
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 127
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 188,
+      "kargo": 155,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 58
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 257,
+      "kargo": 952,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 127
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 130
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "moda": "udara",
+   "kode": "PKN",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 810,
+      "kargo": 464,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 375
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 152
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 283
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 536,
+      "kargo": 1680,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 199
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 124
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 213
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 904,
+      "kargo": 567,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 390
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 229
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 285
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 705,
+      "kargo": 853,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 275
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 225
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 205
+       }
+      ]
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 856,
+      "kargo": 525,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 425
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 149
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 282
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 714,
+      "kargo": 868,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 300
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 133
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 281
+       }
+      ]
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 989,
+      "kargo": 381,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 424
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 281
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 284
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 831,
+      "kargo": 79,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 313
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 234
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 284
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 990,
+      "kargo": 473,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 428
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 277
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 285
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 889,
+      "kargo": 329,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 335
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 271
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 283
+       }
+      ]
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 871,
+      "kargo": 610,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 435
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 155
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 281
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 737,
+      "kargo": 735,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 346
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 110
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 281
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 937,
+      "kargo": 580,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 376
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 278
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 283
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 796,
+      "kargo": 1094,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 273
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 238
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 285
+       }
+      ]
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 789,
+      "kargo": 876,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 357
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 150
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 282
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 712,
+      "kargo": 1330,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 328
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 107
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 277
+       }
+      ]
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 847,
+      "kargo": 191,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 292
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 275
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 280
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 900,
+      "kargo": 754,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 431
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 195
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 274
+       }
+      ]
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 699,
+      "kargo": 768,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 298
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 123
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 278
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 636,
+      "kargo": 482,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 280
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 89
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 267
+       }
+      ]
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 945,
+      "kargo": 475,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 419
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 244
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 282
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 827,
+      "kargo": 771,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 361
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 230
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 236
+       }
+      ]
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 817,
+      "kargo": 1088,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 327
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 212
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 278
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 848,
+      "kargo": 286,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 378
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 198
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 272
+       }
+      ]
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 587,
+      "kargo": 461,
+      "armada": 5,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 225
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 111
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 251
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 563,
+      "kargo": 611,
+      "armada": 5,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 207
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 82
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 274
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 657,
+      "kargo": 1053,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 240
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 201
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 216
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 604,
+      "kargo": 945,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 141
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 194
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 269
+       }
+      ]
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 490,
+      "kargo": 405,
+      "armada": 5,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 197
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 82
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 211
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 623,
+      "kargo": 572,
+      "armada": 5,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 239
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 98
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 286
+       }
+      ]
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 862,
+      "kargo": 366,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 315
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 265
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 282
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 873,
+      "kargo": 231,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 325
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 264
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 284
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 734,
+      "kargo": 648,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 296
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 154
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 284
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 806,
+      "kargo": 273,
+      "armada": 6,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 369
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 155
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 282
+       }
+      ]
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 929,
+      "kargo": 425,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 367
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 279
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 283
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 998,
+      "kargo": 1328,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 436
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 281
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 281
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 795,
+      "kargo": 895,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 274
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 242
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 279
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 976,
+      "kargo": 284,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "CGK",
+        "via": [],
+        "penumpang": 415
+       },
+       {
+        "lawan": "SUB",
+        "via": [],
+        "penumpang": 280
+       },
+       {
+        "lawan": "SRG",
+        "via": [],
+        "penumpang": 281
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "moda": "udara",
+   "kode": "HMS",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 35,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 35
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 67,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 67
+       }
+      ]
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 127,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 115
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 12
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 48,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 33
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 71,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 71
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 67,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 67
+       }
+      ]
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 154,
+      "kargo": null,
+      "armada": 4,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 139
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 90,
+      "kargo": null,
+      "armada": 4,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 80
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 10
+       }
+      ]
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 61,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 61
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 55,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 55
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 49,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 49
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 69,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 69
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 120,
+      "kargo": null,
+      "armada": 3,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 72,
+      "kargo": null,
+      "armada": 3,
+      "rute": []
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 58,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 46,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 64,
+      "kargo": null,
+      "armada": 2,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 37,
+      "kargo": null,
+      "armada": 2,
+      "rute": []
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 72,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 72
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 47,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 47
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 72,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 72
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 38,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 38
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 53,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 45
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 8
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 83,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 72
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 11
+       }
+      ]
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 37,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 37
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 70,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 70
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 43,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 37
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 61,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 56
+       },
+       {
+        "lawan": "BPN",
+        "via": [],
+        "penumpang": 5
+       }
+      ]
+     },
+     "catatan": "Carter Flight HMS-BPN"
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 27,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 27
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 36,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 36
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 44,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 44
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 51,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 51
+       }
+      ]
+     },
+     "catatan": "Tidak Ada Extra/Carter Flight"
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 57,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 57
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 48,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 48
+       }
+      ]
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 54,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 54
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 73,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "BDJ",
+        "via": [],
+        "penumpang": 73
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    }
+   }
+  },
+  {
+   "moda": "laut_sungai",
+   "kode": "KUMAI",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 694,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 205
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 489
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 1066,
+      "kargo": null,
+      "armada": 4,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 634
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 432
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 644,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 644
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 246,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 246
+       }
+      ]
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 428,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 428
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 485,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 485
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 603,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 158
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 445
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 294,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 294
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 504,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 203
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 301
+       }
+      ]
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 552,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 307
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 245
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 1492,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 1000
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 492
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 1148,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 717
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 431
+       }
+      ]
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 331,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 331
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 341,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 341
+       }
+      ]
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 108,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 108
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 330,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 330
+       }
+      ]
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 737,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 270
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 467
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 566,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 132
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 434
+       }
+      ]
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 121,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 121
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 151,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 151
+       }
+      ]
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 144,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 144
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 350,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 350
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 544,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 181
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 363
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 208,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 120
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 88
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 257,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 120
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 137
+       }
+      ]
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 99,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 99
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 354,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 354
+       }
+      ]
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 547,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 161
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 386
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 232,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 232
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 211,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 120
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 91
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 171,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 171
+       }
+      ]
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 221,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 221
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 607,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 299
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 308
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 569,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 187
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 382
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 1181,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 745
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 436
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "moda": "laut_sungai",
+   "kode": "SAMPIT",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 166,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 166
+       }
+      ]
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 267,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 267
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 457,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 457
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 641,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 641
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 171,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 171
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 597,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 597
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 258,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 258
+       }
+      ]
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 244,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 244
+       }
+      ]
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 254,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 254
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 89,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 89
+       }
+      ]
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 199,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 199
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 214,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 214
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 300,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 300
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 177,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 177
+       }
+      ]
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 139,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 139
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 128,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 128
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 135,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 135
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 587,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 201
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 386
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 391,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "SBY",
+        "via": [],
+        "penumpang": 238
+       },
+       {
+        "lawan": "SMG",
+        "via": [],
+        "penumpang": 153
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    }
+   }
+  },
+  {
+   "moda": "laut_sungai",
+   "kode": "BAHAUR",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 83,
+      "kargo": null,
+      "armada": 0,
+      "rute": [
+       {
+        "lawan": "PACIRAN",
+        "via": [],
+        "penumpang": 83
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 74,
+      "kargo": null,
+      "armada": 0,
+      "rute": [
+       {
+        "lawan": "PACIRAN",
+        "via": [],
+        "penumpang": 74
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 63,
+      "kargo": null,
+      "armada": 0,
+      "rute": [
+       {
+        "lawan": "PACIRAN",
+        "via": [],
+        "penumpang": 63
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 49,
+      "kargo": null,
+      "armada": 0,
+      "rute": [
+       {
+        "lawan": "PACIRAN",
+        "via": [],
+        "penumpang": 49
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 46,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 73,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 92,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    }
+   }
+  },
+  {
+   "moda": "darat",
+   "kode": "PKY",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 433,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 263
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 110
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 47
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 454,
+      "kargo": null,
+      "armada": 24,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 252
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 15
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 134
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 49
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 4
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 496,
+      "kargo": null,
+      "armada": 22,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 290
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 7
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 125
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "BUNTOK",
+        "via": [],
+        "penumpang": 5
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 408,
+      "kargo": null,
+      "armada": 18,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 287
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 96
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 23
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 2
+       }
+      ]
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 774,
+      "kargo": null,
+      "armada": 27,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 451
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 31
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 205
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 70
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 17
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 688,
+      "kargo": null,
+      "armada": 24,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 441
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 184
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       }
+      ]
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 621,
+      "kargo": null,
+      "armada": 24,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 340
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 16
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 187
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 15
+       },
+       {
+        "lawan": "MUARA TEWEH",
+        "via": [],
+        "penumpang": 7
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 660,
+      "kargo": null,
+      "armada": 24,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 386
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 15
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 162
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 34
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 588,
+      "kargo": null,
+      "armada": 22,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 385
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 121
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 19
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 636,
+      "kargo": null,
+      "armada": 22,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 381
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 23
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 145
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 24
+       }
+      ]
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 709,
+      "kargo": null,
+      "armada": 26,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 442
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 25
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 152
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 55
+       },
+       {
+        "lawan": "BUNTOK",
+        "via": [],
+        "penumpang": 12
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 23
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 545,
+      "kargo": null,
+      "armada": 22,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 378
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 99
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 62
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 568,
+      "kargo": null,
+      "armada": 20,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 366
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 26
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 116
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 30
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 30
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 554,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 309
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 143
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 87
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 612,
+      "kargo": null,
+      "armada": 25,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 331
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 7
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 209
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 39
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 26
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 584,
+      "kargo": null,
+      "armada": 26,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 298
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 16
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 191
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 79
+       }
+      ]
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 484,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 228
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 200
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 43
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 13
+       },
+       {
+        "lawan": "MUARA TEWEH",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 530,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 367
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 107
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 49
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 7
+       }
+      ]
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 585,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 290
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 21
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 243
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 18
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 507,
+      "kargo": null,
+      "armada": 20,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 331
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 103
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 10
+       }
+      ]
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 564,
+      "kargo": null,
+      "armada": 23,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 305
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 3
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 160
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 81
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 503,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 332
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 106
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 42
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 23
+       }
+      ]
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 512,
+      "kargo": null,
+      "armada": 24,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 343
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 2
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 110
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 56
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 1
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 550,
+      "kargo": null,
+      "armada": 22,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 323
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 27
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 144
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 40
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 16
+       }
+      ]
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 566,
+      "kargo": null,
+      "armada": 25,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 399
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 17
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 105
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 23
+       },
+       {
+        "lawan": "BUNTOK",
+        "via": [],
+        "penumpang": 12
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 10
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 499,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 203
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 247
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 30
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 19
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 329,
+      "kargo": null,
+      "armada": 20,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 221
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 9
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 73
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 11
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 429,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 202
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 33
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 126
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 45
+       },
+       {
+        "lawan": "PARAHANGAN",
+        "via": [],
+        "penumpang": 4
+       },
+       {
+        "lawan": "GADABUNG",
+        "via": [],
+        "penumpang": 19
+       }
+      ]
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 420,
+      "kargo": null,
+      "armada": 18,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 370
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 5
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 45
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 327,
+      "kargo": null,
+      "armada": 16,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 91
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 223
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 640,
+      "kargo": null,
+      "armada": 23,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 429
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 25
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 111
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 75
+       },
+       {
+        "lawan": "MUARA TEWEH",
+        "via": [],
+        "penumpang": 14
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 447,
+      "kargo": null,
+      "armada": 18,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 245
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 7
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 175
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 20
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 600,
+      "kargo": null,
+      "armada": 20,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 319
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 30
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 154
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 97
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 575,
+      "kargo": null,
+      "armada": 19,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 330
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 182
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       }
+      ]
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 709,
+      "kargo": null,
+      "armada": 23,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 446
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 26
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 161
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       },
+       {
+        "lawan": "BUNTOK",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 621,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 358
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 197
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 66
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 562,
+      "kargo": null,
+      "armada": 21,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 335
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 31
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 133
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 63
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 604,
+      "kargo": null,
+      "armada": 23,
+      "rute": [
+       {
+        "lawan": "P.BUN",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 352
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 18
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 184
+       },
+       {
+        "lawan": "LAMANDAU",
+        "via": [],
+        "penumpang": 50
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "moda": "darat",
+   "kode": "P.BUN",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 229,
+      "kargo": null,
+      "armada": 10,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 229
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 229,
+      "kargo": null,
+      "armada": 10,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 229
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 246,
+      "kargo": null,
+      "armada": 14,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 217
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 29
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 222,
+      "kargo": null,
+      "armada": 16,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 209
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 422,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 388
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 34
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 326,
+      "kargo": null,
+      "armada": 14,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 306
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 20
+       }
+      ]
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 499,
+      "kargo": null,
+      "armada": 15,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 465
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 34
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 408,
+      "kargo": null,
+      "armada": 15,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 361
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 47
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 408,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 382
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 26
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 401,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 382
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 19
+       }
+      ]
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 442,
+      "kargo": null,
+      "armada": 12,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 382
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 34
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 378,
+      "kargo": null,
+      "armada": 12,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 344
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 34
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 442,
+      "kargo": null,
+      "armada": 15,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 433
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 9
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 427,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 393
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 34
+       }
+      ]
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 394,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 379
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 300,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 288
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 12
+       }
+      ]
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 300,
+      "kargo": null,
+      "armada": 12,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 286
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 14
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 294,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 278
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 16
+       }
+      ]
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 278,
+      "kargo": null,
+      "armada": 10,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 260
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 18
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 209,
+      "kargo": null,
+      "armada": 10,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 200
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 9
+       }
+      ]
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 324,
+      "kargo": null,
+      "armada": 12,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 299
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 25
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 285,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 277
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 8
+       }
+      ]
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 224,
+      "kargo": null,
+      "armada": 10,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 224
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 310,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 310
+       }
+      ]
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 189,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 168
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 21
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 248,
+      "kargo": null,
+      "armada": 9,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 238
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 10
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 187,
+      "kargo": null,
+      "armada": 9,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 165
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 12
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 446,
+      "kargo": null,
+      "armada": 15,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 434
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 12
+       }
+      ]
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 249,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 227
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 22
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 178,
+      "kargo": null,
+      "armada": 7,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 178
+       }
+      ]
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 315,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 302
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 13
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 297,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 291
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 453,
+      "kargo": null,
+      "armada": 14,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 421
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 32
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 425,
+      "kargo": null,
+      "armada": 0,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 405
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 20
+       }
+      ]
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 429,
+      "kargo": null,
+      "armada": 13,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 399
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 30
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 335,
+      "kargo": null,
+      "armada": 12,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 320
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 388,
+      "kargo": null,
+      "armada": 11,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 382
+       },
+       {
+        "lawan": "PONTIANAK",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 259,
+      "kargo": null,
+      "armada": 14,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [
+         "SMPT"
+        ],
+        "penumpang": 259
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "moda": "darat",
+   "kode": "BUNTOK",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 18,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 10
+       },
+       {
+        "lawan": "BJM",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 5,
+      "kargo": null,
+      "armada": 3,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 5
+       }
+      ]
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 3,
+      "kargo": null,
+      "armada": 3,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 3,
+      "kargo": null,
+      "armada": 3,
+      "rute": []
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 20,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 14
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 8,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 7
+       }
+      ]
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 4,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 3,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 6,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 15,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 12
+       }
+      ]
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 1,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 3,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 2,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 1,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 1,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 2,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 2,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 6,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 5
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 13,
+      "kargo": null,
+      "armada": 2,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 11
+       }
+      ]
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 2,
+      "kargo": null,
+      "armada": 1,
+      "rute": []
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 3,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 3
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 15,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 15
+       }
+      ]
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 6,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 6
+       }
+      ]
+     },
+     "datang": {
+      "penumpang": 11,
+      "kargo": null,
+      "armada": 1,
+      "rute": [
+       {
+        "lawan": "PKY",
+        "via": [],
+        "penumpang": 11
+       }
+      ]
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 0,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    }
+   }
+  },
+  {
+   "moda": "darat",
+   "kode": "SMPT",
+   "hari": {
+    "2025-12-18": {
+     "berangkat": {
+      "penumpang": 60,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 81,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-19": {
+     "berangkat": {
+      "penumpang": 77,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 67,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-20": {
+     "berangkat": {
+      "penumpang": 92,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 90,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-21": {
+     "berangkat": {
+      "penumpang": 92,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 87,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-22": {
+     "berangkat": {
+      "penumpang": 60,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 80,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-23": {
+     "berangkat": {
+      "penumpang": 154,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 99,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-24": {
+     "berangkat": {
+      "penumpang": 111,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 88,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-25": {
+     "berangkat": {
+      "penumpang": 93,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 103,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-26": {
+     "berangkat": {
+      "penumpang": 77,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 62,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-27": {
+     "berangkat": {
+      "penumpang": 106,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 82,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-28": {
+     "berangkat": {
+      "penumpang": 80,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 53,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-29": {
+     "berangkat": {
+      "penumpang": 58,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 71,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-30": {
+     "berangkat": {
+      "penumpang": 60,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 85,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2025-12-31": {
+     "berangkat": {
+      "penumpang": 46,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 52,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-01": {
+     "berangkat": {
+      "penumpang": 59,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 105,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-02": {
+     "berangkat": {
+      "penumpang": 42,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 107,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-03": {
+     "berangkat": {
+      "penumpang": 79,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 98,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-04": {
+     "berangkat": {
+      "penumpang": 87,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 102,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    },
+    "2026-01-05": {
+     "berangkat": {
+      "penumpang": 71,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     },
+     "datang": {
+      "penumpang": 40,
+      "kargo": null,
+      "armada": 0,
+      "rute": []
+     }
+    }
+   }
+  }
+ ]
+}
