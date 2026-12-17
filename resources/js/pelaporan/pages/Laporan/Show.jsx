@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import TempatCombobox, { labelTempat } from '@/components/TempatCombobox'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
@@ -14,6 +15,19 @@ function Field({ id, label, error, children }) {
       {children}
       {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
     </div>
+  )
+}
+
+function SelectField({ id, value, onChange, options, invalid }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger id={id} className="w-full" aria-invalid={invalid || undefined}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -65,10 +79,10 @@ function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, tempatOptions,
   return (
     <form onSubmit={submit} className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
       <Field id="arah" label="Arah" error={errors.arah}>
-        <select {...f('arah')}>{arahOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <SelectField id="arah" value={data.arah} onChange={(v) => setData('arah', v)} options={arahOptions} invalid={!!errors.arah} />
       </Field>
       <Field id="status" label="Status Operasional" error={errors.status}>
-        <select {...f('status')}>{statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <SelectField id="status" value={data.status} onChange={(v) => setData('status', v)} options={statusOptions} invalid={!!errors.status} />
       </Field>
       <Field id="tempat_lawan_id" label={data.arah === 'datang' ? 'Tempat asal (Tempat Lawan)' : 'Tempat tujuan (Tempat Lawan)'} error={errors.tempat_lawan_id}>
         <TempatCombobox
