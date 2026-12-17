@@ -47,13 +47,13 @@ return Application::configure(basePath: dirname(__DIR__))
         |--------------------------------------------------------------------------
         | 🔐 RATE LIMITER (Throttle) + AUTO BLOCKER
         |--------------------------------------------------------------------------
-        | Login = 5/min, Public = 20/min, API = 60/min
+        | Login = 15/min per IP (+5/min per username), Public = 120/min, API = 60/min
         */
         app()->booted(function () {
             $limiters = [
-                'login' => ['limit' => 5,  'block' => 15],
-                'public' => ['limit' => 20, 'block' => 15],
-                'api' => ['limit' => 60, 'block' => 15],
+                'login' => ['limit' => 15, 'block' => 5],
+                'public' => ['limit' => 120, 'block' => 5],
+                'api' => ['limit' => 60, 'block' => 5],
             ];
 
             foreach ($limiters as $type => $config) {
@@ -64,7 +64,9 @@ return Application::configure(basePath: dirname(__DIR__))
                     }
 
                     $ip = $request->ip();
-                    $key = "{$type}:{$ip}";
+                    // Pengguna yang sudah login dihitung per akun, supaya yang berbagi IP (kantor, CGNAT) tidak saling menghambat.
+                    $user = $request->user();
+                    $key = $user ? "{$type}:user:{$user->id}" : "{$type}:{$ip}";
                     $limit = Limit::perMinute($config['limit'])->by($key);
 
                     // Jika melewati limit
@@ -75,16 +77,25 @@ return Application::configure(basePath: dirname(__DIR__))
                             ->where('created_at', '>=', now()->subMinutes(5))
                             ->count();
 
-                        // Jika sudah 3x melanggar dalam 5 menit => blokir
+                        // Jika sudah 10x melanggar dalam 5 menit => blokir
                         DB::table('rate_limit_logs')->insert([
                             'ip' => $ip,
                             'type' => $type,
                             'user_agent' => $request->userAgent(),
                             'created_at' => now(),
-                            'blocked_until' => $violations >= 3
+                            'blocked_until' => $violations >= 10
                                 ? now()->addMinutes($config['block'])
                                 : null,
                         ]);
+                    }
+
+                    // Login: tambahan batas per username (5/menit) agar tebak password tetap tertahan walau limit IP longgar.
+                    $username = $request->input('username') ?? $request->input('email');
+                    if ($type === 'login' && is_string($username) && $username !== '') {
+                        return [
+                            $limit,
+                            Limit::perMinute(5)->by('login:username:'.mb_strtolower($username)),
+                        ];
                     }
 
                     return $limit;
