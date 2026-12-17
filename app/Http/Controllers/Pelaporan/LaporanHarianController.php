@@ -13,6 +13,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,6 +62,53 @@ class LaporanHarianController extends Controller
         $laporan->tandaiDiubah($request->user());
 
         return $this->kembali($laporan)->with('success', 'Perjalanan ditambahkan.');
+    }
+
+    /** Salin daftar Perjalanan dari Laporan Harian terdekat sebelumnya (status Normal, 0 penumpang, tanpa Kargo). */
+    public function salin(Request $request, Simpul $simpul, string $tanggal): RedirectResponse
+    {
+        $laporan = $this->laporan($request, $simpul, $tanggal);
+
+        $hasil = DB::transaction(function () use ($laporan, $simpul, $request) {
+            // Kunci baris laporan agar klik ganda tidak menyalin dua kali.
+            LaporanHarian::whereKey($laporan->id)->lockForUpdate()->first();
+
+            if ($laporan->perjalanans()->exists()) {
+                return 'Laporan Harian tanggal ini sudah punya Perjalanan, tidak bisa disalin.';
+            }
+
+            $sumber = LaporanHarian::where('simpul_id', $simpul->id)
+                ->where('tanggal', '<', $laporan->tanggal->toDateString())
+                ->whereHas('perjalanans')
+                ->orderByDesc('tanggal')
+                ->first();
+
+            if ($sumber === null) {
+                return 'Tidak ada Laporan Harian sebelumnya yang bisa disalin.';
+            }
+
+            foreach ($sumber->perjalanans()->orderBy('waktu')->orderBy('id')->get() as $p) {
+                $laporan->perjalanans()->create([
+                    'arah' => $p->arah,
+                    'rute' => $p->rute,
+                    'kendaraan' => $p->kendaraan,
+                    'waktu' => $p->waktu,
+                    'penumpang' => 0,
+                    'kargo_kg' => null,
+                    'status' => StatusOperasional::Normal,
+                ]);
+            }
+            $laporan->tandaiDiubah($request->user());
+
+            return $sumber;
+        });
+
+        if (is_string($hasil)) {
+            return $this->kembali($laporan)->withErrors(['salin' => $hasil]);
+        }
+        $sumber = $hasil;
+
+        return $this->kembali($laporan)->with('success', 'Perjalanan disalin dari '.$sumber->tanggal->toDateString().'.');
     }
 
     public function updatePerjalanan(PerjalananRequest $request, Perjalanan $perjalanan): RedirectResponse
@@ -118,6 +166,8 @@ class LaporanHarianController extends Controller
             ]),
             'ringkasan' => $laporan->ringkasan(),
             'riwayat' => $riwayat,
+            'saranRute' => Perjalanan::whereHas('laporanHarian', fn ($q) => $q->where('simpul_id', $simpul->id))
+                ->distinct()->orderBy('rute')->pluck('rute')->values(),
             'arahOptions' => array_map(fn (Arah $a) => ['value' => $a->value, 'label' => $a->label()], Arah::cases()),
             'statusOptions' => array_map(fn (StatusOperasional $s) => ['value' => $s->value, 'label' => $s->label()], StatusOperasional::cases()),
             'bisaPilihSimpul' => $pengelola,

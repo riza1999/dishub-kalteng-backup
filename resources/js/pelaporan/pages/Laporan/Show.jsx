@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Link, router, useForm } from '@inertiajs/react'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
 const input = 'w-full rounded-md border bg-background px-3 py-2'
@@ -35,7 +35,7 @@ function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, onSelesai }) {
       <Field id="status" label="Status Operasional" error={errors.status}>
         <select {...f('status')}>{statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
       </Field>
-      <Field id="rute" label="Rute (ASAL-TUJUAN)" error={errors.rute}><input {...f('rute')} placeholder="PKY-CGK" /></Field>
+      <Field id="rute" label="Rute (ASAL-TUJUAN)" error={errors.rute}><input {...f('rute')} list="saran-rute" autoComplete="off" placeholder="PKY-CGK" /></Field>
       <Field id="kendaraan" label="Kendaraan (opsional)" error={errors.kendaraan}><input {...f('kendaraan')} /></Field>
       <Field id="waktu" label="Jam terjadwal (opsional)" error={errors.waktu}><input type="time" {...f('waktu')} /></Field>
       <Field id="penumpang" label="Penumpang" error={errors.penumpang}><input type="number" inputMode="numeric" min="0" {...f('penumpang')} /></Field>
@@ -88,11 +88,13 @@ function Ringkasan({ r }) {
   )
 }
 
-export default function Show({ simpul, laporan, perjalanans, ringkasan, riwayat, arahOptions, statusOptions, bisaPilihSimpul }) {
+export default function Show({ simpul, laporan, perjalanans, ringkasan, riwayat, saranRute, arahOptions, statusOptions, bisaPilihSimpul }) {
   const [tambah, setTambah] = useState(false)
   const [edit, setEdit] = useState(null)
   const dasar = `/pelaporan/laporan/${simpul.id}/${laporan.tanggal}`
   const opsi = { arahOptions, statusOptions }
+  const { errors } = usePage().props
+  const salin = () => router.post(`${dasar}/salin`, {}, { preserveScroll: true })
 
   const hapus = (p) => {
     if (window.confirm(`Hapus perjalanan ${p.rute}?`)) router.delete(`/pelaporan/perjalanan/${p.id}`, { preserveScroll: true })
@@ -101,6 +103,7 @@ export default function Show({ simpul, laporan, perjalanans, ringkasan, riwayat,
   return (
     <PengelolaanLayout title={`Laporan Harian ${laporan.tanggal}: ${simpul.nama}`}>
       <Head title={`Laporan ${laporan.tanggal}`} />
+      <datalist id="saran-rute">{saranRute.map((r) => <option key={r} value={r} />)}</datalist>
       <div key={`${simpul.id}-${laporan.tanggal}`} className="space-y-6">
         {bisaPilihSimpul && <Link href="/pelaporan/laporan" className="text-sm underline">Pilih Simpul/tanggal lain</Link>}
         {laporan.diubah_oleh && (
@@ -112,8 +115,14 @@ export default function Show({ simpul, laporan, perjalanans, ringkasan, riwayat,
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Perjalanan</h2>
-            {!tambah && <button type="button" onClick={() => setTambah(true)} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Tambah Perjalanan</button>}
+            {!tambah && (
+              <div className="flex gap-2">
+                {perjalanans.length === 0 && <button type="button" onClick={salin} className="rounded-md border px-3 py-2 text-sm hover:bg-accent">Salin dari tanggal sebelumnya</button>}
+                <button type="button" onClick={() => setTambah(true)} className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">Tambah Perjalanan</button>
+              </div>
+            )}
           </div>
+          {errors?.salin && <p role="alert" className="text-sm text-destructive">{errors.salin}</p>}
           {tambah && <FormPerjalanan aksi={{ method: 'post', url: `${dasar}/perjalanan` }} onSelesai={() => setTambah(false)} {...opsi} />}
           <ul className="space-y-2">
             {perjalanans.map((p) => (
