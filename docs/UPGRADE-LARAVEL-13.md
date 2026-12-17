@@ -110,11 +110,13 @@ git pull origin main
 
 ### 3.3 Hapus file cache lama
 
-Folder `bootstrap/cache` di repository ini ikut ter-commit (`config.php`,
-`routes-v7.php`, `packages.php`, `services.php`, `events.php`). File cache
-itu dibuat oleh Laravel 12, dan `config.php` bisa berisi path dari komputer
-developer. Hapus semuanya sebelum memasang paket baru supaya Laravel 13
-membuat ulang cache yang benar:
+Dulu isi folder `bootstrap/cache` (`config.php`, `routes-v7.php`,
+`packages.php`, `services.php`, `events.php`) ikut ter-commit. Sekarang file
+itu sudah dikeluarkan dari git dan di-ignore, sehingga `git pull` di langkah
+3.2 biasanya sudah menghapusnya. File cache lama dibuat oleh Laravel 12, dan
+`config.php` bisa berisi path dari komputer developer. Untuk memastikan,
+hapus sisanya sebelum memasang paket baru supaya Laravel 13 membuat ulang
+cache yang benar:
 
 ```bash
 rm -f bootstrap/cache/*.php

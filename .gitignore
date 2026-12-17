@@ -22,3 +22,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Konfigurasi alat AI lokal (tidak perlu di repository)
+/.agents
+/.claude
+/skills-lock.json
