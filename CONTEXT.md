@@ -32,6 +32,22 @@ _Avoid_: lap-har, laporan monitoring
 Satu keberangkatan atau kedatangan kendaraan di sebuah Simpul pada tanggal Laporan Harian, misalnya satu penerbangan PKY-CGK, satu pelayaran, atau satu trip bus. Setiap Perjalanan punya satu Status Operasional.
 _Avoid_: pergerakan, flight, trip
 
+**Tempat**:
+Satu entri dalam daftar baku asal dan tujuan perjalanan, misalnya Bandara Soekarno-Hatta (CGK), Pelabuhan Tanjung Perak, Terminal Banjarmasin, atau desa tempat bus berhenti seperti Parahangan. Dipakai untuk Tempat Lawan, Persinggahan, dan tujuan Divert. Setiap Tempat punya kode (unik dalam satu Moda, sehingga PKY Udara dan PKY Darat adalah dua Tempat), Moda, dan satu kabupaten/kota dari daftar baku wilayah, sehingga Perjalanan bisa dirangkum per Tempat, per kabupaten/kota, atau per provinsi. Setiap Simpul juga tercatat sebagai satu Tempat. Dikelola oleh Admin Pelaporan. Tempat yang tidak dipakai lagi dinonaktifkan, tidak dihapus.
+_Avoid_: kota tujuan, bandara tujuan, lokasi
+
+**Tempat Lawan**:
+Tempat di ujung lain sebuah Perjalanan: tujuan akhir bila Berangkat, asal bila Datang. Ujung yang satunya selalu Simpul itu sendiri. Penerbangan transit dicatat sebagai dua Perjalanan, yaitu satu Datang dan satu Berangkat.
+_Avoid_: rute (untuk menyebut satu tempat saja)
+
+**Rute**:
+Pasangan Simpul dan Tempat Lawan sebuah Perjalanan, ditulis ASAL-TUJUAN, misalnya PKY-CGK. Analisis asal-tujuan dihitung dari pasangan ini.
+_Avoid_: OD (di label untuk publik), trayek
+
+**Persinggahan**:
+Tempat yang dilewati sebuah Perjalanan di antara Simpul dan Tempat Lawan, misalnya SMPT pada PKY-SMPT-P.BUN. Hanya untuk keterangan dan tidak ikut dihitung dalam analisis asal-tujuan.
+_Avoid_: transit, via
+
 **Berangkat / Datang**:
 Arah sebuah Perjalanan atau penumpang atau kargo relatif terhadap Simpul. "Gabungan" adalah jumlah keduanya.
 _Avoid_: naik/turun, keberangkatan/kedatangan (di label ringkas)
@@ -49,6 +65,10 @@ _Avoid_: Normal Terbatas, Tunda, Batal (pakai label baku)
 
 **Catatan**:
 Teks bebas pada Laporan Harian tentang kondisi Simpul hari itu. Hanya untuk internal.
+
+**Jadwal Rutin**:
+Daftar Perjalanan baku sebuah Simpul beserta hari-hari berlakunya. Operator Simpul memakainya untuk mengisi Laporan Harian sekali tekan. Jadwal Rutin tidak pernah membuat Laporan Harian sendiri, jadi tidak mengubah status Belum Lapor.
+_Avoid_: jadwal tetap, template
 
 **Belum Lapor**:
 Keadaan sebuah Simpul aktif yang belum memiliki Laporan Harian untuk suatu tanggal. Berbeda dari laporan berisi nol Perjalanan.
@@ -69,3 +89,7 @@ _Avoid_: event, masa angkutan
 
 **Hari-H**:
 Tanggal acuan dalam Periode Pemantauan. Tanggal lain diberi label relatif, misalnya H-7 atau H+3.
+
+**Periode Pembanding**:
+Periode Pemantauan sebelumnya yang dipasangkan oleh Admin Pelaporan ke sebuah Periode Pemantauan, misalnya Nataru 2025/26 untuk Nataru 2026/27. Keduanya dibandingkan hari demi hari menurut label H±n yang sama, bukan menurut tanggal kalender.
+_Avoid_: tahun lalu, YoY (di label untuk publik)
