@@ -5,6 +5,7 @@ namespace Tests\Feature\Pelaporan;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
 use App\Models\Simpul;
+use App\Models\Tempat;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,8 +42,14 @@ class LaporanHarianTest extends TestCase
     private function data(array $o = []): array
     {
         return array_merge([
-            'arah' => 'berangkat', 'rute' => 'PKY-CGK', 'status' => 'normal', 'penumpang' => 100,
+            'arah' => 'berangkat', 'tempat_lawan_id' => $this->lawan()->id, 'status' => 'normal', 'penumpang' => 100,
         ], $o);
+    }
+
+    /** Tempat aktif semoda dengan Simpul uji. */
+    private function lawan(array $o = []): Tempat
+    {
+        return Tempat::factory()->create(['moda' => $this->simpul->moda] + $o);
     }
 
     private function laporan(?Simpul $s = null, string $tanggal = '2026-12-17'): LaporanHarian
@@ -143,13 +150,13 @@ class LaporanHarianTest extends TestCase
             ->assertRedirect($this->url());
 
         $p = Perjalanan::firstOrFail();
-        $this->assertSame('PKY-CGK', $p->rute);
+        $this->assertNotNull($p->tempat_lawan_id);
         $this->assertSame('GA-123', $p->kendaraan);
         $this->assertSame(50, $p->kargo_kg);
 
-        $op->put("/pelaporan/perjalanan/{$p->id}", $this->data(['rute' => 'PKY-SUB', 'penumpang' => 80]))
+        $op->put("/pelaporan/perjalanan/{$p->id}", $this->data(['tempat_lawan_id' => ($baru = $this->lawan())->id, 'penumpang' => 80]))
             ->assertRedirect($this->url());
-        $this->assertSame('PKY-SUB', $p->fresh()->rute);
+        $this->assertSame($baru->id, $p->fresh()->tempat_lawan_id);
 
         $op->delete("/pelaporan/perjalanan/{$p->id}")->assertRedirect($this->url());
         $this->assertSame(0, Perjalanan::count());
@@ -166,7 +173,7 @@ class LaporanHarianTest extends TestCase
         $op = $this->actingAs($this->operator());
         $url = $this->url().'/perjalanan';
 
-        $op->post($url, [])->assertSessionHasErrors(['arah', 'rute', 'status', 'penumpang']);
+        $op->post($url, [])->assertSessionHasErrors(['arah', 'tempat_lawan_id', 'status', 'penumpang']);
         $op->post($url, $this->data(['arah' => 'x']))->assertSessionHasErrors('arah');
         $op->post($url, $this->data(['status' => 'x']))->assertSessionHasErrors('status');
         $op->post($url, $this->data(['penumpang' => -1]))->assertSessionHasErrors('penumpang');

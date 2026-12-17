@@ -8,6 +8,7 @@ use App\Enums\StatusOperasional;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Simpul;
+use App\Models\Tempat;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,8 +32,8 @@ class RincianInternalTest extends TestCase
         $this->milik = Simpul::factory()->create(['nama' => 'Bandara Milik', 'moda' => Moda::Udara]);
         $this->lain = Simpul::factory()->create(['nama' => 'Terminal Lain', 'moda' => Moda::Darat]);
 
-        $this->laporan($this->milik, 'CATATAN-MILIK', 'RUTE-MILIK');
-        $this->laporan($this->lain, 'CATATAN-LAIN', 'RUTE-LAIN');
+        $this->laporan($this->milik, 'CATATAN-MILIK', 'MILIK');
+        $this->laporan($this->lain, 'CATATAN-LAIN', 'LAIN');
 
         $this->kejadian($this->milik, 'KEJADIAN-TAMPIL', false);
         $this->kejadian($this->milik, 'KEJADIAN-TERSEMBUNYI', true);
@@ -40,15 +41,18 @@ class RincianInternalTest extends TestCase
 
     private function laporan(Simpul $simpul, string $catatan, string $rute): void
     {
+        $simpul->tempat->update(['kode' => 'S-'.$rute]);
+        $lawan = Tempat::factory()->create(['kode' => 'L-'.$rute, 'moda' => $simpul->moda]);
+        $singgah = Tempat::factory()->create(['kode' => 'V-'.$rute, 'moda' => $simpul->moda]);
         $l = LaporanHarian::forceCreate(['simpul_id' => $simpul->id, 'tanggal' => '2026-12-17', 'catatan' => $catatan]);
         $l->perjalanans()->create([
-            'arah' => Arah::Berangkat, 'rute' => $rute, 'kendaraan' => 'KDR-'.$rute, 'waktu' => '07:15',
+            'arah' => Arah::Berangkat, 'tempat_lawan_id' => $lawan->id, 'kendaraan' => 'KDR-'.$rute, 'waktu' => '07:15',
             'penumpang' => 10, 'status' => StatusOperasional::Delay, 'menit_delay' => 45,
         ]);
         $l->perjalanans()->create([
-            'arah' => Arah::Datang, 'rute' => $rute.'-2', 'kendaraan' => 'KDR2-'.$rute, 'waktu' => '09:00',
+            'arah' => Arah::Datang, 'tempat_lawan_id' => $lawan->id, 'kendaraan' => 'KDR2-'.$rute, 'waktu' => '09:00',
             'penumpang' => 5, 'status' => StatusOperasional::Divert, 'tujuan_divert' => 'DIV-'.$rute,
-        ]);
+        ])->simpanPersinggahan([$singgah->id]);
     }
 
     private function kejadian(Simpul $simpul, string $judul, bool $hidden): void
@@ -109,15 +113,16 @@ class RincianInternalTest extends TestCase
 
         $perjalanan = collect($r['laporan'][0]['perjalanan'])->keyBy('arah');
         $this->assertSame(['berangkat', 'datang'], $perjalanan->keys()->sort()->values()->all());
-        $this->assertSame('RUTE-MILIK', $perjalanan['berangkat']['rute']);
-        $this->assertSame('KDR-RUTE-MILIK', $perjalanan['berangkat']['kendaraan']);
+        $this->assertSame('S-MILIK-L-MILIK', $perjalanan['berangkat']['rute']);
+        $this->assertSame('L-MILIK-V-MILIK-S-MILIK', $perjalanan['datang']['rute']);
+        $this->assertSame('KDR-MILIK', $perjalanan['berangkat']['kendaraan']);
         $this->assertSame('07:15', $perjalanan['berangkat']['waktu']);
         $this->assertSame('delay', $perjalanan['berangkat']['status']);
         $this->assertSame(45, $perjalanan['berangkat']['menit_delay']);
-        $this->assertSame('DIV-RUTE-MILIK', $perjalanan['datang']['tujuan_divert']);
+        $this->assertSame('DIV-MILIK', $perjalanan['datang']['tujuan_divert']);
 
         $json = $this->teks($props);
-        foreach (['CATATAN-LAIN', 'RUTE-LAIN', 'KDR-RUTE-LAIN', 'DIV-RUTE-LAIN'] as $rahasia) {
+        foreach (['CATATAN-LAIN', '-LAIN', 'KDR-LAIN', 'DIV-LAIN'] as $rahasia) {
             $this->assertStringNotContainsString($rahasia, $json);
         }
     }

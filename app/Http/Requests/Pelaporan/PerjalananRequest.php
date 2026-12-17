@@ -4,6 +4,8 @@ namespace App\Http\Requests\Pelaporan;
 
 use App\Enums\Arah;
 use App\Enums\StatusOperasional;
+use App\Models\Perjalanan;
+use App\Models\Simpul;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,14 +13,30 @@ class PerjalananRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // kepemilikan Simpul dicek di controller
+        // Dicek sebelum validasi agar Operator Simpul lain mendapat 403, bukan pesan validasi.
+        $user = $this->user();
+
+        return $user->hasAnyRole(['admin-pelaporan', 'superadmin'])
+            || ($user->hasRole('operator-simpul') && (int) $user->simpul_id === $this->simpul()->id);
     }
 
     public function rules(): array
     {
+        $simpul = $this->simpul();
+        // Tempat yang sudah tercatat pada Perjalanan ini tetap boleh dipertahankan walau kini nonaktif.
+        $lama = $this->route('perjalanan') instanceof Perjalanan
+            ? $this->route('perjalanan')->persinggahans()->pluck('tempats.id')
+                ->push($this->route('perjalanan')->tempat_lawan_id)->filter()->all()
+            : [];
+        $tempat = fn () => Rule::exists('tempats', 'id')->where(fn ($q) => $q
+            ->where('moda', $simpul->moda->value)
+            ->where(fn ($q) => $q->where('is_active', true)->orWhereIn('id', $lama)));
+
         return [
             'arah' => ['required', Rule::enum(Arah::class)],
-            'rute' => ['required', 'string', 'max:255'],
+            'tempat_lawan_id' => ['required', 'integer', Rule::notIn(array_filter([$simpul->tempat_id])), $tempat()],
+            'persinggahan' => ['nullable', 'array', 'max:20'],
+            'persinggahan.*' => ['integer', $tempat()],
             'kendaraan' => ['nullable', 'string', 'max:255'],
             'waktu' => ['nullable', 'date_format:H:i'],
             'penumpang' => ['required', 'integer', 'min:0', 'max:4000000000'],
@@ -29,10 +47,24 @@ class PerjalananRequest extends FormRequest
         ];
     }
 
+    /** Simpul pemilik Perjalanan: dari rute pembuatan, atau dari Laporan Harian saat mengubah. */
+    private function simpul(): Simpul
+    {
+        $simpul = $this->route('simpul');
+
+        return $simpul instanceof Simpul ? $simpul : $this->route('perjalanan')->laporanHarian->simpul;
+    }
+
+    /** Daftar id Tempat Persinggahan sesuai urutan input. */
+    public function persinggahanIds(): array
+    {
+        return array_map('intval', array_values($this->validated()['persinggahan'] ?? []));
+    }
+
     /** Menit delay hanya berlaku untuk Delay, tujuan hanya untuk Divert. */
     public function dataPerjalanan(): array
     {
-        $data = $this->validated();
+        $data = $this->safe()->except('persinggahan');
         $status = $data['status'];
         if ($status !== 'delay') {
             $data['menit_delay'] = null;
@@ -47,7 +79,7 @@ class PerjalananRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'rute' => 'rute', 'kargo_kg' => 'kargo', 'menit_delay' => 'menit delay',
+            'tempat_lawan_id' => 'tempat lawan', 'persinggahan.*' => 'persinggahan', 'kargo_kg' => 'kargo', 'menit_delay' => 'menit delay',
             'tujuan_divert' => 'tujuan divert', 'penumpang' => 'jumlah penumpang',
         ];
     }

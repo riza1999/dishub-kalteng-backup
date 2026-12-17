@@ -11,10 +11,12 @@ use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
 use App\Models\Simpul;
+use App\Models\Tempat;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,7 +62,10 @@ class LaporanHarianController extends Controller
     public function storePerjalanan(PerjalananRequest $request, Simpul $simpul, string $tanggal): RedirectResponse
     {
         $laporan = $this->laporan($request, $simpul, $tanggal);
-        $laporan->perjalanans()->create($request->dataPerjalanan());
+        DB::transaction(function () use ($laporan, $request) {
+            $perjalanan = $laporan->perjalanans()->create($request->dataPerjalanan());
+            $perjalanan->simpanPersinggahan($request->persinggahanIds());
+        });
         $laporan->tandaiDiubah($request->user());
 
         return $this->kembali($laporan)->with('success', 'Perjalanan ditambahkan.');
@@ -89,16 +94,17 @@ class LaporanHarianController extends Controller
                 return 'Tidak ada Laporan Harian sebelumnya yang bisa disalin.';
             }
 
-            foreach ($sumber->perjalanans()->orderBy('waktu')->orderBy('id')->get() as $p) {
-                $laporan->perjalanans()->create([
+            foreach ($sumber->perjalanans()->with('persinggahans')->orderBy('waktu')->orderBy('id')->get() as $p) {
+                $salinan = $laporan->perjalanans()->create([
                     'arah' => $p->arah,
-                    'rute' => $p->rute,
+                    'tempat_lawan_id' => $p->tempat_lawan_id,
                     'kendaraan' => $p->kendaraan,
                     'waktu' => $p->waktu,
                     'penumpang' => 0,
                     'kargo_kg' => null,
                     'status' => StatusOperasional::Normal,
                 ]);
+                $salinan->simpanPersinggahan($p->persinggahans->pluck('id')->all());
             }
             $laporan->tandaiDiubah($request->user());
 
@@ -116,7 +122,10 @@ class LaporanHarianController extends Controller
     public function updatePerjalanan(PerjalananRequest $request, Perjalanan $perjalanan): RedirectResponse
     {
         $laporan = $this->izinkan($request->user(), $perjalanan->laporanHarian);
-        $perjalanan->update($request->dataPerjalanan());
+        DB::transaction(function () use ($perjalanan, $request) {
+            $perjalanan->update($request->dataPerjalanan());
+            $perjalanan->simpanPersinggahan($request->persinggahanIds());
+        });
         $laporan->tandaiDiubah($request->user());
 
         return $this->kembali($laporan)->with('success', 'Perjalanan diperbarui.');
@@ -146,6 +155,9 @@ class LaporanHarianController extends Controller
             return ['tanggal' => $t, 'belum_lapor' => ! $ada->has($t)];
         })->values();
 
+        $perjalanans = $laporan->perjalanans()->with(['tempatLawan', 'persinggahans'])->orderBy('waktu')->orderBy('id')->get();
+        $kodeSimpul = $simpul->tempat?->kode ?? $simpul->nama;
+
         return Inertia::render('Laporan/Show', [
             'kejadian' => KejadianMenonjol::where('simpul_id', $simpul->id)->where('tanggal', $laporan->tanggal->toDateString())
                 ->with('dokumentasis')->orderBy('waktu')->orderBy('id')->get()->map(fn (KejadianMenonjol $k) => [
@@ -155,17 +167,19 @@ class LaporanHarianController extends Controller
             'dokumentasi' => $laporan->dokumentasis->map(fn (Dokumentasi $d) => $d->untuk($user))->values(),
             'maksFoto' => Dokumentasi::MAKS_PER_INDUK,
             'bisaSembunyikan' => $pengelola,
-            'simpul' => $simpul->only(['id', 'nama']),
+            'simpul' => $simpul->only(['id', 'nama', 'tempat_id']),
             'laporan' => array_filter([
                 'tanggal' => $laporan->tanggal->toDateString(),
                 'catatan' => $laporan->catatan,
                 'diubah_oleh' => $pengelola ? $laporan->pengubah?->name : null,
                 'diubah_pada' => $pengelola ? $laporan->diubah_pada?->setTimezone('Asia/Jakarta')->format('Y-m-d H:i') : null,
             ], fn ($v, $k) => $k === 'catatan' || $k === 'tanggal' || $v !== null, ARRAY_FILTER_USE_BOTH),
-            'perjalanans' => $laporan->perjalanans()->orderBy('waktu')->orderBy('id')->get()->map(fn (Perjalanan $p) => [
+            'perjalanans' => $perjalanans->map(fn (Perjalanan $p) => [
                 'id' => $p->id,
                 'arah' => $p->arah->value,
-                'rute' => $p->rute,
+                'tempat_lawan_id' => $p->tempat_lawan_id,
+                'persinggahan' => $p->persinggahans->pluck('id')->all(),
+                'rute' => $p->rute($kodeSimpul),
                 'kendaraan' => $p->kendaraan,
                 'waktu' => $p->waktu,
                 'penumpang' => $p->penumpang,
@@ -176,12 +190,49 @@ class LaporanHarianController extends Controller
             ]),
             'ringkasan' => $laporan->ringkasan(),
             'riwayat' => $riwayat,
-            'saranRute' => Perjalanan::whereHas('laporanHarian', fn ($q) => $q->where('simpul_id', $simpul->id))
-                ->distinct()->orderBy('rute')->pluck('rute')->values(),
+            'tempatOptions' => $this->tempatOptions($simpul, $perjalanans),
             'arahOptions' => array_map(fn (Arah $a) => ['value' => $a->value, 'label' => $a->label()], Arah::cases()),
             'statusOptions' => array_map(fn (StatusOperasional $s) => ['value' => $s->value, 'label' => $s->label()], StatusOperasional::cases()),
             'bisaPilihSimpul' => $pengelola,
         ]);
+    }
+
+    /**
+     * Tempat semoda dengan Simpul yang aktif, yang paling sering dipakai Simpul ini (sebagai Tempat Lawan
+     * atau Persinggahan) lebih dulu. Tempat nonaktif yang masih tercatat pada Perjalanan hari ini ikut disertakan.
+     *
+     * @param  Collection<int, Perjalanan>  $perjalanans
+     * @return Collection<int, array{id: int, kode: string, nama: string, aktif: bool}>
+     */
+    private function tempatOptions(Simpul $simpul, Collection $perjalanans): Collection
+    {
+        $dipakai = $perjalanans->flatMap(fn (Perjalanan $p) => [$p->tempat_lawan_id, ...$p->persinggahans->pluck('id')])->filter()->unique();
+
+        $frekuensi = Perjalanan::query()
+            ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')
+            ->where('laporan_harians.simpul_id', $simpul->id)
+            ->whereNotNull('perjalanans.tempat_lawan_id')
+            ->selectRaw('perjalanans.tempat_lawan_id as tempat_id, COUNT(*) as n')
+            ->groupBy('perjalanans.tempat_lawan_id')
+            ->pluck('n', 'tempat_id')
+            ->all();
+        $singgah = DB::table('persinggahans')
+            ->join('perjalanans', 'perjalanans.id', '=', 'persinggahans.perjalanan_id')
+            ->join('laporan_harians', 'laporan_harians.id', '=', 'perjalanans.laporan_harian_id')
+            ->where('laporan_harians.simpul_id', $simpul->id)
+            ->selectRaw('persinggahans.tempat_id as tempat_id, COUNT(*) as n')
+            ->groupBy('persinggahans.tempat_id')
+            ->pluck('n', 'tempat_id');
+        foreach ($singgah as $id => $n) {
+            $frekuensi[$id] = ($frekuensi[$id] ?? 0) + $n;
+        }
+
+        return Tempat::where('moda', $simpul->moda->value)
+            ->where(fn ($q) => $q->where('is_active', true)->orWhereIn('id', $dipakai))
+            ->get()
+            ->sortBy([fn ($a, $b) => ($frekuensi[$b->id] ?? 0) <=> ($frekuensi[$a->id] ?? 0), ['nama', 'asc']])
+            ->map(fn (Tempat $t) => ['id' => $t->id, 'kode' => $t->kode, 'nama' => $t->nama, 'aktif' => $t->is_active])
+            ->values();
     }
 
     /** Izin akses lalu ambil (atau buat) Laporan Harian untuk Simpul dan tanggal. */

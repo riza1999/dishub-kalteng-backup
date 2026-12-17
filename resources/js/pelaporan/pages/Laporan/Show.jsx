@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
+import { ArrowDown, ArrowUp, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import TempatCombobox, { labelTempat } from '@/components/TempatCombobox'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
 const input = 'w-full rounded-md border bg-background px-3 py-2'
@@ -14,9 +17,41 @@ function Field({ id, label, error, children }) {
   )
 }
 
-const kosong = { arah: 'berangkat', rute: '', kendaraan: '', waktu: '', penumpang: '0', kargo_kg: '', status: 'normal', menit_delay: '', tujuan_divert: '' }
+const kosong = { arah: 'berangkat', tempat_lawan_id: '', persinggahan: [], kendaraan: '', waktu: '', penumpang: '0', kargo_kg: '', status: 'normal', menit_delay: '', tujuan_divert: '' }
 
-function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, onSelesai }) {
+/** Daftar Persinggahan berurutan: tambah lewat combobox, ubah urutan, hapus. */
+function Persinggahan({ nilai, onChange, options, errors }) {
+  const nama = (id) => options.find((t) => t.id === id)
+  const geser = (i, arah) => {
+    const baru = [...nilai]
+    ;[baru[i], baru[i + arah]] = [baru[i + arah], baru[i]]
+    onChange(baru)
+  }
+  const galat = errors.persinggahan ?? Object.entries(errors).find(([k]) => k.startsWith('persinggahan.'))?.[1]
+
+  return (
+    <div className="space-y-2 sm:col-span-2">
+      <label htmlFor="persinggahan-tambah" className="block text-sm font-medium">Persinggahan (opsional, berurutan)</label>
+      {nilai.length > 0 && (
+        <ol className="space-y-1">
+          {nilai.map((id, i) => (
+            <li key={`${id}-${i}`} className="flex items-center gap-2 rounded-md border bg-background px-3 py-1 text-sm">
+              <span className="w-5 text-muted-foreground">{i + 1}.</span>
+              <span className="flex-1">{nama(id) ? labelTempat(nama(id)) : `Tempat #${id}`}</span>
+              <Button type="button" variant="ghost" size="icon-xs" disabled={i === 0} onClick={() => geser(i, -1)} aria-label="Naikkan"><ArrowUp /></Button>
+              <Button type="button" variant="ghost" size="icon-xs" disabled={i === nilai.length - 1} onClick={() => geser(i, 1)} aria-label="Turunkan"><ArrowDown /></Button>
+              <Button type="button" variant="ghost" size="icon-xs" onClick={() => onChange(nilai.filter((_, j) => j !== i))} aria-label="Hapus Persinggahan"><X /></Button>
+            </li>
+          ))}
+        </ol>
+      )}
+      <TempatCombobox id="persinggahan-tambah" value="" options={options.filter((t) => t.aktif)} onChange={(id) => onChange([...nilai, id])} placeholder="Tambah Persinggahan" invalid={!!galat} />
+      {galat && <p role="alert" className="text-sm text-destructive">{galat}</p>}
+    </div>
+  )
+}
+
+function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, tempatOptions, simpulTempatId, onSelesai }) {
   const { data, setData, post, put, processing, errors, reset } = useForm(awal ?? kosong)
   const f = (k) => ({ id: k, className: input, value: data[k] ?? '', onChange: (e) => setData(k, e.target.value) })
 
@@ -35,7 +70,16 @@ function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, onSelesai }) {
       <Field id="status" label="Status Operasional" error={errors.status}>
         <select {...f('status')}>{statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
       </Field>
-      <Field id="rute" label="Rute (ASAL-TUJUAN)" error={errors.rute}><input {...f('rute')} list="saran-rute" autoComplete="off" placeholder="PKY-CGK" /></Field>
+      <Field id="tempat_lawan_id" label={data.arah === 'datang' ? 'Tempat asal (Tempat Lawan)' : 'Tempat tujuan (Tempat Lawan)'} error={errors.tempat_lawan_id}>
+        <TempatCombobox
+          id="tempat_lawan_id"
+          value={data.tempat_lawan_id}
+          onChange={(id) => setData('tempat_lawan_id', id)}
+          options={tempatOptions.filter((t) => t.id !== simpulTempatId && (t.aktif || t.id === data.tempat_lawan_id))}
+          invalid={!!errors.tempat_lawan_id}
+        />
+      </Field>
+      <Persinggahan nilai={data.persinggahan} onChange={(v) => setData('persinggahan', v)} options={tempatOptions} errors={errors} />
       <Field id="kendaraan" label="Kendaraan (opsional)" error={errors.kendaraan}><input {...f('kendaraan')} /></Field>
       <Field id="waktu" label="Jam terjadwal (opsional)" error={errors.waktu}><input type="time" {...f('waktu')} /></Field>
       <Field id="penumpang" label="Penumpang" error={errors.penumpang}><input type="number" inputMode="numeric" min="0" {...f('penumpang')} /></Field>
@@ -214,11 +258,11 @@ function Ringkasan({ r }) {
   )
 }
 
-export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan, simpul, laporan, perjalanans, ringkasan, riwayat, saranRute, arahOptions, statusOptions, bisaPilihSimpul }) {
+export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan, simpul, laporan, perjalanans, ringkasan, riwayat, tempatOptions, arahOptions, statusOptions, bisaPilihSimpul }) {
   const [tambah, setTambah] = useState(false)
   const [edit, setEdit] = useState(null)
   const dasar = `/pelaporan/laporan/${simpul.id}/${laporan.tanggal}`
-  const opsi = { arahOptions, statusOptions }
+  const opsi = { arahOptions, statusOptions, tempatOptions, simpulTempatId: simpul.tempat_id }
   const { errors } = usePage().props
   const salin = () => router.post(`${dasar}/salin`, {}, { preserveScroll: true })
 
@@ -229,7 +273,6 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
   return (
     <PengelolaanLayout title={`Laporan Harian ${laporan.tanggal}: ${simpul.nama}`}>
       <Head title={`Laporan ${laporan.tanggal}`} />
-      <datalist id="saran-rute">{saranRute.map((r) => <option key={r} value={r} />)}</datalist>
       <div key={`${simpul.id}-${laporan.tanggal}`} className="space-y-6">
         {bisaPilihSimpul && <Link href="/pelaporan/laporan" className="text-sm underline">Pilih Simpul/tanggal lain</Link>}
         {laporan.diubah_oleh && (
@@ -255,7 +298,7 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
               <li key={p.id}>
                 {edit === p.id ? (
                   <FormPerjalanan
-                    awal={{ ...p, kendaraan: p.kendaraan ?? '', waktu: p.waktu ?? '', kargo_kg: p.kargo_kg ?? '', menit_delay: p.menit_delay ?? '', tujuan_divert: p.tujuan_divert ?? '' }}
+                    awal={{ ...p, rute: undefined, kendaraan: p.kendaraan ?? '', waktu: p.waktu ?? '', kargo_kg: p.kargo_kg ?? '', menit_delay: p.menit_delay ?? '', tujuan_divert: p.tujuan_divert ?? '' }}
                     aksi={{ method: 'put', url: `/pelaporan/perjalanan/${p.id}` }}
                     onSelesai={() => setEdit(null)}
                     {...opsi}

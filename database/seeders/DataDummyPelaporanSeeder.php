@@ -9,6 +9,7 @@ use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
 use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
+use App\Models\Tempat;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -24,11 +25,11 @@ class DataDummyPelaporanSeeder extends Seeder
 {
     private const HARI = 14;
 
-    /** @var array<string, list<array{0:string,1:string,2:?string}>> rute, kendaraan */
+    /** @var array<string, list<array{0:string,1:list<string>,2:string}>> kode Tempat Lawan, kode Persinggahan, kendaraan */
     private const RUTE = [
-        'udara' => [['PKY-CGK', 'Batik Air ID 6571'], ['PKY-SUB', 'Lion Air JT 691'], ['PKY-BDJ', 'Wings Air IW 1881'], ['PKY-BPN', 'Citilink QG 733']],
-        'laut_sungai' => [['KUMAI-SEMARANG', 'KM Bukit Raya'], ['SAMPIT-SURABAYA', 'KM Kelud'], ['BAHAUR-KUMAI', 'KM Sinar Kapuas']],
-        'darat' => [['PLKRAYA-BANJARMASIN', 'PO Kapuas Jaya'], ['PLKRAYA-SAMPIT', 'PO Borneo Trans'], ['PANGKALANBUN-PLKRAYA', 'PO Tunas Mulya']],
+        'udara' => [['CGK', [], 'Batik Air ID 6571'], ['SUB', [], 'Lion Air JT 691'], ['BDJ', [], 'Wings Air IW 1881'], ['BPN', [], 'Citilink QG 733']],
+        'laut_sungai' => [['SMG', [], 'KM Bukit Raya'], ['SBY', [], 'KM Kelud'], ['KENDAL', [], 'KM Sinar Kapuas']],
+        'darat' => [['BJM', ['GADABUNG', 'PARAHANGAN'], 'PO Kapuas Jaya'], ['SMPT', ['PARAHANGAN'], 'PO Borneo Trans'], ['P.BUN', [], 'PO Tunas Mulya'], ['PKY', [], 'PO Tunas Mulya']],
     ];
 
     public function run(): void
@@ -54,7 +55,7 @@ class DataDummyPelaporanSeeder extends Seeder
             ],
         );
 
-        foreach (Simpul::orderBy('id')->get() as $i => $simpul) {
+        foreach (Simpul::with('tempat')->orderBy('id')->get() as $i => $simpul) {
             $operator = User::firstOrCreate(
                 ['username' => 'operator'.($simpul->id)],
                 ['name' => 'Operator '.$simpul->nama, 'password' => Hash::make('123456'), 'simpul_id' => $simpul->id],
@@ -81,7 +82,9 @@ class DataDummyPelaporanSeeder extends Seeder
         $laporan->perjalanans()->delete();
 
         $moda = $simpul->moda instanceof Moda ? $simpul->moda->value : $simpul->moda;
-        $rute = self::RUTE[$moda];
+        // Tempat Lawan tidak boleh sama dengan Tempat Simpul itu sendiri.
+        $rute = array_values(array_filter(self::RUTE[$moda], fn ($r) => $r[0] !== $simpul->tempat?->kode));
+        $tempat = Tempat::where('moda', $moda)->pluck('id', 'kode');
         $jumlah = match ($moda) {
             'udara' => mt_rand(2, 6),
             'laut_sungai' => mt_rand(1, 3),
@@ -89,11 +92,11 @@ class DataDummyPelaporanSeeder extends Seeder
         };
 
         for ($n = 0; $n < $jumlah; $n++) {
-            [$jalur, $kendaraan] = $rute[array_rand($rute)];
+            [$lawan, $singgah, $kendaraan] = $rute[array_rand($rute)];
             $status = $this->acakStatus();
             $data = [
                 'arah' => $n % 2 === 0 ? Arah::Berangkat : Arah::Datang,
-                'rute' => $jalur,
+                'tempat_lawan_id' => $tempat[$lawan],
                 'kendaraan' => $moda === 'darat' && mt_rand(0, 1) ? null : $kendaraan,
                 'waktu' => $moda === 'darat' && mt_rand(0, 1) ? null : sprintf('%02d:%02d', mt_rand(5, 21), [0, 15, 30, 45][mt_rand(0, 3)]),
                 'status' => $status,
@@ -106,7 +109,7 @@ class DataDummyPelaporanSeeder extends Seeder
                 'menit_delay' => $status === StatusOperasional::Delay ? mt_rand(15, 120) : null,
                 'tujuan_divert' => $status === StatusOperasional::Divert ? 'Bandara Syamsudin Noor' : null,
             ];
-            $laporan->perjalanans()->create($data);
+            $laporan->perjalanans()->create($data)->simpanPersinggahan(array_map(fn ($k) => $tempat[$k], $singgah));
         }
 
         $laporan->forceFill([

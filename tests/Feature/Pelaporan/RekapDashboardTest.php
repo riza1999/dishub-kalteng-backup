@@ -8,6 +8,7 @@ use App\Enums\StatusOperasional;
 use App\Models\LaporanHarian;
 use App\Models\Perjalanan;
 use App\Models\Simpul;
+use App\Models\Tempat;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -187,7 +188,7 @@ class RekapDashboardTest extends TestCase
     {
         $s = Simpul::factory()->create();
         $this->laporan($s, '2026-12-16', [
-            ['rute' => 'RUTE-RAHASIA-XYZ', 'kendaraan' => 'KENDARAAN-RAHASIA-XYZ', 'penumpang' => 3, 'tujuan_divert' => 'TUJUAN-RAHASIA-XYZ'],
+            ['tempat_lawan_id' => Tempat::factory()->create(['kode' => 'TMP-RAHASIA-XYZ', 'nama' => 'Tempat Rahasia', 'moda' => $s->moda])->id, 'kendaraan' => 'KENDARAAN-RAHASIA-XYZ', 'penumpang' => 3, 'tujuan_divert' => 'TUJUAN-RAHASIA-XYZ'],
         ], 'CATATAN-RAHASIA-XYZ');
 
         $json = json_encode($this->rekap());
