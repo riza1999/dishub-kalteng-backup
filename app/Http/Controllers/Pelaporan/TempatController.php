@@ -22,10 +22,13 @@ class TempatController extends Controller
                 'nama' => $t->nama,
                 'moda' => $t->moda->value,
                 'moda_label' => $t->moda->label(),
+                'kabupaten_kota_id' => $t->kabupaten_kota_id,
                 'kabupaten_kota' => $t->kabupatenKota->nama,
                 'provinsi' => $t->kabupatenKota->provinsi->nama,
                 'is_active' => $t->is_active,
             ]),
+            'modaOptions' => Moda::options(),
+            'wilayahOptions' => $this->wilayahOptions(),
         ]);
     }
 

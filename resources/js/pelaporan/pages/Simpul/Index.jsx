@@ -42,7 +42,7 @@ export default function Index({ simpuls, modaOptions, wilayahOptions, tempatOpti
           <Input value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari simpul, tempat, wilayah" aria-label="Cari simpul" className="pl-8 sm:h-8 sm:text-sm" />
         </div>
         <Select value={moda} onValueChange={setModa}>
-          <SelectTrigger className="w-full sm:h-8 sm:w-40" aria-label="Filter moda"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full sm:data-[size=default]:h-8 sm:w-40" aria-label="Filter moda"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value={SEMUA}>Semua moda</SelectItem>
             {modaList.map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
