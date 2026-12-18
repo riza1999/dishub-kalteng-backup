@@ -31,7 +31,6 @@ class PoskoController extends Controller
             ->orderBy('nama')->orderBy('id')->get();
 
         return Inertia::render('Posko/Index', [
-            'hariIni' => LaporanHarianController::hariIni()->toDateString(),
             'bisaPilihDaerah' => $pengelola,
             'daerah' => $pengelola ? null : $user->kabupatenKota->only(['id', 'nama']),
             'filters' => ['kabupaten_kota_id' => $filter],

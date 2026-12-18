@@ -5,7 +5,6 @@ import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import FormPosko from '@/components/FormPosko'
-import BukaLaporanPosko from '@/components/BukaLaporanPosko'
 import ResponsiveModal from '@/components/ResponsiveModal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,7 +14,7 @@ import { cn } from '@/lib/utils'
 
 const SEMUA = 'semua'
 
-export default function Index({ poskos, hariIni, bisaPilihDaerah, daerah, filters, wilayahOptions }) {
+export default function Index({ poskos, bisaPilihDaerah, daerah, filters, wilayahOptions }) {
   const [cari, setCari] = useState('')
   const [konfirmasi, setKonfirmasi] = useState(null)
   const [tambah, setTambah] = useState(false)
@@ -69,7 +68,6 @@ export default function Index({ poskos, hariIni, bisaPilihDaerah, daerah, filter
             </div>
             <p className="mt-1 text-sm">{p.keterangan_lokasi}</p>
             <p className="mt-1 text-xs text-muted-foreground">{p.kabupaten_kota} · {p.jumlah_masa} Masa Operasional</p>
-            <BukaLaporanPosko poskoId={p.id} hariIni={hariIni} className="mt-3 flex gap-2" />
             <div className="mt-2 grid grid-cols-3 gap-2">
               <Button asChild variant="outline" size="sm"><Link href={`/pelaporan/kelola-posko/${p.id}/masa-operasional`}><CalendarRange />Masa</Link></Button>
               <Button type="button" variant="outline" size="sm" onClick={() => setUbah(p)}><Pencil />Ubah</Button>
@@ -106,7 +104,6 @@ export default function Index({ poskos, hariIni, bisaPilihDaerah, daerah, filter
                 <TableCell className="py-1"><Badge variant={p.is_active ? 'default' : 'secondary'}>{p.is_active ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
                 <TableCell className="py-1">
                   <div className="flex items-center justify-end gap-1">
-                    <BukaLaporanPosko poskoId={p.id} hariIni={hariIni} className="flex gap-1" />
                     <Button asChild variant="ghost" size="xs"><Link href={`/pelaporan/kelola-posko/${p.id}/masa-operasional`}><CalendarRange />Masa Operasional</Link></Button>
                     <Button type="button" variant="ghost" size="xs" onClick={() => setUbah(p)}><Pencil />Ubah</Button>
                     <Button type="button" variant="outline" size="xs" onClick={() => aksiStatus(p)}>{p.is_active ? 'Nonaktifkan' : 'Aktifkan'}</Button>
