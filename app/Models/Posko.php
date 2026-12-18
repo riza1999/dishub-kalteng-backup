@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\PoskoFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +29,23 @@ class Posko extends Model
             'latitude' => 'float',
             'longitude' => 'float',
         ];
+    }
+
+    /**
+     * Posko yang boleh dikelola pengguna. Admin Pelaporan/superadmin: semua. Operator Posko berakun Posko (posko_id): hanya
+     * Posko itu. Operator Posko kabupaten/kota: Posko di kabupaten/kotanya yang tidak punya akun sendiri (mis. Posko BPJN).
+     */
+    public function scopeDapatDikelola(Builder $query, User $user): Builder
+    {
+        if ($user->hasAnyRole(['admin-pelaporan', 'superadmin'])) {
+            return $query;
+        }
+        if ($user->posko_id !== null) {
+            return $query->whereKey($user->posko_id);
+        }
+
+        return $query->where('poskos.kabupaten_kota_id', $user->kabupaten_kota_id)
+            ->whereNotExists(fn ($s) => $s->from('users')->whereColumn('users.posko_id', 'poskos.id'));
     }
 
     public function kabupatenKota(): BelongsTo
