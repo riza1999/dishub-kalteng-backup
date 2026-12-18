@@ -46,6 +46,7 @@ class DashboardTransportasiController extends Controller
 
         return Inertia::render('Dashboard/Index', [
             'filter' => $filter->toArray(),
+            'diambilPada' => now('Asia/Jakarta')->format('Y-m-d H:i'),
             'periodes' => $periodes->map(fn (PeriodePemantauan $p) => $p->toOpsi())->all(),
             'labelH' => (object) $labelH,
             'opsi' => [

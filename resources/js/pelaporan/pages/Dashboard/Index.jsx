@@ -389,7 +389,7 @@ function Kosong({ children }) {
   return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }
 
-export default function Index({ filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian }) {
+export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian }) {
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -419,6 +419,11 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, perbandin
       </header>
 
       <main className="mx-auto max-w-7xl space-y-3 px-4 py-4">
+        {diambilPada && (
+          <p className="text-xs text-muted-foreground">
+            Data diambil pada <time dateTime={diambilPada.replace(' ', 'T')}>{tanggalPanjang(diambilPada.slice(0, 10))}, {diambilPada.slice(11)} WIB</time>
+          </p>
+        )}
         <Card className="py-0" aria-label="Filter">
           <CardContent className="p-3">
             <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
