@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'simpul_id',
         'kabupaten_kota_id',
+        'posko_id',
         'is_active',
     ];
 
@@ -60,6 +61,11 @@ class User extends Authenticatable
     public function kabupatenKota()
     {
         return $this->belongsTo(KabupatenKota::class);
+    }
+
+    public function posko()
+    {
+        return $this->belongsTo(Posko::class);
     }
 
     public function blogs(){

@@ -87,16 +87,28 @@ class ProduksiSeederTest extends TestCase
         $this->assertSame($pky->id, $operator->simpul_id);
         $this->assertSame(16, User::role('operator-simpul')->count());
 
-        $this->assertSame(14, Posko::count());
+        $this->assertSame(21, Posko::count());
         $pky = Posko::where('nama', 'Posko Terpadu Palangka Raya')->firstOrFail();
         $this->assertSame('Kota Palangka Raya', $pky->kabupatenKota->nama);
         $this->assertNotNull($pky->latitude);
         $this->assertSame(0, Posko::whereNull('latitude')->orWhereNull('longitude')->count());
-        $this->assertSame(14, User::role('operator-posko')->count());
-        $this->assertSame(14, MasaOperasional::where('tanggal_mulai', '2026-12-18')->where('tanggal_selesai', '2027-01-05')->count());
+        $this->assertSame(21, User::role('operator-posko')->count());
+        $this->assertSame(21, MasaOperasional::where('tanggal_mulai', '2026-12-18')->where('tanggal_selesai', '2027-01-05')->count());
         $opPosko = User::where('username', 'operator-posko-6271')->firstOrFail();
         $this->assertSame($pky->kabupaten_kota_id, $opPosko->kabupaten_kota_id);
         $this->assertTrue($opPosko->can('kelola', $pky));
+
+        // Posko BPJN: akun sendiri yang hanya mengelola Posko-nya; operator kabupaten tidak ikut mengelolanya.
+        $bpjn = Posko::where('nama', 'Posko BPJN 1.1 Kujan–Runtu')->firstOrFail();
+        $opBpjn = User::where('username', 'posko-bpjn-11')->firstOrFail();
+        $this->assertSame($bpjn->id, $opBpjn->posko_id);
+        $this->assertTrue($opBpjn->hasRole('operator-posko'));
+        $this->assertTrue($opBpjn->can('kelola', $bpjn));
+        $this->assertFalse($opBpjn->can('kelola', Posko::where('nama', 'Posko BPJN 1.2 Pangkalan Lada–Asam Baru')->firstOrFail()));
+        $this->assertFalse($opBpjn->can('kelola', Posko::where('nama', 'Posko Terpadu Pangkalan Bun')->firstOrFail()));
+        $opKobar = User::where('username', 'operator-posko-6201')->firstOrFail();
+        $this->assertFalse($opKobar->can('kelola', $bpjn));
+        $this->assertTrue($opKobar->can('kelola', Posko::where('nama', 'Posko Terpadu Pangkalan Bun')->firstOrFail()));
 
         $hash = $operator->password;
         $perjalanan = Perjalanan::count();
@@ -105,8 +117,8 @@ class ProduksiSeederTest extends TestCase
         $this->assertSame(11 * 19, LaporanHarian::count());
         $this->assertSame($hash, $operator->fresh()->password);
         $this->assertSame(16, User::role('operator-simpul')->count());
-        $this->assertSame(14, Posko::count());
-        $this->assertSame(14, User::role('operator-posko')->count());
-        $this->assertSame(14, MasaOperasional::count());
+        $this->assertSame(21, Posko::count());
+        $this->assertSame(21, User::role('operator-posko')->count());
+        $this->assertSame(21, MasaOperasional::count());
     }
 }

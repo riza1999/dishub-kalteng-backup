@@ -14,7 +14,7 @@ use Illuminate\Database\Seeder;
  *
  *   php artisan db:seed --class=ProduksiSeeder --force
  *
- * Isi: peran, Simpul, Tempat, dan Instansi awal, Posko per kabupaten/kota, akun admin, Operator Simpul, dan Operator Posko (password acak, tampil sekali),
+ * Isi: peran, Simpul, Tempat, dan Instansi awal, Posko per kabupaten/kota, Posko BPJN, akun admin, Operator Simpul, dan Operator Posko (password acak, tampil sekali),
  * dan riwayat Nataru 2025/26 dari workbook. Aman dijalankan ulang.
  */
 class ProduksiSeeder extends Seeder
@@ -36,7 +36,8 @@ class ProduksiSeeder extends Seeder
         $simpul->save();
 
         $this->call([
-            PoskoAwalSeeder::class, // sebelum AkunAwalSeeder: operator dibuat per kabupaten/kota yang punya Posko
+            PoskoAwalSeeder::class,
+            PoskoBpjnSeeder::class, // sebelum AkunAwalSeeder: operator dibuat per kabupaten/kota yang punya Posko
             AkunAwalSeeder::class,
             RiwayatNataru202526Seeder::class,
         ]);

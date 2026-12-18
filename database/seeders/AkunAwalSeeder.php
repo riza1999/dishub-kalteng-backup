@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
  *  - adminpelaporan (Admin Pelaporan)
  *  - satu Operator Simpul per Simpul: operator-{moda}-{kode}, mis. operator-udara-pky, operator-darat-pbun
  *  - satu Operator Posko per kabupaten/kota yang punya Posko aktif: operator-posko-{kode wilayah}, mis. operator-posko-6271
+ *  - satu Operator Posko per Posko BPJN: posko-bpjn-{kode}, mis. posko-bpjn-11; hanya mengelola Posko itu
  *
  * Password diacak dan DITAMPILKAN SEKALI di layar saat akun dibuat; catat lalu minta tiap pemilik menggantinya.
  * Aman dijalankan ulang: akun yang sudah ada tidak diubah dan tidak ditampilkan lagi. Operator untuk Simpul
@@ -47,6 +48,13 @@ class AkunAwalSeeder extends Seeder
         foreach ($wilayah as $kabupatenKota) {
             $kode = str_replace('.', '', $kabupatenKota->kode);
             $this->buat($baru, "operator-posko-$kode", 'Operator Posko '.$kabupatenKota->nama, 'operator-posko', ['kabupaten_kota_id' => $kabupatenKota->id]);
+        }
+
+        foreach (PoskoBpjnSeeder::DAFTAR as $kode => [$nama]) {
+            $posko = Posko::where('nama', $nama)->where('is_active', true)->first();
+            if ($posko) {
+                $this->buat($baru, "posko-bpjn-$kode", 'Operator '.$nama, 'operator-posko', ['kabupaten_kota_id' => $posko->kabupaten_kota_id, 'posko_id' => $posko->id]);
+            }
         }
 
         if ($baru === []) {

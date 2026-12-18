@@ -22,7 +22,7 @@ class PoskoBerandaController extends Controller
         return Inertia::render('Posko/Beranda', [
             'hariIni' => $hari->toDateString(),
             'kabupatenKota' => $kabupatenKota->only(['id', 'nama']),
-            'poskos' => Posko::with('masaOperasionals')->where('kabupaten_kota_id', $kabupatenKota->id)
+            'poskos' => Posko::with('masaOperasionals')->dapatDikelola($request->user())
                 ->orderByDesc('is_active')->orderBy('nama')->orderBy('id')->get()
                 ->map(function (Posko $p) use ($hari) {
                     $masa = $p->masaBerjalanAtauBerikutnya($hari);

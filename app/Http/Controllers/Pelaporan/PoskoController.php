@@ -27,7 +27,8 @@ class PoskoController extends Controller
         $daerahId = $pengelola ? $filter : $user->kabupaten_kota_id;
 
         $poskos = Posko::with(['kabupatenKota', 'masaOperasionals'])
-            ->when($daerahId, fn ($q, $id) => $q->where('kabupaten_kota_id', $id))
+            ->dapatDikelola($user)
+            ->when($daerahId, fn ($q, $id) => $q->where('poskos.kabupaten_kota_id', $id))
             ->orderBy('nama')->orderBy('id')->get();
 
         return Inertia::render('Posko/Index', [
@@ -51,7 +52,7 @@ class PoskoController extends Controller
 
     public function store(PoskoRequest $request): RedirectResponse
     {
-        abort_if($request->validated('kabupaten_kota_id') === null, 403);
+        abort_if($request->validated('kabupaten_kota_id') === null || $request->user()->posko_id !== null, 403);
         Posko::create($request->validated());
 
         return redirect(self::INDEX)->with('success', 'Posko ditambahkan.');
