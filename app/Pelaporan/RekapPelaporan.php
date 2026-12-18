@@ -52,6 +52,7 @@ class RekapPelaporan
         }
 
         $simpul = $query['simpul'] ?? null;
+        $kabupatenKota = $query['kabupaten_kota'] ?? null;
 
         return new FilterRekap(
             dari: $dari,
@@ -61,6 +62,7 @@ class RekapPelaporan
             periodeId: $periode?->id,
             kelompok: is_string($query['kelompok'] ?? null) && in_array($query['kelompok'], self::KELOMPOK_RUTE, true)
                 ? $query['kelompok'] : 'tempat',
+            kabupatenKotaId: is_string($kabupatenKota) && ctype_digit($kabupatenKota) ? (int) $kabupatenKota : null,
         );
     }
 

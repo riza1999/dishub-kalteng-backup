@@ -7,13 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
 use App\Pelaporan\RekapPelaporan;
+use App\Pelaporan\RekapPosko;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardTransportasiController extends Controller
 {
-    public function index(Request $request, RekapPelaporan $rekap): Response
+    public function index(Request $request, RekapPelaporan $rekap, RekapPosko $rekapPosko): Response
     {
         $filter = RekapPelaporan::filterDariQuery($request->query());
 
@@ -55,6 +56,7 @@ class DashboardTransportasiController extends Controller
                 'moda' => Moda::options(),
                 'simpul' => Simpul::orderBy('nama')->get(['id', 'nama', 'moda'])
                     ->map(fn (Simpul $s) => ['id' => $s->id, 'nama' => $s->nama, 'moda' => $s->moda->value])->all(),
+                'kabupaten_kota' => $rekapPosko->opsiKabupatenKota(),
             ],
             'rekap' => $hasil,
             // Pengingat untuk Admin Pelaporan; pengunjung tidak perlu tahu ada Titik Lokasi yang belum diisi.
@@ -65,6 +67,7 @@ class DashboardTransportasiController extends Controller
             'kejadian' => $rekap->kejadianMenonjol($filter, termasukTersembunyi: $lihatSemua),
             'rincian' => $rincian,
             'dokumentasi' => $rekap->dokumentasi($filter),
+            'posko' => $rekapPosko->hitung($filter),
         ]);
     }
 }
