@@ -20,6 +20,10 @@ Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/age
 - Isian form diekstrak ke `resources/js/pelaporan/components/FormX.jsx` yang melayani Tambah dan Ubah (contoh: `FormSimpul`). Controller `index()` mengirim opsi dropdown dan atribut record yang dibutuhkan form Ubah. Beri `key={ubah?.id}` pada form Ubah agar nilai awal terisi ulang.
 - Konfirmasi hapus tetap memakai `AlertDialog`.
 
+## Design
+
+`design.md` di root repo adalah spesifikasi desain yang diukur dari halaman live `https://mudikgratis.kalteng.go.id/` (token warna, tipografi, layout, komponen). Baca sebelum membuat atau mengubah UI yang harus selaras dengan halaman itu. Pakai token dari file itu, jangan menebak warna atau ukuran. Hanya keadaan base yang terukur; hover, fokus, dan mobile belum.
+
 <!-- antislop:start -->
 ## antislop
 For UI, copy, people, mobile layout, code comments, or a pixel clone from a reference, read these installed skill files directly (use these paths even if a same-named global skill exists):

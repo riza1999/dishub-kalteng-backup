@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Head, router } from '@inertiajs/react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import {
@@ -52,10 +52,10 @@ const WARNA_MODA = {
 
 const LABEL_STATUS = { normal: 'Normal', divert: 'Divert', delay: 'Delay', cancel: 'Cancel' }
 const WARNA_STATUS = {
-  normal: 'bg-emerald-100 text-emerald-900',
+  normal: 'bg-success-soft text-success-soft-foreground',
   divert: 'bg-sky-100 text-sky-900',
   delay: 'bg-amber-100 text-amber-900',
-  cancel: 'bg-red-100 text-red-900',
+  cancel: 'bg-danger-soft text-danger-soft-foreground',
 }
 
 function Perjalanan({ p }) {
@@ -200,7 +200,7 @@ function Rute({ rute, onKelompok }) {
 }
 
 const persenTeks = (n) => (n == null ? '–' : `${n > 0 ? '+' : ''}${n.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`)
-const warnaPersen = (n) => (n == null || n === 0 ? 'text-muted-foreground' : n > 0 ? 'text-emerald-700' : 'text-red-700')
+const warnaPersen = (n) => (n == null || n === 0 ? 'text-muted-foreground' : n > 0 ? 'text-success-soft-foreground' : 'text-danger-soft-foreground')
 
 function Perbandingan({ data }) {
   const [ukuran, setUkuran] = useState('penumpang')
@@ -217,7 +217,7 @@ function Perbandingan({ data }) {
   return (
     <Card className="gap-3 py-4" aria-label="Perbandingan antartahun">
       <CardHeader className="px-4">
-        <CardTitle>Perbandingan dengan {data.pembanding.nama}</CardTitle>
+        <CardTitle className="text-lg">Perbandingan dengan {data.pembanding.nama}</CardTitle>
         <CardDescription className="text-xs">
           {data.periode.nama} dibandingkan hari demi hari menurut label H±n. Total hanya menghitung label yang ada di kedua periode.
         </CardDescription>
@@ -228,12 +228,12 @@ function Perbandingan({ data }) {
             const t = data.total[k.kunci]
             return (
               <section key={k.kunci} className="px-3 py-2" aria-label={`Total ${k.judul}`}>
-                <h3 className="truncate text-[11px] text-muted-foreground">{k.judul} ({k.satuan})</h3>
+                <h3 className="truncate text-xs text-muted-foreground">{k.judul} ({k.satuan})</h3>
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-lg font-semibold tabular-nums">{angka(t.sekarang)}</span>
                   <span className={`text-xs font-medium tabular-nums ${warnaPersen(t.persen)}`}>{persenTeks(t.persen)}</span>
                 </p>
-                <p className="truncate text-[11px] text-muted-foreground">{data.pembanding.nama}: <span className="tabular-nums">{angka(t.pembanding)}</span></p>
+                <p className="truncate text-xs text-muted-foreground">{data.pembanding.nama}: <span className="tabular-nums">{angka(t.pembanding)}</span></p>
               </section>
             )
           })}
@@ -351,7 +351,7 @@ function PilihRentang({ dari, sampai, onPilih }) {
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setBuka(false)}>Batal</Button>
-            <Button type="button" size="sm" disabled={!lengkap} onClick={terapkan}>Terapkan</Button>
+            <Button type="button" size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={!lengkap} onClick={terapkan}>Terapkan</Button>
           </div>
         </div>
       </PopoverContent>
@@ -365,7 +365,7 @@ function TrenChart({ judul, data, moda, config, labelH }) {
   const Grafik = satuHari ? BarChart : LineChart
   return (
     <Card className="gap-2 py-4">
-      <CardHeader className="px-4"><CardTitle>{judul}</CardTitle></CardHeader>
+      <CardHeader className="px-4"><CardTitle className="text-lg">{judul}</CardTitle></CardHeader>
       <CardContent className="px-4">
         <ChartContainer config={config} className="aspect-auto h-56 w-full md:h-64">
           <Grafik data={data} margin={{ left: 0, right: 12, top: 8 }}>
@@ -390,6 +390,12 @@ function Kosong({ children }) {
 }
 
 export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian }) {
+  // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('tema-publik')
+    return () => document.documentElement.classList.remove('tema-publik')
+  }, [])
+
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -409,14 +415,14 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
   return (
     <>
       <Head title="Dashboard Pelaporan Transportasi Kalteng" />
-      <header className="relative z-10 bg-primary text-primary-foreground shadow-lg">
-        <div className="mx-auto flex max-w-7xl flex-col items-start gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:py-4">
-          <a href="/" aria-label="Kembali ke beranda" className="shrink-0 rounded-md bg-white p-1.5 shadow-sm">
-            <img src="/storage/logos/5Vl25sS7kI1JU5Em69qAUhBFPha9drGEcjS7L5Um.png" alt="Logo Dishub Kalteng" width={3285} height={1114} className="h-9 w-auto sm:h-11" />
+      <header className="bg-primary text-primary-foreground">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+          <a href="/" aria-label="Kembali ke beranda" className="h-[52px] shrink-0 rounded-md bg-white p-1.5">
+            <img src="/storage/logos/5Vl25sS7kI1JU5Em69qAUhBFPha9drGEcjS7L5Um.png" alt="Logo Dishub Kalteng" width={3285} height={1114} className="h-full w-auto" />
           </a>
           <div className="min-w-0">
-            <p className="text-xs text-primary-foreground/85 sm:text-sm">Dinas Perhubungan Provinsi Kalimantan Tengah</p>
-            <h1 className="text-balance text-base font-semibold leading-tight sm:text-xl">Dashboard Pelaporan Transportasi Kalteng</h1>
+            <h1 className="text-balance text-lg font-bold leading-7">Dashboard Pelaporan Transportasi Kalteng</h1>
+            <p className="text-xs">Dinas Perhubungan Provinsi Kalimantan Tengah</p>
           </div>
         </div>
       </header>
@@ -526,7 +532,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
                         <TableCell className="text-right font-medium tabular-nums">{angka(s.armada)}</TableCell>
                         <TableCell>
                           {s.belum_lapor.length > 0 ? (
-                            <Badge variant="destructive" title={s.belum_lapor.map(tanggalPanjang).join(', ')}>Belum Lapor · {s.belum_lapor.length} hari</Badge>
+                            <Badge variant="outline" className="bg-danger-soft text-danger-soft-foreground" title={s.belum_lapor.map(tanggalPanjang).join(', ')}>Belum Lapor · {s.belum_lapor.length} hari</Badge>
                           ) : (
                             <span className="text-muted-foreground">–</span>
                           )}
@@ -586,11 +592,8 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
         </Tabs>
       </main>
 
-      <footer className="mt-6 bg-primary text-primary-foreground shadow-[0_-4px_12px_-2px_rgb(0_0_0/0.15)]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-medium">Dinas Perhubungan Provinsi Kalimantan Tengah</p>
-          <p className="text-primary-foreground/85">&copy; {new Date().getFullYear()} Pelaporan Transportasi Kalteng</p>
-        </div>
+      <footer className="mt-6 border-t border-border px-4 py-5 text-balance text-center text-sm text-muted-foreground">
+        <p>&copy; {new Date().getFullYear()} Dinas Perhubungan Provinsi Kalimantan Tengah</p>
       </footer>
     </>
   )

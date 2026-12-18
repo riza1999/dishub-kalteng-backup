@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
+@import "@fontsource-variable/instrument-sans";
 
 @source "../js/pelaporan";
 @source "../views/pelaporan.blade.php";
@@ -64,6 +65,29 @@
   --moda-darat: oklch(0.7858 0.1598 85.31);
   --moda-laut: oklch(0.3704 0.1548 265.82);
   --moda-udara: oklch(0.72 0.015 250);
+  --success-soft: oklch(0.95 0.05 155);
+  --success-soft-foreground: oklch(0.36 0.09 155);
+  --danger-soft: oklch(0.95 0.025 25);
+  --danger-soft-foreground: oklch(0.44 0.16 27);
+}
+
+/* Dashboard publik: token terukur dari design.md (halaman Mudik Gratis). Kelas dipasang oleh halaman agar portal Select/Popover ikut. */
+.tema-publik {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --background: oklch(0.975 0.004 265);
+  --foreground: oklch(0.22 0.03 265);
+  --card-foreground: oklch(0.22 0.03 265);
+  --popover-foreground: oklch(0.22 0.03 265);
+  --primary-foreground: oklch(1 0 0);
+  --secondary-foreground: oklch(0.27 0.11 265.82);
+  --accent-foreground: oklch(0.27 0.11 265.82);
+  --muted: oklch(0.95 0.012 265);
+  --muted-foreground: oklch(0.46 0.025 265);
+  --border: oklch(0.9 0.01 265);
+  --input: oklch(0.9 0.01 265);
+  --radius: 0.625rem; /* md 8px (tombol), xl 14px (kartu) */
+  --tracking-normal: 0;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 .dark {
@@ -133,6 +157,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
