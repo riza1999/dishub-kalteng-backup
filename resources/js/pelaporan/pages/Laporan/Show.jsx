@@ -9,17 +9,15 @@ import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { id as localeId } from 'react-day-picker/locale'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import TempatCombobox from '@/components/TempatCombobox'
-import { Field, SelectField } from '@/components/FormField'
-import Persinggahan from '@/components/Persinggahan'
+import { Field } from '@/components/FormField'
+import FormKejadian from '@/components/FormKejadian'
+import FormPerjalanan from '@/components/FormPerjalanan'
+import ResponsiveModal from '@/components/ResponsiveModal'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
-
-const kosong = { arah: 'berangkat', tempat_lawan_id: '', persinggahan: [], kendaraan: '', waktu: '', penumpang: '0', kargo_kg: '', status: 'normal', menit_delay: '', tujuan_divert_id: '' }
 
 const VARIAN_STATUS = { normal: 'secondary', delay: 'outline', divert: 'outline', cancel: 'destructive' }
 
@@ -38,91 +36,6 @@ function KonfirmasiHapus({ target, onTutup }) {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
-}
-
-function FormPerjalanan({ awal, aksi, arahOptions, statusOptions, tempatOptions, simpulTempatId, onSelesai }) {
-  const { data, setData, post, put, processing, errors, reset } = useForm(awal ?? kosong)
-  const f = (k) => ({ id: k, value: data[k] ?? '', onChange: (e) => setData(k, e.target.value), 'aria-invalid': !!errors[k] || undefined })
-
-  const submit = (e) => {
-    e.preventDefault()
-    const opsi = { preserveScroll: true, onSuccess: () => { reset(); onSelesai?.() } }
-    if (aksi.method === 'put') put(aksi.url, opsi)
-    else post(aksi.url, opsi)
-  }
-
-  return (
-    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <Field id="arah" label="Arah" error={errors.arah}>
-        <SelectField id="arah" value={data.arah} onChange={(v) => setData('arah', v)} options={arahOptions} invalid={!!errors.arah} />
-      </Field>
-      <Field id="status" label="Status Operasional" error={errors.status}>
-        <SelectField id="status" value={data.status} onChange={(v) => setData('status', v)} options={statusOptions} invalid={!!errors.status} />
-      </Field>
-      <Field id="tempat_lawan_id" label={data.arah === 'datang' ? 'Tempat asal (Tempat Lawan)' : 'Tempat tujuan (Tempat Lawan)'} error={errors.tempat_lawan_id}>
-        <TempatCombobox
-          id="tempat_lawan_id"
-          value={data.tempat_lawan_id}
-          onChange={(id) => setData('tempat_lawan_id', id)}
-          options={tempatOptions.filter((t) => t.id !== simpulTempatId && (t.aktif || t.id === data.tempat_lawan_id))}
-          invalid={!!errors.tempat_lawan_id}
-        />
-      </Field>
-      <Field id="kendaraan" label="Kendaraan (opsional)" error={errors.kendaraan}><Input {...f('kendaraan')} /></Field>
-      <Persinggahan nilai={data.persinggahan} onChange={(v) => setData('persinggahan', v)} options={tempatOptions} errors={errors} />
-      <Field id="waktu" label="Jam terjadwal (opsional)" error={errors.waktu}><Input type="time" {...f('waktu')} /></Field>
-      <Field id="penumpang" label="Penumpang" error={errors.penumpang}><Input type="number" inputMode="numeric" min="0" {...f('penumpang')} /></Field>
-      <Field id="kargo_kg" label="Kargo (kg, opsional)" error={errors.kargo_kg}><Input type="number" inputMode="numeric" min="0" {...f('kargo_kg')} /></Field>
-      {data.status === 'delay' && (
-        <Field id="menit_delay" label="Lama delay (menit)" error={errors.menit_delay}><Input type="number" inputMode="numeric" min="1" {...f('menit_delay')} /></Field>
-      )}
-      {data.status === 'divert' && (
-        <Field id="tujuan_divert_id" label="Tujuan divert (opsional)" error={errors.tujuan_divert_id}>
-          <TempatCombobox
-            id="tujuan_divert_id"
-            value={data.tujuan_divert_id}
-            onChange={(id) => setData('tujuan_divert_id', id)}
-            options={tempatOptions.filter((t) => t.aktif || t.id === data.tujuan_divert_id)}
-            invalid={!!errors.tujuan_divert_id}
-            placeholder="Pilih Tempat tujuan divert"
-          />
-        </Field>
-      )}
-      <div className="flex justify-end gap-2 sm:col-span-2">
-        <Button type="button" variant="outline" onClick={onSelesai}>Batal</Button>
-        <Button type="submit" disabled={processing}>Simpan</Button>
-      </div>
-    </form>
-  )
-}
-
-function FormKejadian({ awal, aksi, onSelesai }) {
-  const { data, setData, post, put, processing, errors, reset } = useForm(awal ?? { judul: '', waktu: '', uraian: '' })
-  const submit = (e) => {
-    e.preventDefault()
-    const opsi = { preserveScroll: true, onSuccess: () => { reset(); onSelesai?.() } }
-    if (aksi.method === 'put') put(aksi.url, opsi)
-    else post(aksi.url, opsi)
-  }
-  return (
-    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <Field id="kejadian-judul" label="Judul" error={errors.judul}>
-        <Input id="kejadian-judul" value={data.judul} onChange={(e) => setData('judul', e.target.value)} aria-invalid={!!errors.judul || undefined} />
-      </Field>
-      <Field id="kejadian-waktu" label="Jam (opsional)" error={errors.waktu}>
-        <Input id="kejadian-waktu" type="time" value={data.waktu ?? ''} onChange={(e) => setData('waktu', e.target.value)} aria-invalid={!!errors.waktu || undefined} />
-      </Field>
-      <div className="sm:col-span-2">
-        <Field id="kejadian-uraian" label="Uraian" error={errors.uraian}>
-          <Textarea id="kejadian-uraian" rows={3} value={data.uraian} onChange={(e) => setData('uraian', e.target.value)} aria-invalid={!!errors.uraian || undefined} />
-        </Field>
-      </div>
-      <div className="flex justify-end gap-2 sm:col-span-2">
-        <Button type="button" variant="outline" onClick={onSelesai}>Batal</Button>
-        <Button type="submit" disabled={processing}>Simpan</Button>
-      </div>
-    </form>
   )
 }
 
@@ -169,7 +82,7 @@ function Dokumentasi({ url, daftar, maks, label, onHapus }) {
             accept="image/jpeg,image/png,image/webp"
             multiple
             onChange={(e) => { clearErrors(); setData('foto', Array.from(e.target.files ?? [])) }}
-            className="h-8 max-w-xs py-0.5 text-sm"
+            className="h-8 w-full min-w-0 py-0.5 text-sm sm:max-w-xs"
           />
           <Button type="submit" size="sm" variant="outline" disabled={processing || data.foto.length === 0}><ImagePlus />Unggah</Button>
           <p className="w-full text-xs text-muted-foreground">Maks. {maks} foto per {label}, JPG/PNG/WebP, 2 MB per foto. Foto langsung tampil di dashboard publik.</p>
@@ -189,27 +102,23 @@ function KejadianMenonjol({ dasar, daftar, bisaSembunyikan, maksFoto, onHapus })
       <div className="flex justify-end">
         <Button type="button" size="sm" onClick={() => setForm('baru')}><Plus />Tambah Kejadian</Button>
       </div>
-      <Dialog open={form !== null} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{form === 'baru' ? 'Tambah Kejadian Menonjol' : 'Ubah Kejadian Menonjol'}</DialogTitle>
-            <DialogDescription className="sr-only">Isi judul, jam, dan uraian kejadian.</DialogDescription>
-          </DialogHeader>
-          {form === 'baru' && <FormKejadian aksi={{ method: 'post', url: `${dasar}/kejadian` }} onSelesai={() => setForm(null)} />}
-          {form && form !== 'baru' && (
-            <FormKejadian awal={{ judul: form.judul, waktu: form.waktu ?? '', uraian: form.uraian }} aksi={{ method: 'put', url: `/pelaporan/kejadian/${form.id}` }} onSelesai={() => setForm(null)} />
-          )}
-        </DialogContent>
-      </Dialog>
+      <ResponsiveModal open={form === 'baru'} onOpenChange={(o) => !o && setForm(null)} title="Tambah Kejadian Menonjol" description="Isi judul, jam, dan uraian kejadian.">
+        <FormKejadian dasar={dasar} onSelesai={() => setForm(null)} batal={<Button type="button" variant="outline" onClick={() => setForm(null)}>Batal</Button>} />
+      </ResponsiveModal>
+      <ResponsiveModal open={!!form && form !== 'baru'} onOpenChange={(o) => !o && setForm(null)} title="Ubah Kejadian Menonjol" description="Ubah judul, jam, dan uraian kejadian.">
+        {form && form !== 'baru' && (
+          <FormKejadian key={form.id} kejadian={form} onSelesai={() => setForm(null)} batal={<Button type="button" variant="outline" onClick={() => setForm(null)}>Batal</Button>} />
+        )}
+      </ResponsiveModal>
       {daftar.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Belum ada Kejadian Menonjol pada tanggal ini.</p>}
       <ul className="divide-y rounded-lg border">
         {daftar.map((k) => (
           <li key={k.id} className="space-y-1.5 p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{k.judul}</span>
+              <span className="min-w-0 break-words font-medium">{k.judul}</span>
               {k.waktu && <Badge variant="outline">{k.waktu}</Badge>}
               {k.is_hidden && <Badge variant="secondary">Disembunyikan dari publik</Badge>}
-              <span className="ml-auto flex gap-1">
+              <span className="ml-auto flex shrink-0 gap-1">
                 {bisaSembunyikan && (
                   <Button type="button" variant="ghost" size="icon-sm" aria-label={k.is_hidden ? 'Tampilkan ke publik' : 'Sembunyikan dari publik'} onClick={() => ubahTampil(k)}>{k.is_hidden ? <Eye /> : <EyeOff />}</Button>
                 )}
@@ -217,7 +126,7 @@ function KejadianMenonjol({ dasar, daftar, bisaSembunyikan, maksFoto, onHapus })
                 <Button type="button" variant="ghost" size="icon-sm" aria-label="Hapus kejadian" onClick={() => onHapus({ judul: `Hapus kejadian "${k.judul}"?`, deskripsi: 'Kejadian beserta fotonya akan dihapus.', aksi: () => router.delete(`/pelaporan/kejadian/${k.id}`, { preserveScroll: true }) })}><Trash2 /></Button>
               </span>
             </div>
-            <p className="whitespace-pre-line text-muted-foreground">{k.uraian}</p>
+            <p className="whitespace-pre-line break-words text-muted-foreground">{k.uraian}</p>
             <Dokumentasi url={`/pelaporan/kejadian/${k.id}/dokumentasi`} daftar={k.dokumentasi} maks={maksFoto} label="Kejadian Menonjol" onHapus={onHapus} />
           </li>
         ))}
@@ -322,7 +231,7 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
   return (
     <PengelolaanLayout title={`Laporan Harian ${laporan.tanggal}: ${simpul.nama}`}>
       <Head title={`Laporan ${laporan.tanggal}`} />
-      <div key={`${simpul.id}-${laporan.tanggal}`} className="space-y-3">
+      <div key={`${simpul.id}-${laporan.tanggal}`} className="min-w-0 space-y-3">
         {(bisaPilihSimpul || laporan.diubah_oleh) && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 text-xs text-muted-foreground">
             {laporan.diubah_oleh ? <span>Terakhir diubah oleh {laporan.diubah_oleh} pada {laporan.diubah_pada} WIB</span> : <span />}
@@ -336,40 +245,31 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
           <Alert variant="destructive"><AlertDescription>{errors.salin ?? errors.isiJadwal}</AlertDescription></Alert>
         )}
 
-        <Tabs defaultValue="perjalanan">
-          <TabsList>
-            <TabsTrigger value="perjalanan">Perjalanan <Badge variant="secondary" className="px-1.5">{perjalanans.length}</Badge></TabsTrigger>
-            <TabsTrigger value="kejadian">Kejadian Menonjol <Badge variant="secondary" className="px-1.5">{kejadian.length}</Badge></TabsTrigger>
-            <TabsTrigger value="catatan">Dokumentasi &amp; Catatan</TabsTrigger>
+        <Tabs defaultValue="perjalanan" className="min-w-0">
+          <TabsList className="w-full sm:w-auto">
+            <TabsTrigger value="perjalanan" className="px-1.5 text-xs sm:px-2 sm:text-sm">Perjalanan <Badge variant="secondary" className="px-1.5">{perjalanans.length}</Badge></TabsTrigger>
+            <TabsTrigger value="kejadian" className="px-1.5 text-xs sm:px-2 sm:text-sm">Kejadian<span className="hidden sm:inline"> Menonjol</span> <Badge variant="secondary" className="px-1.5">{kejadian.length}</Badge></TabsTrigger>
+            <TabsTrigger value="catatan" className="px-1.5 text-xs sm:px-2 sm:text-sm">Dokumentasi<span className="hidden sm:inline"> &amp; Catatan</span></TabsTrigger>
           </TabsList>
 
           <TabsContent value="perjalanan" className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <PilihTanggal simpulId={simpul.id} tanggal={laporan.tanggal} riwayat={riwayat} />
-              <div className="flex flex-wrap gap-2">
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
               {perjalanans.length === 0 && <Button type="button" variant="outline" size="sm" onClick={salin}><CopyPlus />Salin dari tanggal sebelumnya</Button>}
               {perjalanans.length === 0 && <Button type="button" variant="outline" size="sm" onClick={isiJadwal}><CalendarClock />Isi dari Jadwal Rutin</Button>}
               {perjalanans.length === 0 && !laporan.tanpa_perjalanan && <Button type="button" variant="outline" size="sm" onClick={() => setKonfirmasiTanpa(true)}><CalendarOff />Selesaikan tanpa keberangkatan/kedatangan</Button>}
               <Button type="button" size="sm" onClick={() => setFormP('baru')}><Plus />Tambah Perjalanan</Button>
               </div>
             </div>
-            <Dialog open={formP !== null} onOpenChange={(o) => !o && setFormP(null)}>
-              <DialogContent className="max-h-[90vh] overflow-y-auto overscroll-contain sm:max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle>{formP === 'baru' ? 'Tambah Perjalanan' : 'Ubah Perjalanan'}</DialogTitle>
-                  <DialogDescription className="sr-only">Isi data perjalanan pada Laporan Harian ini.</DialogDescription>
-                </DialogHeader>
-                {formP === 'baru' && <FormPerjalanan aksi={{ method: 'post', url: `${dasar}/perjalanan` }} onSelesai={() => setFormP(null)} {...opsi} />}
-                {formP && formP !== 'baru' && (
-                  <FormPerjalanan
-                    awal={{ ...formP, rute: undefined, kendaraan: formP.kendaraan ?? '', waktu: formP.waktu ?? '', kargo_kg: formP.kargo_kg ?? '', menit_delay: formP.menit_delay ?? '', tujuan_divert_id: formP.tujuan_divert_id ?? '', tujuan_divert: undefined }}
-                    aksi={{ method: 'put', url: `/pelaporan/perjalanan/${formP.id}` }}
-                    onSelesai={() => setFormP(null)}
-                    {...opsi}
-                  />
-                )}
-              </DialogContent>
-            </Dialog>
+            <ResponsiveModal open={formP === 'baru'} onOpenChange={(o) => !o && setFormP(null)} title="Tambah Perjalanan" description="Isi data perjalanan pada Laporan Harian ini.">
+              <FormPerjalanan dasar={dasar} onSelesai={() => setFormP(null)} batal={<Button type="button" variant="outline" onClick={() => setFormP(null)}>Batal</Button>} {...opsi} />
+            </ResponsiveModal>
+            <ResponsiveModal open={!!formP && formP !== 'baru'} onOpenChange={(o) => !o && setFormP(null)} title="Ubah Perjalanan" description={formP && formP !== 'baru' ? `Ubah perjalanan ${formP.rute}.` : undefined}>
+              {formP && formP !== 'baru' && (
+                <FormPerjalanan key={formP.id} perjalanan={formP} onSelesai={() => setFormP(null)} batal={<Button type="button" variant="outline" onClick={() => setFormP(null)}>Batal</Button>} {...opsi} />
+              )}
+            </ResponsiveModal>
 
             {perjalanans.length === 0 && laporan.tanpa_perjalanan && (
               <Alert>
@@ -383,7 +283,35 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
             {perjalanans.length === 0 ? (
               !laporan.tanpa_perjalanan && <p className="py-6 text-center text-sm text-muted-foreground">Belum ada Perjalanan pada tanggal ini.</p>
             ) : (
-              <div className="rounded-lg border">
+              <>
+              <ul className="flex flex-col gap-2 md:hidden">
+                {perjalanans.map((p) => (
+                  <li key={p.id} className="rounded-lg border bg-card p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{p.rute}</p>
+                        <p className="text-sm text-muted-foreground">{p.arah === 'berangkat' ? 'Berangkat' : 'Datang'}</p>
+                      </div>
+                      <Badge variant={VARIAN_STATUS[p.status] ?? 'secondary'}>
+                        {label(statusOptions, p.status)}
+                        {p.status === 'delay' && ` ${p.menit_delay} menit`}
+                        {p.status === 'divert' && p.tujuan_divert && ` ke ${p.tujuan_divert}`}
+                      </Badge>
+                    </div>
+                    <dl className="mt-2 grid gap-y-1 text-sm">
+                      <div><dt className="inline text-muted-foreground">Jam: </dt><dd className="inline tabular-nums">{p.waktu ?? '-'}</dd></div>
+                      <div><dt className="inline text-muted-foreground">Kendaraan: </dt><dd className="inline">{p.kendaraan ?? '-'}</dd></div>
+                      <div><dt className="inline text-muted-foreground">Penumpang: </dt><dd className="inline tabular-nums">{p.penumpang}</dd></div>
+                      <div><dt className="inline text-muted-foreground">Kargo (kg): </dt><dd className="inline tabular-nums">{p.kargo_kg ?? '-'}</dd></div>
+                    </dl>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => setFormP(p)}><Pencil />Ubah</Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setHapusTarget({ judul: `Hapus perjalanan ${p.rute}?`, deskripsi: 'Perjalanan ini akan dihapus dari Laporan Harian.', aksi: () => router.delete(`/pelaporan/perjalanan/${p.id}`, { preserveScroll: true }) })}><Trash2 />Hapus</Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden rounded-lg border md:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -422,6 +350,7 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
                   </TableBody>
                 </Table>
               </div>
+              </>
             )}
           </TabsContent>
 
