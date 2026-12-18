@@ -518,6 +518,9 @@ function PoskoTab({ posko, tanggalTerakhir, tanpaTitikLokasi, opsiKabupatenKota,
   )
 }
 
+/** Nama Simpul, atau nama Posko dengan kabupaten/kota-nya. */
+const labelSumber = (s) => (s.kabupaten_kota ? `${s.label} (${s.kabupaten_kota})` : s.label)
+
 export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko }) {
   // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
   useLayoutEffect(() => {
@@ -692,7 +695,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
                 {kejadian.map((k) => (
                   <li key={k.id} className="space-y-1 p-3 text-sm">
                     <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-                      {k.simpul} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
+                      {labelSumber(k)} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
                       {labelH[k.tanggal] && ` · ${labelH[k.tanggal]}`}
                       {k.disembunyikan && <Badge variant="secondary" className="ml-1">Disembunyikan dari publik</Badge>}
                     </p>
@@ -712,10 +715,10 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
                 {dokumentasi.map((d) => (
                   <li key={d.id}>
                     <a href={d.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border">
-                      <img src={d.url} alt={`Dokumentasi ${d.simpul}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      <img src={d.url} alt={`Dokumentasi ${labelSumber(d)}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                     </a>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {d.simpul} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
+                      {labelSumber(d)} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
                     </p>
                   </li>
                 ))}

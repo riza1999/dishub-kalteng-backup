@@ -392,7 +392,7 @@ class DokumentasiTest extends TestCase
         $galeri = $this->publik('?dari=2026-12-15&sampai=2026-12-17')['dokumentasi'];
 
         $this->assertSame([$c->id, $b->id, $a->id], array_column($galeri, 'id'));
-        $this->assertSame(['id', 'url', 'simpul', 'tanggal'], array_keys($galeri[0]));
+        $this->assertSame(['id', 'url', 'tanggal', 'sumber', 'simpul', 'label', 'kabupaten_kota'], array_keys($galeri[0]));
         $this->assertSame('Bandara Uji', $galeri[0]['simpul']);
         $this->assertSame('2026-12-17', $galeri[0]['tanggal']);
         $this->assertSame(Storage::disk('public')->url($c->path), $galeri[0]['url']);

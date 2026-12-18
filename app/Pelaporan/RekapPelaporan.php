@@ -7,10 +7,13 @@ use App\Enums\StatusOperasional;
 use App\Models\Dokumentasi;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
+use App\Models\LaporanPosko;
 use App\Models\PeriodePemantauan;
 use App\Models\Perjalanan;
 use App\Models\Simpul;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Rekap Pelaporan: satu-satunya tempat angka dashboard dihitung (filter -> hasil).
@@ -328,32 +331,60 @@ class RekapPelaporan
     }
 
     /**
-     * Kejadian Menonjol yang tidak disembunyikan dalam rentang dan filter, terbaru dulu.
+     * Kejadian Menonjol (Simpul dan Posko) yang tidak disembunyikan dalam rentang dan filter, terbaru dulu.
+     * Filter Moda atau Simpul hanya berlaku untuk Simpul, jadi saat aktif kejadian Posko dikecualikan.
      *
      * Dengan $termasukTersembunyi (hanya Admin Pelaporan/superadmin) yang disembunyikan ikut,
      * ditandai `disembunyikan`.
      *
-     * @return array<int, array{id: int, simpul: string, tanggal: string, waktu: ?string, judul: string, uraian: string, disembunyikan?: bool}>
+     * @return array<int, array{id: int, sumber: string, label: string, kabupaten_kota: ?string, tanggal: string, waktu: ?string, judul: string, uraian: string, disembunyikan?: bool}>
      */
     public function kejadianMenonjol(FilterRekap $filter, bool $termasukTersembunyi = false): array
     {
         return KejadianMenonjol::query()
-            ->with('simpul:id,nama')
+            ->with(['simpul:id,nama', 'posko:id,nama,kabupaten_kota_id', 'posko.kabupatenKota:id,nama'])
             ->when(! $termasukTersembunyi, fn ($q) => $q->where('is_hidden', false))
             ->whereBetween('tanggal', [$filter->dari->format('Y-m-d'), $filter->sampai->format('Y-m-d')])
-            ->whereHas('simpul', fn ($q) => $q
-                ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
-                ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id)))
+            ->where(fn ($q) => $this->kejadianSimpulAtauPosko($q, $filter))
             ->orderByDesc('tanggal')->orderByDesc('waktu')->orderByDesc('id')
             ->get()
             ->map(fn (KejadianMenonjol $k) => [
                 'id' => $k->id,
-                'simpul' => $k->simpul->nama,
                 'tanggal' => $k->tanggal->format('Y-m-d'),
                 'waktu' => $k->waktu,
                 'judul' => $k->judul,
                 'uraian' => $k->uraian,
-            ] + ($termasukTersembunyi ? ['disembunyikan' => (bool) $k->is_hidden] : []))->all();
+            ] + $this->sumber($k) + ($termasukTersembunyi ? ['disembunyikan' => (bool) $k->is_hidden] : []))->all();
+    }
+
+    /** Kejadian milik Simpul yang lolos filter Moda/Simpul, atau milik Posko bila kedua filter itu tidak aktif. */
+    private function kejadianSimpulAtauPosko($q, FilterRekap $filter): void
+    {
+        $q->whereHas('simpul', fn ($q) => $this->filterSimpul($q, $filter));
+        if (! $filter->moda && ! $filter->simpulId) {
+            $q->orWhereNotNull('posko_id');
+        }
+    }
+
+    private function filterSimpul($q, FilterRekap $filter): void
+    {
+        $q->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
+            ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id));
+    }
+
+    /**
+     * Sumber sebuah Kejadian Menonjol atau Dokumentasi untuk label di dashboard: Simpul atau Posko (dengan kabupaten/kota).
+     *
+     * @return array{sumber: string, simpul: ?string, label: string, kabupaten_kota: ?string}
+     */
+    private function sumber(Model $induk): array
+    {
+        $posko = $induk instanceof KejadianMenonjol ? $induk->posko : ($induk instanceof LaporanPosko ? $induk->posko : null);
+        if ($posko) {
+            return ['sumber' => 'posko', 'simpul' => null, 'label' => $posko->nama, 'kabupaten_kota' => $posko->kabupatenKota?->nama];
+        }
+
+        return ['sumber' => 'simpul', 'simpul' => $induk->simpul->nama, 'label' => $induk->simpul->nama, 'kabupaten_kota' => null];
     }
 
     /**
@@ -400,34 +431,43 @@ class RekapPelaporan
     }
 
     /**
-     * Galeri Dokumentasi dalam rentang dan filter, terbaru dulu. Foto Kejadian Menonjol
-     * yang disembunyikan tidak ikut.
+     * Galeri Dokumentasi (Simpul dan Posko) dalam rentang dan filter, terbaru dulu. Foto Kejadian Menonjol
+     * yang disembunyikan tidak ikut. Filter Moda atau Simpul mengecualikan Dokumentasi Posko.
      *
-     * @return array<int, array{id: int, url: string, simpul: string, tanggal: string}>
+     * @return array<int, array{id: int, url: string, sumber: string, label: string, kabupaten_kota: ?string, tanggal: string}>
      */
     public function dokumentasi(FilterRekap $filter): array
     {
         $dari = $filter->dari->format('Y-m-d');
         $sampai = $filter->sampai->format('Y-m-d');
+        $filterAktif = $filter->moda || $filter->simpulId;
+
+        $tipe = $filterAktif
+            ? [LaporanHarian::class, KejadianMenonjol::class]
+            : [LaporanHarian::class, KejadianMenonjol::class, LaporanPosko::class];
 
         return Dokumentasi::query()
-            ->whereHasMorph('dokumentable', [LaporanHarian::class, KejadianMenonjol::class],
-                function ($q, string $tipe) use ($dari, $sampai, $filter) {
-                    $q->whereBetween('tanggal', [$dari, $sampai])
-                        ->when($tipe === KejadianMenonjol::class, fn ($q) => $q->where('is_hidden', false))
-                        ->whereHas('simpul', fn ($q) => $q
-                            ->when($filter->moda, fn ($q, $moda) => $q->where('moda', $moda->value))
-                            ->when($filter->simpulId, fn ($q, $id) => $q->where('id', $id)));
+            ->whereHasMorph('dokumentable', $tipe,
+                function ($q, string $jenis) use ($dari, $sampai, $filter) {
+                    $q->whereBetween('tanggal', [$dari, $sampai]);
+                    if ($jenis === KejadianMenonjol::class) {
+                        $q->where('is_hidden', false)->where(fn ($q) => $this->kejadianSimpulAtauPosko($q, $filter));
+                    } elseif ($jenis === LaporanHarian::class) {
+                        $q->whereHas('simpul', fn ($q) => $this->filterSimpul($q, $filter));
+                    }
                 })
-            ->with('dokumentable.simpul:id,nama')
+            ->with(['dokumentable' => fn (MorphTo $m) => $m->morphWith([
+                LaporanHarian::class => ['simpul:id,nama'],
+                KejadianMenonjol::class => ['simpul:id,nama', 'posko:id,nama,kabupaten_kota_id', 'posko.kabupatenKota:id,nama'],
+                LaporanPosko::class => ['posko:id,nama,kabupaten_kota_id', 'posko.kabupatenKota:id,nama'],
+            ])])
             ->get()
             ->sortByDesc(fn (Dokumentasi $d) => $d->dokumentable->tanggal->format('Y-m-d').sprintf('%012d', $d->id))
             ->map(fn (Dokumentasi $d) => [
                 'id' => $d->id,
                 'url' => $d->url(),
-                'simpul' => $d->dokumentable->simpul->nama,
                 'tanggal' => $d->dokumentable->tanggal->format('Y-m-d'),
-            ])->values()->all();
+            ] + $this->sumber($d->dokumentable))->values()->all();
     }
 
     /** @return array{berangkat: int, datang: int, gabungan: int} */

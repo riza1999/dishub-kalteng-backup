@@ -359,17 +359,6 @@ class KejadianDokumentasiPoskoTest extends TestCase
             ->assertInertia(fn (Assert $p) => $p->where('bisaSembunyikan', true));
     }
 
-    public function test_dashboard_publik_tetap_jalan_dan_belum_memuat_item_posko(): void
-    {
-        $posko = $this->posko();
-        $k = $this->kejadian($posko);
-        $this->foto($k, $this->operator());
-        $this->foto(LaporanPosko::create(['posko_id' => $posko->id, 'tanggal' => '2026-12-24']), $this->operator());
-
-        $this->get('/dashboard-transportasi?dari=2026-12-20&sampai=2026-12-24')->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->where('kejadian', [])->where('dokumentasi', []));
-    }
-
     public function test_masa_operasional_tidak_bisa_dipersempit_melewati_tanggal_kejadian(): void
     {
         $posko = $this->posko();
