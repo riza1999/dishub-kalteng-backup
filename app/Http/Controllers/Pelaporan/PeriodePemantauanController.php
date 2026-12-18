@@ -16,7 +16,10 @@ class PeriodePemantauanController extends Controller
         return Inertia::render('Periode/Index', [
             'periodes' => PeriodePemantauan::with('periodePembanding')
                 ->orderByDesc('tanggal_mulai')->orderByDesc('id')->get()
-                ->map(fn (PeriodePemantauan $p) => $p->toOpsi() + ['pembanding' => $p->periodePembanding?->nama])->all(),
+                ->map(fn (PeriodePemantauan $p) => $p->toOpsi() + [
+                    'periode_pembanding_id' => $p->periode_pembanding_id,
+                    'pembanding' => $p->periodePembanding?->nama,
+                ])->all(),
         ]);
     }
 
