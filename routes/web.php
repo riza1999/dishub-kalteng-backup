@@ -352,6 +352,8 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::delete('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'destroy'])->name('masa.destroy');
         });
 
+        Route::get('laporan-posko', [LaporanPoskoController::class, 'pilih'])->middleware('role:admin-pelaporan|superadmin')->name('laporan-posko.pilih');
+
         Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->scopeBindings()->group(function () {
             Route::get('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'show'])->name('laporan-posko.show');
             Route::put('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'update'])->name('laporan-posko.update');

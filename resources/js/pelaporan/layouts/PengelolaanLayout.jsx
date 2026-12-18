@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
-import { Building2, CalendarClock, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
+import { Building2, CalendarClock, ClipboardCheck, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
 import NavUser from '@/components/NavUser'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -46,7 +46,8 @@ export default function PengelolaanLayout({ title, children }) {
     operator && { href: '/pelaporan/beranda', label: 'Beranda', icon: Home },
     operatorPosko && { href: '/pelaporan/posko', label: 'Beranda', icon: Home },
     operatorPosko && { href: '/pelaporan/kelola-posko', label: 'Posko', icon: MapPinned },
-    pengelola && { href: '/pelaporan/laporan', label: 'Laporan', icon: ClipboardList },
+    pengelola && { href: '/pelaporan/laporan', label: 'Laporan Simpul', icon: ClipboardList },
+    pengelola && { href: '/pelaporan/laporan-posko', label: 'Laporan Posko', icon: ClipboardCheck },
     (pengelola || operator) && { href: '/pelaporan/jadwal-rutin', label: 'Jadwal Rutin', icon: CalendarClock },
   ].filter(Boolean)
 

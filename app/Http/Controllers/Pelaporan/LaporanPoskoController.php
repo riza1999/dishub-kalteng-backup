@@ -11,6 +11,7 @@ use App\Models\Instansi;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanPosko;
 use App\Models\Posko;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,6 +22,49 @@ use Inertia\Response;
 /** Laporan Posko: satu per Posko per tanggal. Barisnya baru dibuat saat isian disimpan. */
 class LaporanPoskoController extends Controller
 {
+    /**
+     * Admin Pelaporan/superadmin: status pelaporan tiap Posko aktif selama 7 hari berakhir di `?sampai=` (default hari ini).
+     * Per hari: true = melapor (Kondisi Lalu Lintas dan Kondisi Cuaca terisi), false = Belum Lapor,
+     * null = di luar Masa Operasional (tidak ada yang perlu dilaporkan).
+     */
+    public function pilih(Request $request): Response
+    {
+        $hariIni = LaporanHarianController::hariIni();
+        $sampai = $hariIni;
+        $param = (string) $request->query('sampai', '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $param) === 1) {
+            try {
+                $t = CarbonImmutable::createFromFormat('!Y-m-d', $param, 'Asia/Jakarta');
+                if ($t->toDateString() === $param && $t->lte($hariIni)) {
+                    $sampai = $t;
+                }
+            } catch (\Throwable) {
+                // tanggal tidak valid: pakai hari ini
+            }
+        }
+
+        $hari = collect(range(6, 0))->map(fn (int $n) => $sampai->subDays($n)->toDateString())->values();
+        $lapor = LaporanPosko::whereBetween('tanggal', [$hari->first(), $hari->last()])->melapor()
+            ->get(['posko_id', 'tanggal'])
+            ->groupBy('posko_id')
+            ->map(fn ($g) => $g->map(fn ($l) => $l->tanggal->toDateString())->flip());
+
+        return Inertia::render('Posko/Pilih', [
+            'hari' => $hari,
+            'hariIni' => $hariIni->toDateString(),
+            'poskos' => Posko::with(['kabupatenKota:id,nama', 'masaOperasionals'])->where('is_active', true)
+                ->join('kabupaten_kotas', 'kabupaten_kotas.id', '=', 'poskos.kabupaten_kota_id')
+                ->orderBy('kabupaten_kotas.nama')->orderBy('poskos.nama')->orderBy('poskos.id')
+                ->get(['poskos.*'])
+                ->map(fn (Posko $p) => [
+                    'id' => $p->id,
+                    'nama' => $p->nama,
+                    'kabupaten_kota' => $p->kabupatenKota->nama,
+                    'melapor' => $hari->map(fn (string $t) => $p->dalamMasaOperasional($t) ? ($lapor->get($p->id)?->has($t) ?? false) : null)->values(),
+                ])->values(),
+        ]);
+    }
+
     public function show(Request $request, Posko $posko, string $tanggal): Response
     {
         Gate::authorize('kelola', $posko);
