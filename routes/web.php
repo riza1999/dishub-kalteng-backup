@@ -75,6 +75,8 @@ use App\Http\Controllers\Pelaporan\KejadianMenonjolController;
 use App\Http\Controllers\Pelaporan\LaporanHarianController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
 use App\Http\Controllers\Pelaporan\OperatorController;
+use App\Http\Controllers\Pelaporan\OperatorPoskoController;
+use App\Http\Controllers\Pelaporan\PoskoBerandaController;
 use App\Http\Controllers\Pelaporan\PasswordController;
 use App\Http\Controllers\Pelaporan\PeriodePemantauanController;
 use App\Http\Controllers\Pelaporan\SimpulController;
@@ -313,6 +315,13 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::patch('{operator}/nonaktifkan', [OperatorController::class, 'nonaktifkan'])->name('nonaktifkan');
             Route::patch('{operator}/aktifkan', [OperatorController::class, 'aktifkan'])->name('aktifkan');
         });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('operator-posko')->name('operator-posko.')->group(function () {
+            Route::get('/', [OperatorPoskoController::class, 'index'])->name('index');
+            Route::post('/', [OperatorPoskoController::class, 'store'])->name('store');
+        });
+
+        Route::get('posko', PoskoBerandaController::class)->middleware('role:operator-posko')->name('posko.beranda');
 
         Route::middleware('role:superadmin')->prefix('admin-pelaporan')->name('admin-pelaporan.')->group(function () {
             Route::get('/', [AdminPelaporanController::class, 'index'])->name('index');

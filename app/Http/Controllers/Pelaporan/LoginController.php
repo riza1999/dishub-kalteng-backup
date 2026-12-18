@@ -18,7 +18,7 @@ class LoginController extends Controller
     public const PERAN_PENGELOLA = ['admin-pelaporan', 'superadmin'];
 
     /** Semua peran yang boleh masuk lewat /login-pelaporan. */
-    public const PERAN_LOGIN = ['admin-pelaporan', 'superadmin', 'operator-simpul'];
+    public const PERAN_LOGIN = ['admin-pelaporan', 'superadmin', 'operator-simpul', 'operator-posko'];
 
     public function create(Request $request): Response|RedirectResponse
     {
@@ -60,6 +60,10 @@ class LoginController extends Controller
             }
         }
 
+        if ($user->hasRole('operator-posko') && ! $user->kabupaten_kota_id) {
+            throw ValidationException::withMessages(['username' => 'Akun Anda belum terikat ke kabupaten/kota. Hubungi Admin Pelaporan.']);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
@@ -68,9 +72,11 @@ class LoginController extends Controller
 
     private function tujuan(User $user): RedirectResponse
     {
-        return $user->hasRole('operator-simpul')
-            ? redirect()->route('pelaporan.beranda')
-            : redirect()->route('pelaporan.simpul.index');
+        return match (true) {
+            $user->hasRole('operator-simpul') => redirect()->route('pelaporan.beranda'),
+            $user->hasRole('operator-posko') => redirect()->route('pelaporan.posko.beranda'),
+            default => redirect()->route('pelaporan.simpul.index'),
+        };
     }
 
     public function destroy(Request $request): RedirectResponse

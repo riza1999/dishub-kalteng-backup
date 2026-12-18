@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
-import { CalendarClock, ClipboardList, Home, MapPin, Route, ShieldCheck, Waypoints } from 'lucide-react'
+import { CalendarClock, ClipboardList, Home, MapPin, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
 import NavUser from '@/components/NavUser'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -39,16 +39,19 @@ export default function PengelolaanLayout({ title, children }) {
   const success = flash?.success
   const roles = auth?.roles ?? []
   const operator = roles.includes('operator-simpul')
+  const operatorPosko = roles.includes('operator-posko')
   const pengelola = roles.includes('admin-pelaporan') || roles.includes('superadmin')
 
   const utama = [
     operator && { href: '/pelaporan/beranda', label: 'Beranda', icon: Home },
+    operatorPosko && { href: '/pelaporan/posko', label: 'Beranda', icon: Home },
     pengelola && { href: '/pelaporan/laporan', label: 'Laporan', icon: ClipboardList },
     (pengelola || operator) && { href: '/pelaporan/jadwal-rutin', label: 'Jadwal Rutin', icon: CalendarClock },
   ].filter(Boolean)
 
   const data = [
     pengelola && { href: '/pelaporan/simpul', label: 'Simpul', icon: Waypoints },
+    pengelola && { href: '/pelaporan/operator-posko', label: 'Operator Posko', icon: Tent },
     pengelola && { href: '/pelaporan/tempat', label: 'Tempat', icon: MapPin },
     pengelola && { href: '/pelaporan/periode', label: 'Periode', icon: Route },
     roles.includes('superadmin') && { href: '/pelaporan/admin-pelaporan', label: 'Admin Pelaporan', icon: ShieldCheck },
