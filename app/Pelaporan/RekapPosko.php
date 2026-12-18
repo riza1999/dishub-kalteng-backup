@@ -74,15 +74,26 @@ class RekapPosko
                     'pelayanan' => $baris,
                 ];
                 if ($tgl === $sampai) {
-                    $kondisiTerakhir = ['tanggal' => $tgl, 'value' => $l->kondisi_lalu_lintas->value, 'label' => $l->kondisi_lalu_lintas->label()];
+                    $kondisiTerakhir = [
+                        'tanggal' => $tgl,
+                        'value' => $l->kondisi_lalu_lintas->value,
+                        'label' => $l->kondisi_lalu_lintas->label(),
+                        'warna' => $l->kondisi_lalu_lintas->warna(),
+                        'cuaca' => $l->kondisi_cuaca->label(),
+                    ];
                 }
             }
+            $belumLapor = $this->belumLapor($posko, $filter, collect($hari)->pluck('tanggal')->flip());
             $perPosko[$posko->kabupaten_kota_id][] = [
                 'id' => $posko->id,
                 'nama' => $posko->nama,
+                'kabupaten_kota' => $posko->kabupatenKota->nama,
                 'keterangan_lokasi' => $posko->keterangan_lokasi,
+                'latitude' => $posko->latitude,
+                'longitude' => $posko->longitude,
                 'kondisi_terakhir' => $kondisiTerakhir,
-                'belum_lapor' => $this->belumLapor($posko, $filter, collect($hari)->pluck('tanggal')->flip()),
+                'status_terakhir' => $this->statusTerakhir($posko, $sampai, $belumLapor),
+                'belum_lapor' => $belumLapor,
                 'hari' => $hari,
             ];
         }
@@ -124,5 +135,20 @@ class RekapPosko
         }
 
         return $hasil;
+    }
+
+    /**
+     * Keadaan Posko pada tanggal terakhir rentang, untuk marker Peta Posko: lapor, belum_lapor, atau
+     * di_luar_masa (tidak sedang dalam Masa Operasional, jadi bukan Belum Lapor).
+     *
+     * @param  list<string>  $belumLapor
+     */
+    private function statusTerakhir(Posko $posko, string $sampai, array $belumLapor): string
+    {
+        if (! $posko->dalamMasaOperasional($sampai)) {
+            return 'di_luar_masa';
+        }
+
+        return in_array($sampai, $belumLapor, true) ? 'belum_lapor' : 'lapor';
     }
 }

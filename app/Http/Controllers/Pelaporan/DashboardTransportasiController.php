@@ -46,6 +46,7 @@ class DashboardTransportasiController extends Controller
         }
 
         $hasil = $rekap->hitung($filter);
+        $hasilPosko = $rekapPosko->hitung($filter);
 
         return Inertia::render('Dashboard/Index', [
             'filter' => $filter->toArray(),
@@ -67,7 +68,11 @@ class DashboardTransportasiController extends Controller
             'kejadian' => $rekap->kejadianMenonjol($filter, termasukTersembunyi: $lihatSemua),
             'rincian' => $rincian,
             'dokumentasi' => $rekap->dokumentasi($filter),
-            'posko' => $rekapPosko->hitung($filter),
+            'posko' => $hasilPosko,
+            // Sama seperti Simpul: pengingat ini hanya untuk Admin Pelaporan.
+            'poskoTanpaTitikLokasi' => $lihatSemua
+                ? collect($hasilPosko['kabupaten_kota'])->pluck('posko')->flatten(1)->whereNull('latitude')->count()
+                : null,
         ]);
     }
 }

@@ -27,6 +27,7 @@ class DashboardPoskoTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seed(RoleSeeder::class);
         $this->travelTo(Carbon::parse('2026-12-24 10:00:00', 'Asia/Jakarta'));
         $this->palangka = KabupatenKota::where('nama', 'Kota Palangka Raya')->firstOrFail();
         $this->kotawaringin = KabupatenKota::where('nama', 'like', '%Kotawaringin Barat%')->firstOrFail();
@@ -249,5 +250,102 @@ class DashboardPoskoTest extends TestCase
         $this->assertStringNotContainsString('RAHASIA-INTERNAL-XYZ', json_encode($this->props(user: $admin)));
         $this->assertStringNotContainsString('RAHASIA-INTERNAL-XYZ', json_encode($this->props()));
         $this->assertStringNotContainsString('catatan_petugas', json_encode($this->props(user: $admin)['posko']));
+    }
+    private function akunPelaporan(string $role): User
+    {
+        $user = User::factory()->create(['username' => $role.'-uji', 'email' => $role.'@uji.test']);
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private function bariskuPosko(array $props, string $nama): array
+    {
+        return collect($props['posko']['kabupaten_kota'])->pluck('posko')->flatten(1)->firstWhere('nama', $nama);
+    }
+
+    public function test_marker_membawa_titik_kondisi_dan_cuaca_pada_tanggal_terakhir_rentang(): void
+    {
+        $posko = $this->posko('Bundaran');
+        $posko->update(['latitude' => -2.21, 'longitude' => 113.92]);
+        $this->laporan($posko, '2026-12-22', [], ['kondisi_lalu_lintas' => 'lengang']);
+        $this->laporan($posko, '2026-12-24', [], ['kondisi_lalu_lintas' => 'macet_total', 'kondisi_cuaca' => 'hujan']);
+
+        $baris = $this->bariskuPosko($this->props(), 'Bundaran');
+
+        $this->assertSame(-2.21, $baris['latitude']);
+        $this->assertSame(113.92, $baris['longitude']);
+        $this->assertSame('lapor', $baris['status_terakhir']);
+        $this->assertSame('macet_total', $baris['kondisi_terakhir']['value']);
+        $this->assertSame('Macet Total', $baris['kondisi_terakhir']['label']);
+        $this->assertSame('#7f1d1d', $baris['kondisi_terakhir']['warna']);
+        $this->assertSame('Hujan', $baris['kondisi_terakhir']['cuaca']);
+        $this->assertSame('Kota Palangka Raya', $baris['kabupaten_kota']);
+    }
+
+    public function test_tanggal_terakhir_mengikuti_rentang_filter(): void
+    {
+        $posko = $this->posko('Bundaran');
+        $this->laporan($posko, '2026-12-22', [], ['kondisi_lalu_lintas' => 'lengang']);
+        $this->laporan($posko, '2026-12-24', [], ['kondisi_lalu_lintas' => 'macet']);
+
+        $baris = $this->bariskuPosko($this->props('?dari=2026-12-20&sampai=2026-12-22'), 'Bundaran');
+
+        $this->assertSame('lengang', $baris['kondisi_terakhir']['value']);
+        $this->assertSame('2026-12-22', $baris['kondisi_terakhir']['tanggal']);
+    }
+
+    public function test_posko_belum_lapor_pada_tanggal_terakhir_ditandai(): void
+    {
+        $posko = $this->posko('Bundaran');
+        $this->laporan($posko, '2026-12-22');
+
+        $baris = $this->bariskuPosko($this->props(), 'Bundaran');
+
+        $this->assertSame('belum_lapor', $baris['status_terakhir']);
+        $this->assertNull($baris['kondisi_terakhir']);
+    }
+
+    public function test_posko_di_luar_masa_operasional_pada_tanggal_terakhir_bukan_belum_lapor(): void
+    {
+        $this->posko('Selesai Dini', null, '2026-12-20', '2026-12-22');
+
+        $baris = $this->bariskuPosko($this->props(), 'Selesai Dini');
+
+        $this->assertSame('di_luar_masa', $baris['status_terakhir']);
+    }
+
+    public function test_posko_tanpa_titik_lokasi_tetap_ada_di_accordion_dengan_koordinat_kosong(): void
+    {
+        $this->posko('Tanpa Titik');
+
+        $baris = $this->bariskuPosko($this->props(), 'Tanpa Titik');
+
+        $this->assertNull($baris['latitude']);
+        $this->assertNull($baris['longitude']);
+    }
+
+    public function test_jumlah_posko_tanpa_titik_lokasi_hanya_untuk_admin_pelaporan(): void
+    {
+        $this->posko('Ada Titik')->update(['latitude' => -2.21, 'longitude' => 113.92]);
+        $this->posko('Kosong A');
+        $this->posko('Kosong B');
+
+        $this->assertNull($this->props()['poskoTanpaTitikLokasi']);
+        $this->assertNull($this->props('?dari=2026-12-20&sampai=2026-12-24', $this->akunPelaporan('operator-posko'))['poskoTanpaTitikLokasi']);
+
+        foreach (['admin-pelaporan', 'superadmin'] as $role) {
+            $this->assertSame(2, $this->props('?dari=2026-12-20&sampai=2026-12-24', $this->akunPelaporan($role))['poskoTanpaTitikLokasi']);
+        }
+    }
+
+    public function test_jumlah_posko_tanpa_titik_lokasi_mengikuti_filter_kabupaten_kota(): void
+    {
+        $this->posko('Palangka Kosong');
+        $this->posko('Kotawaringin Kosong', $this->kotawaringin);
+
+        $props = $this->props('?dari=2026-12-20&sampai=2026-12-24&kabupaten_kota='.$this->kotawaringin->id, $this->akunPelaporan('admin-pelaporan'));
+
+        $this->assertSame(1, $props['poskoTanpaTitikLokasi']);
     }
 }

@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 // MapLibre besar; baru diunduh saat tab Status Simpul dibuka.
 const PetaSebaranSimpul = lazy(() => import('@/components/PetaSebaranSimpul'))
+const PetaPosko = lazy(() => import('@/components/PetaPosko'))
 
 const angka = (n) => Number(n ?? 0).toLocaleString('id-ID')
 
@@ -399,7 +400,7 @@ const PELAYANAN = [
   { kunci: 'penggunaan_rest_area', label: 'Penggunaan Rest Area' },
 ]
 
-function PoskoTab({ posko, opsiKabupatenKota, kabupatenKota, onKabupatenKota }) {
+function PoskoTab({ posko, tanggalTerakhir, tanpaTitikLokasi, opsiKabupatenKota, kabupatenKota, onKabupatenKota }) {
   const { ringkasan, personil_per_instansi: instansi, kabupaten_kota: grup } = posko
   const semuaPosko = grup.flatMap((g) => g.posko)
 
@@ -446,6 +447,10 @@ function PoskoTab({ posko, opsiKabupatenKota, kabupatenKota, onKabupatenKota }) 
         <Kosong>Tidak ada Posko untuk filter ini.</Kosong>
       ) : (
         <>
+          <Suspense fallback={<div role="status" aria-label="Memuat peta" className="h-80 animate-pulse rounded-lg border bg-muted motion-reduce:animate-none sm:h-[420px]" />}>
+            <PetaPosko posko={semuaPosko} tanggal={tanggalTerakhir} tanpaTitikLokasi={tanpaTitikLokasi} />
+          </Suspense>
+
           <section aria-label="Personil per Instansi" className="rounded-lg border">
             <h2 className="px-3 pt-3 text-sm font-medium">Personil per Instansi</h2>
             <p className="px-3 text-xs text-muted-foreground">Jumlah terbanyak dalam sehari, bukan jumlah antarhari.</p>
@@ -513,7 +518,7 @@ function PoskoTab({ posko, opsiKabupatenKota, kabupatenKota, onKabupatenKota }) 
   )
 }
 
-export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, posko }) {
+export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko }) {
   // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
   useLayoutEffect(() => {
     document.documentElement.classList.add('tema-publik')
@@ -676,7 +681,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
           </TabsContent>
 
           <TabsContent value="posko">
-            <PoskoTab posko={posko} opsiKabupatenKota={opsi.kabupaten_kota} kabupatenKota={filter.kabupaten_kota} onKabupatenKota={(v) => ubah({ kabupaten_kota: v })} />
+            <PoskoTab posko={posko} tanggalTerakhir={filter.sampai} tanpaTitikLokasi={poskoTanpaTitikLokasi} opsiKabupatenKota={opsi.kabupaten_kota} kabupatenKota={filter.kabupaten_kota} onKabupatenKota={(v) => ubah({ kabupaten_kota: v })} />
           </TabsContent>
 
           <TabsContent value="kejadian" aria-label="Kejadian Menonjol">
