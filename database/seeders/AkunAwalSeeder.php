@@ -2,17 +2,19 @@
 
 namespace Database\Seeders;
 
+use App\Models\KabupatenKota;
+use App\Models\Posko;
 use App\Models\Simpul;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * Akun awal produksi Pelaporan Transportasi:
  *  - superadmin (login website /akses-internal dan /login-pelaporan), dibuat bila SEED_SUPERADMIN_EMAIL diisi
  *  - adminpelaporan (Admin Pelaporan)
  *  - satu Operator Simpul per Simpul: operator-{moda}-{kode}, mis. operator-udara-pky, operator-darat-pbun
+ *  - satu Operator Posko per kabupaten/kota yang punya Posko aktif: operator-posko-{kode wilayah}, mis. operator-posko-6271
  *
  * Password diacak dan DITAMPILKAN SEKALI di layar saat akun dibuat; catat lalu minta tiap pemilik menggantinya.
  * Aman dijalankan ulang: akun yang sudah ada tidak diubah dan tidak ditampilkan lagi. Operator untuk Simpul
@@ -39,6 +41,12 @@ class AkunAwalSeeder extends Seeder
             $moda = ['udara' => 'udara', 'laut_sungai' => 'laut', 'darat' => 'darat'][$simpul->moda->value];
             $kode = preg_replace('/[^a-z0-9]/', '', strtolower($simpul->tempat?->kode ?? (string) $simpul->id));
             $this->buat($baru, "operator-$moda-$kode", 'Operator '.$simpul->nama, 'operator-simpul', ['simpul_id' => $simpul->id]);
+        }
+
+        $wilayah = KabupatenKota::whereIn('id', Posko::where('is_active', true)->select('kabupaten_kota_id'))->orderBy('kode')->get();
+        foreach ($wilayah as $kabupatenKota) {
+            $kode = str_replace('.', '', $kabupatenKota->kode);
+            $this->buat($baru, "operator-posko-$kode", 'Operator Posko '.$kabupatenKota->nama, 'operator-posko', ['kabupaten_kota_id' => $kabupatenKota->id]);
         }
 
         if ($baru === []) {

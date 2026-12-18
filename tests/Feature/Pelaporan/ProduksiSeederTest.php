@@ -5,6 +5,7 @@ namespace Tests\Feature\Pelaporan;
 use App\Models\LaporanHarian;
 use App\Models\PeriodePemantauan;
 use App\Models\Perjalanan;
+use App\Models\Posko;
 use App\Models\Simpul;
 use App\Models\User;
 use Database\Seeders\ProduksiSeeder;
@@ -85,6 +86,16 @@ class ProduksiSeederTest extends TestCase
         $this->assertSame($pky->id, $operator->simpul_id);
         $this->assertSame(16, User::role('operator-simpul')->count());
 
+        $this->assertSame(14, Posko::count());
+        $pky = Posko::where('nama', 'Posko Terpadu Palangka Raya')->firstOrFail();
+        $this->assertSame('Kota Palangka Raya', $pky->kabupatenKota->nama);
+        $this->assertNotNull($pky->latitude);
+        $this->assertSame(0, Posko::whereNull('latitude')->orWhereNull('longitude')->count());
+        $this->assertSame(14, User::role('operator-posko')->count());
+        $opPosko = User::where('username', 'operator-posko-6271')->firstOrFail();
+        $this->assertSame($pky->kabupaten_kota_id, $opPosko->kabupaten_kota_id);
+        $this->assertTrue($opPosko->can('kelola', $pky));
+
         $hash = $operator->password;
         $perjalanan = Perjalanan::count();
         $this->seed(ProduksiSeeder::class);
@@ -92,5 +103,7 @@ class ProduksiSeederTest extends TestCase
         $this->assertSame(11 * 19, LaporanHarian::count());
         $this->assertSame($hash, $operator->fresh()->password);
         $this->assertSame(16, User::role('operator-simpul')->count());
+        $this->assertSame(14, Posko::count());
+        $this->assertSame(14, User::role('operator-posko')->count());
     }
 }
