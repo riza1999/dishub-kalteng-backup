@@ -60,10 +60,10 @@
   --shadow-2xl: 0 4px 10px -2px hsl(0 0 0 / 0.13);
   --tracking-normal: -0.01em;
   --spacing: 0.25rem;
-  /* Warna moda: darat = hijau, laut & sungai = teal (air), udara = biru langit keunguan; teal dan biru langit dibedakan hue dan terangnya */
-  --moda-darat: oklch(0.58 0.15 145);
-  --moda-laut: oklch(0.52 0.10 200);
-  --moda-udara: oklch(0.70 0.14 255);
+  /* Warna moda: darat = kuning, laut & sungai = biru tua, udara = abu awan */
+  --moda-darat: oklch(0.7858 0.1598 85.31);
+  --moda-laut: oklch(0.3704 0.1548 265.82);
+  --moda-udara: oklch(0.72 0.015 250);
 }
 
 .dark {
