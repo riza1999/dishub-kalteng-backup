@@ -2,13 +2,10 @@
 
 namespace App\Pelaporan;
 
-use App\Enums\KondisiCuaca;
-use App\Enums\KondisiLaluLintas;
 use App\Models\Instansi;
 use App\Models\KabupatenKota;
 use App\Models\LaporanPosko;
 use App\Models\Posko;
-use Carbon\CarbonImmutable;
 
 /**
  * Rekap Posko: angka tab Posko di dashboard publik (filter -> hasil), di samping RekapPelaporan untuk Simpul.
