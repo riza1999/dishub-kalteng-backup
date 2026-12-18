@@ -193,6 +193,23 @@ class RekapDashboardTest extends TestCase
         $this->assertSame(['udara' => 0, 'laut_sungai' => 0, 'darat' => 0], collect($tren['2026-12-14'])->except('tanggal')->all());
     }
 
+    public function test_tren_armada_dan_kargo_harian_per_moda(): void
+    {
+        $udara = Simpul::factory()->create(['moda' => Moda::Udara]);
+        $darat = Simpul::factory()->create(['moda' => Moda::Darat]);
+        $this->laporan($udara, '2026-12-15', [['penumpang' => 10, 'kargo_kg' => 100], ['penumpang' => 5, 'kargo_kg' => 50, 'arah' => Arah::Datang]]);
+        $this->laporan($darat, '2026-12-15', [['penumpang' => 2, 'kargo_kg' => 7]]);
+
+        $rekap = $this->rekap('?dari=2026-12-14&sampai=2026-12-16')['rekap'];
+        $armada = collect($rekap['tren_armada'])->keyBy('tanggal');
+        $kargo = collect($rekap['tren_kargo'])->keyBy('tanggal');
+
+        $this->assertSame(['2026-12-14', '2026-12-15', '2026-12-16'], $armada->keys()->all());
+        $this->assertSame(['udara' => 2, 'laut_sungai' => 0, 'darat' => 1], collect($armada['2026-12-15'])->except('tanggal')->all());
+        $this->assertSame(['udara' => 150, 'laut_sungai' => 0, 'darat' => 7], collect($kargo['2026-12-15'])->except('tanggal')->all());
+        $this->assertSame(['udara' => 0, 'laut_sungai' => 0, 'darat' => 0], collect($kargo['2026-12-14'])->except('tanggal')->all());
+    }
+
     public function test_props_publik_tidak_membocorkan_catatan_perjalanan_kendaraan_atau_rute(): void
     {
         $s = Simpul::factory()->create();

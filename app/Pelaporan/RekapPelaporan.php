@@ -85,6 +85,8 @@ class RekapPelaporan
      * @return array{
      *   total: array{penumpang: array, kargo: array, armada: array},
      *   tren: array<int, array<string, int|string>>,
+     *   tren_armada: array<int, array<string, int|string>>,
+     *   tren_kargo: array<int, array<string, int|string>>,
      *   simpul: array<int, array<string, mixed>>,
      *   rute: array{kelompok: string, berangkat: array, datang: array}
      * }
@@ -125,6 +127,7 @@ class RekapPelaporan
         for ($t = $filter->dari; $t->lessThanOrEqualTo($filter->sampai); $t = $t->addDay()) {
             $tren[$t->format('Y-m-d')] = ['tanggal' => $t->format('Y-m-d')] + array_fill_keys(array_column(Moda::cases(), 'value'), 0);
         }
+        $trenArmada = $trenKargo = $tren;
 
         foreach ($baris as $b) {
             $simpul = $simpuls[$b->simpul_id];
@@ -137,6 +140,8 @@ class RekapPelaporan
 
             $perSimpul[$b->simpul_id][$b->status] = ($perSimpul[$b->simpul_id][$b->status] ?? 0) + (int) $b->jumlah;
             $tren[$tgl][$simpul->moda->value] += (int) $b->penumpang;
+            $trenArmada[$tgl][$simpul->moda->value] += (int) $b->jumlah;
+            $trenKargo[$tgl][$simpul->moda->value] += (int) $b->kargo;
         }
         foreach ($total as $k => $v) {
             $total[$k]['gabungan'] = $v['berangkat'] + $v['datang'];
@@ -171,7 +176,7 @@ class RekapPelaporan
             ];
         }
 
-        return ['total' => $total, 'tren' => array_values($tren), 'simpul' => $tabel, 'rute' => $this->rute($filter)];
+        return ['total' => $total, 'tren' => array_values($tren), 'tren_armada' => array_values($trenArmada), 'tren_kargo' => array_values($trenKargo), 'simpul' => $tabel, 'rute' => $this->rute($filter)];
     }
 
     /**
