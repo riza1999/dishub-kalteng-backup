@@ -285,6 +285,20 @@ class OperatorPoskoTest extends TestCase
         $this->assertTrue($operatorSimpul->fresh()->is_active);
     }
 
+    public function test_operator_posko_mengganti_password_sendiri(): void
+    {
+        $operator = $this->operatorPosko();
+
+        $this->actingAs($operator)->get('/pelaporan/password')->assertOk();
+        $this->put('/pelaporan/password', [
+            'current_password' => 'rahasia123',
+            'password' => 'baru123456',
+            'password_confirmation' => 'baru123456',
+        ])->assertRedirect('/pelaporan/password');
+
+        $this->assertTrue(Hash::check('baru123456', $operator->fresh()->password));
+    }
+
     public function test_operator_simpul_tetap_masuk_ke_beranda_simpul(): void
     {
         $operator = $this->operatorSimpul();

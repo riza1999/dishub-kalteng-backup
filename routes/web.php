@@ -321,6 +321,11 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::post('/', [OperatorPoskoController::class, 'store'])->name('store');
         });
 
+        Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
+            Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
+            Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+        });
+
         Route::get('posko', PoskoBerandaController::class)->middleware('role:operator-posko')->name('posko.beranda');
 
         Route::middleware('role:superadmin')->prefix('admin-pelaporan')->name('admin-pelaporan.')->group(function () {
@@ -360,8 +365,5 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
                 Route::patch('kejadian/{kejadian}/sembunyikan', [KejadianMenonjolController::class, 'sembunyikan'])->name('kejadian.sembunyikan');
                 Route::patch('kejadian/{kejadian}/tampilkan', [KejadianMenonjolController::class, 'tampilkan'])->name('kejadian.tampilkan');
             });
-
-            Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
-            Route::put('password', [PasswordController::class, 'update'])->name('password.update');
         });
     });
