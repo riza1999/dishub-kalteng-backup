@@ -70,6 +70,7 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkInde
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
 use App\Http\Controllers\Pelaporan\DokumentasiController;
+use App\Http\Controllers\Pelaporan\InstansiController;
 use App\Http\Controllers\Pelaporan\JadwalRutinController;
 use App\Http\Controllers\Pelaporan\KejadianMenonjolController;
 use App\Http\Controllers\Pelaporan\LaporanHarianController;
@@ -299,6 +300,14 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::put('{tempat}', [TempatController::class, 'update'])->name('update');
             Route::patch('{tempat}/nonaktifkan', [TempatController::class, 'nonaktifkan'])->name('nonaktifkan');
             Route::patch('{tempat}/aktifkan', [TempatController::class, 'aktifkan'])->name('aktifkan');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('instansi')->name('instansi.')->group(function () {
+            Route::get('/', [InstansiController::class, 'index'])->name('index');
+            Route::post('/', [InstansiController::class, 'store'])->name('store');
+            Route::put('{instansi}', [InstansiController::class, 'update'])->name('update');
+            Route::patch('{instansi}/nonaktifkan', [InstansiController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{instansi}/aktifkan', [InstansiController::class, 'aktifkan'])->name('aktifkan');
         });
 
         Route::middleware('role:admin-pelaporan|superadmin')->prefix('periode')->name('periode.')->group(function () {

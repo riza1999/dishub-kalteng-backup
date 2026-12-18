@@ -14,7 +14,7 @@ use Illuminate\Database\Seeder;
  *
  *   php artisan db:seed --class=ProduksiSeeder --force
  *
- * Isi: peran, Simpul dan Tempat awal, akun admin dan Operator Simpul (password acak, tampil sekali),
+ * Isi: peran, Simpul, Tempat, dan Instansi awal, akun admin dan Operator Simpul (password acak, tampil sekali),
  * dan riwayat Nataru 2025/26 dari workbook. Aman dijalankan ulang.
  */
 class ProduksiSeeder extends Seeder
@@ -24,6 +24,7 @@ class ProduksiSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             SimpulSeeder::class, // 15 Simpul + daftar Tempat baku
+            InstansiSeeder::class,
         ]);
 
         // Terminal Sanggu Buntok punya data di workbook Nataru tetapi belum ada di 15 Simpul awal.
