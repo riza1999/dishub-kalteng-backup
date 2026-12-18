@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react'
+import ModaBadge from '@/components/ModaBadge'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
 export default function Index({ tempats }) {
@@ -33,7 +34,7 @@ export default function Index({ tempats }) {
               <tr key={t.id} className={`border-b last:border-0 ${t.is_active ? '' : 'text-muted-foreground'}`}>
                 <td className="px-3 py-2 font-mono font-medium">{t.kode}</td>
                 <td className="px-3 py-2">{t.nama}</td>
-                <td className="px-3 py-2">{t.moda_label}</td>
+                <td className="px-3 py-2"><ModaBadge moda={t.moda} label={t.moda_label} /></td>
                 <td className="px-3 py-2">{t.kabupaten_kota}<span className="block text-xs text-muted-foreground">{t.provinsi}</span></td>
                 <td className="px-3 py-2">{t.is_active ? 'Aktif' : 'Nonaktif'}</td>
                 <td className="flex justify-end gap-2 px-3 py-2">

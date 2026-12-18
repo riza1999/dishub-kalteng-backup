@@ -1,43 +1,93 @@
-import { Link, router, usePage } from '@inertiajs/react'
+import { Link, usePage } from '@inertiajs/react'
+import { CalendarClock, ClipboardList, Home, MapPin, Route, ShieldCheck, Waypoints } from 'lucide-react'
+import NavUser from '@/components/NavUser'
+import { Separator } from '@/components/ui/separator'
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
+} from '@/components/ui/sidebar'
+
+function NavItem({ item, url }) {
+  const { isMobile, setOpenMobile } = useSidebar()
+  const aktif = url === item.href || url.startsWith(`${item.href}/`)
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={aktif}>
+        <Link href={item.href} onClick={() => isMobile && setOpenMobile(false)}>
+          <item.icon />
+          <span>{item.label}</span>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
+
+function Menu({ label, items, url }) {
+  if (items.length === 0) return null
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarMenu>{items.map((i) => <NavItem key={i.href} item={i} url={url} />)}</SidebarMenu>
+    </SidebarGroup>
+  )
+}
 
 export default function PengelolaanLayout({ title, children }) {
-  const { flash, auth } = usePage().props
+  const { props, url } = usePage()
+  const { flash, auth } = props
+  const path = url.split('?')[0]
   const success = flash?.success
   const roles = auth?.roles ?? []
+  const operator = roles.includes('operator-simpul')
   const pengelola = roles.includes('admin-pelaporan') || roles.includes('superadmin')
 
+  const utama = [
+    operator && { href: '/pelaporan/beranda', label: 'Beranda', icon: Home },
+    pengelola && { href: '/pelaporan/laporan', label: 'Laporan', icon: ClipboardList },
+    (pengelola || operator) && { href: '/pelaporan/jadwal-rutin', label: 'Jadwal Rutin', icon: CalendarClock },
+  ].filter(Boolean)
+
+  const data = [
+    pengelola && { href: '/pelaporan/simpul', label: 'Simpul', icon: Waypoints },
+    pengelola && { href: '/pelaporan/tempat', label: 'Tempat', icon: MapPin },
+    pengelola && { href: '/pelaporan/periode', label: 'Periode', icon: Route },
+    roles.includes('superadmin') && { href: '/pelaporan/admin-pelaporan', label: 'Admin Pelaporan', icon: ShieldCheck },
+  ].filter(Boolean)
+
   return (
-    <>
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
-          <img src="/assets/images/logo-dishub.png" alt="Logo Dishub Kalteng" className="h-10 w-auto" />
-          <span className="font-semibold">Pengelolaan Pelaporan</span>
-          <nav className="ml-6 flex gap-4 text-sm">
-            {roles.includes('operator-simpul') && <Link href="/pelaporan/beranda" className="hover:underline">Beranda</Link>}
-            {pengelola && <Link href="/pelaporan/laporan" className="hover:underline">Laporan</Link>}
-            {(pengelola || roles.includes('operator-simpul')) && <Link href="/pelaporan/jadwal-rutin" className="hover:underline">Jadwal Rutin</Link>}
-            {pengelola && <Link href="/pelaporan/simpul" className="hover:underline">Simpul</Link>}
-            {pengelola && <Link href="/pelaporan/tempat" className="hover:underline">Tempat</Link>}
-            {pengelola && <Link href="/pelaporan/periode" className="hover:underline">Periode</Link>}
-            {roles.includes('superadmin') && <Link href="/pelaporan/admin-pelaporan" className="hover:underline">Admin Pelaporan</Link>}
-            <Link href="/pelaporan/password" className="hover:underline">Ganti Password</Link>
-          </nav>
-          <button
-            type="button"
-            onClick={() => router.post('/pelaporan/logout')}
-            className="ml-auto rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
-          >
-            Keluar
-          </button>
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-3 px-2 py-1.5">
+            <img src="/assets/images/logo-pelaporan.png" alt="" width={34} height={40} className="h-10 w-auto shrink-0 object-contain" />
+            <span className="grid min-w-0 text-sm leading-tight">
+              <span className="truncate font-semibold">Pelaporan</span>
+              <span className="truncate text-xs text-muted-foreground">Dishub Kalteng</span>
+            </span>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <Menu label="Pelaporan" items={utama} url={path} />
+          <Menu label="Data Master" items={data} url={path} />
+        </SidebarContent>
+        <SidebarFooter>
+          <NavUser name={auth?.name} roles={auth?.roles} />
+        </SidebarFooter>
+      </Sidebar>
+
+      <SidebarInset>
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/90 px-3 backdrop-blur md:h-12 md:px-4">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
+          <h1 className="truncate text-base font-medium">{title}</h1>
+        </header>
+        <div className="flex flex-1 flex-col gap-4 p-3 md:p-6">
+          {success && (
+            <p role="status" className="rounded-md border bg-secondary px-3 py-2 text-sm">{success}</p>
+          )}
+          {children}
         </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">
-        <h1 className="mb-4 text-xl font-semibold">{title}</h1>
-        {success && (
-          <p role="status" className="mb-4 rounded-md border bg-secondary px-3 py-2 text-sm">{success}</p>
-        )}
-        {children}
-      </main>
-    </>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

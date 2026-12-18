@@ -45,9 +45,9 @@ const STATUS = [
 ]
 
 const WARNA_MODA = {
-  udara: 'var(--chart-udara)',
-  laut_sungai: 'var(--chart-laut)',
-  darat: 'var(--chart-darat)',
+  udara: 'var(--moda-udara)',
+  laut_sungai: 'var(--moda-laut)',
+  darat: 'var(--moda-darat)',
 }
 
 const LABEL_STATUS = { normal: 'Normal', divert: 'Divert', delay: 'Delay', cancel: 'Cancel' }
@@ -207,8 +207,8 @@ function Perbandingan({ data }) {
   const kartu = KARTU.find((k) => k.kunci === ukuran)
   const nilai = (b, sisi) => b[sisi]?.[ukuran] ?? null
   const config = {
-    sekarang: { label: data.periode.nama, color: 'var(--chart-udara)' },
-    pembanding: { label: data.pembanding.nama, color: 'var(--chart-darat)' },
+    sekarang: { label: data.periode.nama, color: 'var(--chart-1)' },
+    pembanding: { label: data.pembanding.nama, color: 'var(--chart-2)' },
   }
   const seri = data.baris.map((b) => ({ label: b.label, sekarang: nilai(b, 'sekarang'), pembanding: nilai(b, 'pembanding') }))
 
