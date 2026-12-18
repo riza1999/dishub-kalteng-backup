@@ -364,6 +364,7 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
         Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->scopeBindings()->group(function () {
             Route::get('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'show'])->name('laporan-posko.show');
             Route::put('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'update'])->name('laporan-posko.update');
+            Route::delete('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'destroy'])->middleware('role:admin-pelaporan|superadmin')->name('laporan-posko.destroy');
             Route::post('laporan-posko/{posko}/{tanggal}/kejadian', [KejadianMenonjolController::class, 'storePosko'])->name('kejadian.store-posko');
             Route::post('laporan-posko/{posko}/{tanggal}/dokumentasi', [DokumentasiController::class, 'storeLaporanPosko'])->name('dokumentasi.laporan-posko');
         });

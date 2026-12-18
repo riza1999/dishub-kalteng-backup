@@ -103,7 +103,7 @@ Akun yang terikat ke tepat satu kabupaten/kota dan mengisi Laporan Posko untuk s
 _Avoid_: akun kabupaten, petugas posko, operator (tanpa keterangan)
 
 **Laporan Posko**:
-Laporan pengawasan satu Posko untuk satu tanggal di dalam Masa Operasional-nya. Hanya ada satu per Posko per tanggal, langsung tampil tanpa verifikasi, dan tanggal lampau boleh diubah kapan saja. Dianggap masuk begitu Kondisi Lalu Lintas dan Kondisi Cuaca terisi; sebelum itu Posko tersebut Belum Lapor pada tanggal itu.
+Laporan pengawasan satu Posko untuk satu tanggal di dalam Masa Operasional-nya. Hanya ada satu per Posko per tanggal, langsung tampil tanpa verifikasi, dan tanggal lampau boleh diubah kapan saja. Dianggap masuk begitu Kondisi Lalu Lintas dan Kondisi Cuaca terisi; sebelum itu Posko tersebut Belum Lapor pada tanggal itu. Hanya Admin Pelaporan yang boleh menghapusnya, tanpa batas tanggal; penghapusan permanen dan mengembalikan tanggal itu ke Belum Lapor. Personil dan Dokumentasi laporan ikut terhapus, sedangkan Kejadian Menonjol Posko pada tanggal itu tetap ada.
 _Avoid_: laporan harian (itu milik Simpul), laporan pengawasan
 
 **Kondisi Lalu Lintas**:

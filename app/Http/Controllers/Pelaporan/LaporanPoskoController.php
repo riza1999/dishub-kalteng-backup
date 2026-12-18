@@ -14,7 +14,9 @@ use App\Models\Posko;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -86,6 +88,7 @@ class LaporanPoskoController extends Controller
                 ])->values(),
             'dokumentasi' => ($laporan?->dokumentasis ?? collect())->map(fn (Dokumentasi $d) => $d->untuk($user))->values(),
             'maksFoto' => Dokumentasi::MAKS_PER_INDUK,
+            'bisaHapus' => $laporan !== null && $user->hasAnyRole(['admin-pelaporan', 'superadmin']),
             'bisaSembunyikan' => $user->hasAnyRole(['admin-pelaporan', 'superadmin']),
             'personil' => $personil,
             'total_personil' => $personil->sum('jumlah'),
@@ -123,5 +126,23 @@ class LaporanPoskoController extends Controller
         }
 
         return redirect("/pelaporan/laporan-posko/{$posko->id}/{$tgl}")->with('success', 'Laporan Posko disimpan.');
+    }
+
+    /**
+     * Hanya Admin Pelaporan/superadmin (dijaga middleware route). Permanen: tanggal itu kembali Belum Lapor.
+     * Personil ikut terhapus lewat cascade; foto laporan dihapus bersama berkasnya; Kejadian Menonjol Posko tetap.
+     */
+    public function destroy(Request $request, Posko $posko, string $tanggal): RedirectResponse
+    {
+        $tgl = LaporanHarianController::parseTanggal($tanggal)->toDateString();
+        $laporan = $posko->laporanPoskos()->where('tanggal', $tgl)->firstOrFail();
+
+        DB::transaction(function () use ($laporan) {
+            $laporan->dokumentasis->each->hapusBerkas();
+            $laporan->delete();
+        });
+        Log::info('Laporan Posko dihapus', ['user_id' => $request->user()->id, 'posko_id' => $posko->id, 'tanggal' => $tgl]);
+
+        return redirect('/pelaporan/laporan-posko')->with('success', 'Laporan Posko dihapus.');
     }
 }

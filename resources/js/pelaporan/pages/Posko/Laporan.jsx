@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Head, Link } from '@inertiajs/react'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { Head, Link, router } from '@inertiajs/react'
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 import DokumentasiFoto from '@/components/DokumentasiFoto'
 import FormLaporanPosko from '@/components/FormLaporanPosko'
@@ -20,7 +20,7 @@ const PELAYANAN = [
   ['penggunaan_rest_area', 'Penggunaan Rest Area'],
 ]
 
-export default function Laporan({ posko, tanggal, laporan, personil, total_personil, lalulintasOptions, cuacaOptions, kejadian, dokumentasi, maksFoto, bisaSembunyikan }) {
+export default function Laporan({ posko, tanggal, laporan, personil, total_personil, lalulintasOptions, cuacaOptions, kejadian, dokumentasi, maksFoto, bisaSembunyikan, bisaHapus }) {
   const [ubah, setUbah] = useState(false)
   const [hapusTarget, setHapusTarget] = useState(null)
   const dasar = `/pelaporan/laporan-posko/${posko.id}/${tanggal}`
@@ -43,6 +43,20 @@ export default function Laporan({ posko, tanggal, laporan, personil, total_perso
         <div className="flex shrink-0 flex-col items-end gap-2">
           {belumLapor && <Badge variant="destructive">Belum Lapor</Badge>}
           <Button size="sm" onClick={() => setUbah(true)}><Pencil /> Ubah</Button>
+          {bisaHapus && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-destructive"
+              onClick={() => setHapusTarget({
+                judul: 'Hapus Laporan Posko?',
+                deskripsi: `Laporan ${posko.nama} tanggal ${tanggalPanjang(tanggal)} beserta personil dan fotonya dihapus permanen, dan tanggal itu kembali Belum Lapor. Kejadian Menonjol tidak ikut terhapus.`,
+                aksi: () => router.delete(dasar),
+              })}
+            >
+              <Trash2 /> Hapus
+            </Button>
+          )}
         </div>
       </div>
 
