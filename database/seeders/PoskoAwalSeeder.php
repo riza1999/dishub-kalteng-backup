@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Satu Posko awal per kabupaten/kota di Kalimantan Tengah, dengan titik lokasi di pusat ibu kota
- * (perkiraan; Admin Pelaporan menggeser titiknya dan mengisi Masa Operasional lewat Kelola Posko).
+ * (perkiraan; Admin Pelaporan menggeser titiknya lewat Kelola Posko), dan satu Masa Operasional awal.
  * Aman dijalankan ulang: Posko yang sudah ada (menurut nama dan kabupaten/kota) tidak diubah.
  */
 class PoskoAwalSeeder extends Seeder
@@ -31,6 +31,11 @@ class PoskoAwalSeeder extends Seeder
         '62.71' => ['Palangka Raya', -2.2161, 113.9135],
     ];
 
+    /** Masa Operasional awal: Nataru 2026/27. */
+    public const MASA_MULAI = '2026-12-18';
+
+    public const MASA_SELESAI = '2027-01-05';
+
     public function run(): void
     {
         foreach (self::IBU_KOTA as $kode => [$ibuKota, $lintang, $bujur]) {
@@ -41,10 +46,15 @@ class PoskoAwalSeeder extends Seeder
                 continue;
             }
 
-            Posko::firstOrCreate(
+            $posko = Posko::firstOrCreate(
                 ['nama' => "Posko Terpadu $ibuKota", 'kabupaten_kota_id' => $kabupatenKota->id],
                 ['keterangan_lokasi' => "Pusat kota $ibuKota", 'latitude' => $lintang, 'longitude' => $bujur, 'is_active' => true],
             );
+
+            // Hanya bila Posko belum punya Masa Operasional, supaya perubahan Admin tidak tertimpa saat seeder diulang.
+            if (! $posko->masaOperasionals()->exists()) {
+                $posko->masaOperasionals()->create(['tanggal_mulai' => self::MASA_MULAI, 'tanggal_selesai' => self::MASA_SELESAI]);
+            }
         }
     }
 }
