@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Head, router } from '@inertiajs/react'
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import {
   ChartContainer,
   ChartLegend,
@@ -355,6 +355,32 @@ function PilihRentang({ dari, sampai, onPilih }) {
   )
 }
 
+/** Tren harian per moda: garis untuk beberapa hari, batang bila hanya satu hari (garis satu titik tidak terbaca). */
+function TrenChart({ judul, data, moda, config, labelH }) {
+  const satuHari = data.length === 1
+  const Grafik = satuHari ? BarChart : LineChart
+  return (
+    <Card className="gap-2 py-4">
+      <CardHeader className="px-4"><CardTitle>{judul}</CardTitle></CardHeader>
+      <CardContent className="px-4">
+        <ChartContainer config={config} className="aspect-auto h-56 w-full md:h-64">
+          <Grafik data={data} margin={{ left: 0, right: 12, top: 8 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
+            <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
+            <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            {moda.map((m) => (satuHari
+              ? <Bar key={m.value} dataKey={m.value} fill={`var(--color-${m.value})`} radius={4} />
+              : <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={data.length <= 31} />
+            ))}
+          </Grafik>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  )
+}
+
 function Kosong({ children }) {
   return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }
@@ -453,57 +479,9 @@ export default function Index({ filter, opsi, rekap, periodes, labelH, perbandin
           </div>
 
           <TabsContent value="tren" className="space-y-3">
-            <Card className="gap-2 py-4">
-              <CardHeader className="px-4"><CardTitle>Tren penumpang harian per moda</CardTitle></CardHeader>
-              <CardContent className="px-4">
-                <ChartContainer config={config} className="aspect-auto h-56 w-full md:h-64">
-                  <LineChart data={rekap.tren} margin={{ left: 0, right: 12, top: 8 }}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
-                    <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
-                    <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
-                    <ChartLegend content={<ChartLegendContent />} />
-                    {opsi.moda.map((m) => (
-                      <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren.length <= 31} />
-                    ))}
-                  </LineChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
-            <Card className="gap-2 py-4">
-              <CardHeader className="px-4"><CardTitle>Tren armada harian per moda</CardTitle></CardHeader>
-              <CardContent className="px-4">
-                <ChartContainer config={config} className="aspect-auto h-56 w-full md:h-64">
-                  <LineChart data={rekap.tren_armada} margin={{ left: 0, right: 12, top: 8 }}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
-                    <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
-                    <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
-                    <ChartLegend content={<ChartLegendContent />} />
-                    {opsi.moda.map((m) => (
-                      <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren_armada.length <= 31} />
-                    ))}
-                  </LineChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
-            <Card className="gap-2 py-4">
-              <CardHeader className="px-4"><CardTitle>Tren kargo (kg) harian per moda</CardTitle></CardHeader>
-              <CardContent className="px-4">
-                <ChartContainer config={config} className="aspect-auto h-56 w-full md:h-64">
-                  <LineChart data={rekap.tren_kargo} margin={{ left: 0, right: 12, top: 8 }}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="tanggal" tickFormatter={(iso) => (labelH[iso] ? `${tanggalPendek(iso)} · ${labelH[iso]}` : tanggalPendek(iso))} tickLine={false} axisLine={false} minTickGap={24} />
-                    <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
-                    <ChartTooltip content={<ChartTooltipContent labelFormatter={(iso) => (labelH[iso] ? `${tanggalPanjang(iso)} (${labelH[iso]})` : tanggalPanjang(iso))} />} />
-                    <ChartLegend content={<ChartLegendContent />} />
-                    {opsi.moda.map((m) => (
-                      <Line key={m.value} dataKey={m.value} type="monotone" stroke={`var(--color-${m.value})`} strokeWidth={2} dot={rekap.tren_kargo.length <= 31} />
-                    ))}
-                  </LineChart>
-                </ChartContainer>
-              </CardContent>
-            </Card>
+            <TrenChart judul="Tren penumpang harian per moda" data={rekap.tren} moda={opsi.moda} config={config} labelH={labelH} />
+            <TrenChart judul="Tren armada harian per moda" data={rekap.tren_armada} moda={opsi.moda} config={config} labelH={labelH} />
+            <TrenChart judul="Tren kargo (kg) harian per moda" data={rekap.tren_kargo} moda={opsi.moda} config={config} labelH={labelH} />
             {perbandingan && <Perbandingan data={perbandingan} />}
           </TabsContent>
 
