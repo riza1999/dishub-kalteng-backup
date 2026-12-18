@@ -37,7 +37,7 @@ function Pilihan({ legend, name, options, value, onChange, error }) {
 }
 
 /** Isian rutin Laporan Posko: Kondisi Lalu Lintas, Kondisi Cuaca, Pelayanan Masyarakat, Catatan Petugas. */
-export default function FormLaporanPosko({ posko, tanggal, laporan, lalulintasOptions, cuacaOptions, onSelesai, batal }) {
+export default function FormLaporanPosko({ posko, tanggal, laporan, personil = [], lalulintasOptions, cuacaOptions, onSelesai, batal }) {
   const { data, setData, put, processing, errors } = useForm({
     kondisi_lalu_lintas: laporan.kondisi_lalu_lintas ?? '',
     kondisi_cuaca: laporan.kondisi_cuaca ?? '',
@@ -46,6 +46,7 @@ export default function FormLaporanPosko({ posko, tanggal, laporan, lalulintasOp
     pelayanan_informasi: laporan.pelayanan_informasi ?? 0,
     penggunaan_rest_area: laporan.penggunaan_rest_area ?? 0,
     catatan_petugas: laporan.catatan_petugas ?? '',
+    personil: Object.fromEntries(personil.map((p) => [p.instansi_id, p.jumlah])),
   })
 
   const submit = (e) => {
@@ -68,6 +69,20 @@ export default function FormLaporanPosko({ posko, tanggal, laporan, lalulintasOp
           </Field>
         ))}
       </fieldset>
+      {personil.length > 0 && (
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="mb-1.5 text-sm font-medium sm:col-span-2">Personil</legend>
+          {personil.map((p) => {
+            const id = `personil_${p.instansi_id}`
+            const galat = errors[`personil.${p.instansi_id}`]
+            return (
+              <Field key={p.instansi_id} id={id} label={p.aktif ? p.nama : `${p.nama} (nonaktif)`} error={galat}>
+                <Input id={id} type="number" inputMode="numeric" min={0} step={1} value={data.personil[p.instansi_id]} onChange={(e) => setData('personil', { ...data.personil, [p.instansi_id]: e.target.value })} aria-invalid={!!galat || undefined} />
+              </Field>
+            )
+          })}
+        </fieldset>
+      )}
       <Field id="catatan_petugas" label="Catatan Petugas" error={errors.catatan_petugas}>
         <Textarea id="catatan_petugas" rows={3} value={data.catatan_petugas} onChange={(e) => setData('catatan_petugas', e.target.value)} />
         <p className="mt-1 text-sm text-muted-foreground">Hanya terlihat oleh Operator Posko daerah ini dan Admin Pelaporan.</p>

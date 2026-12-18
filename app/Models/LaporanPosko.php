@@ -7,6 +7,7 @@ use App\Enums\KondisiLaluLintas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Laporan satu Posko untuk satu tanggal. Dianggap masuk begitu Kondisi Lalu Lintas dan Kondisi Cuaca terisi. */
 class LaporanPosko extends Model
@@ -36,6 +37,11 @@ class LaporanPosko extends Model
     public function posko(): BelongsTo
     {
         return $this->belongsTo(Posko::class);
+    }
+
+    public function personils(): HasMany
+    {
+        return $this->hasMany(LaporanPoskoPersonil::class);
     }
 
     public function pengubah(): BelongsTo

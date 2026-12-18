@@ -17,7 +17,7 @@ const PELAYANAN = [
   ['penggunaan_rest_area', 'Penggunaan Rest Area'],
 ]
 
-export default function Laporan({ posko, tanggal, laporan, lalulintasOptions, cuacaOptions }) {
+export default function Laporan({ posko, tanggal, laporan, personil, total_personil, lalulintasOptions, cuacaOptions }) {
   const [ubah, setUbah] = useState(false)
   const label = (opsi, v) => opsi.find((o) => o.value === v)?.label
   const belumLapor = !laporan.kondisi_lalu_lintas || !laporan.kondisi_cuaca
@@ -53,6 +53,26 @@ export default function Laporan({ posko, tanggal, laporan, lalulintasOptions, cu
         </div>
       </dl>
 
+      <section className="rounded-lg border bg-card p-4">
+        <h3 className="text-sm font-medium">Personil</h3>
+        {personil.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">Belum ada Instansi aktif.</p>
+        ) : (
+          <dl className="mt-2 grid gap-1.5 text-sm">
+            {personil.map((p) => (
+              <div key={p.instansi_id} className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{p.nama}{!p.aktif && ' (nonaktif)'}</dt>
+                <dd className="font-medium tabular-nums">{p.jumlah}</dd>
+              </div>
+            ))}
+            <div className="mt-1 flex justify-between gap-3 border-t pt-2">
+              <dt className="font-medium">Total Personil</dt>
+              <dd className="font-semibold tabular-nums">{total_personil}</dd>
+            </div>
+          </dl>
+        )}
+      </section>
+
       {laporan.diubah_pada && (
         <p className="text-sm text-muted-foreground">Terakhir diubah oleh {laporan.diubah_oleh ?? 'akun yang sudah dihapus'}, {laporan.diubah_pada} WIB.</p>
       )}
@@ -63,6 +83,7 @@ export default function Laporan({ posko, tanggal, laporan, lalulintasOptions, cu
           posko={posko}
           tanggal={tanggal}
           laporan={laporan}
+          personil={personil}
           lalulintasOptions={lalulintasOptions}
           cuacaOptions={cuacaOptions}
           onSelesai={() => setUbah(false)}

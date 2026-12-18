@@ -6,6 +6,7 @@ use App\Enums\KondisiCuaca;
 use App\Enums\KondisiLaluLintas;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\LaporanPoskoRequest;
+use App\Models\Instansi;
 use App\Models\LaporanPosko;
 use App\Models\Posko;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,14 @@ class LaporanPoskoController extends Controller
         $laporan = $posko->laporanPoskos()->with('pengubah')->where('tanggal', $tgl)->first();
         abort_if($laporan === null && ! $posko->dalamMasaOperasional($tgl), 404);
 
+        $tercatat = $laporan?->personils()->pluck('jumlah', 'instansi_id') ?? collect();
+        $personil = Instansi::untukLaporan($laporan)->get()->map(fn (Instansi $i) => [
+            'instansi_id' => $i->id, 'nama' => $i->nama, 'aktif' => $i->is_active, 'jumlah' => (int) ($tercatat[$i->id] ?? 0),
+        ])->values();
+
         return Inertia::render('Posko/Laporan', [
+            'personil' => $personil,
+            'total_personil' => $personil->sum('jumlah'),
             'posko' => ['id' => $posko->id, 'nama' => $posko->nama, 'keterangan_lokasi' => $posko->keterangan_lokasi, 'kabupaten_kota' => $posko->kabupatenKota->nama],
             'tanggal' => $tgl,
             'laporan' => [
@@ -54,6 +62,9 @@ class LaporanPoskoController extends Controller
         $laporan ??= new LaporanPosko(['posko_id' => $posko->id, 'tanggal' => $tgl]);
         $laporan->fill($request->dataLaporan());
         $laporan->forceFill(['diubah_oleh' => $request->user()->id, 'diubah_pada' => now()])->save();
+        foreach ($request->dataPersonil() as $instansiId => $jumlah) {
+            $laporan->personils()->updateOrCreate(['instansi_id' => $instansiId], ['jumlah' => $jumlah]);
+        }
 
         return redirect("/pelaporan/laporan-posko/{$posko->id}/{$tgl}")->with('success', 'Laporan Posko disimpan.');
     }
