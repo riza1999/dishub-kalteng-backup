@@ -1,6 +1,6 @@
 # Dishub Kalteng
 
-Website dan sistem internal Dinas Perhubungan Provinsi Kalimantan Tengah. Konteks ini mencakup Pelaporan Transportasi: simpul-simpul transportasi melaporkan operasional hariannya, lalu laporan itu digabung menjadi dashboard publik.
+Website dan sistem internal Dinas Perhubungan Provinsi Kalimantan Tengah. Konteks ini mencakup Pelaporan Transportasi: simpul-simpul transportasi melaporkan operasional hariannya dan posko terpadu kabupaten/kota melaporkan pengawasannya, lalu laporan itu digabung menjadi dashboard publik.
 
 ## Language
 
@@ -26,7 +26,7 @@ Akun yang terikat ke tepat satu Simpul dan bertugas mengisi laporannya. Satu Sim
 _Avoid_: petugas, akun simpul
 
 **Admin Pelaporan**:
-Akun staf Dishub yang mengelola Simpul, akun Operator Simpul, dan Periode Pemantauan, serta boleh mengubah semua Laporan Harian. Berbeda dari peran admin website yang khusus menulis blog.
+Akun staf Dishub yang mengelola Simpul, akun Operator Simpul, akun Operator Posko, Instansi, dan Periode Pemantauan, serta boleh mengubah semua Laporan Harian, Posko, dan Laporan Posko. Berbeda dari peran admin website yang khusus menulis blog.
 _Avoid_: admin (tanpa keterangan)
 
 ### Pelaporan
@@ -82,11 +82,54 @@ Keadaan sebuah Simpul aktif yang pada suatu tanggal belum memiliki Perjalanan sa
 _Avoid_: kosong, nihil
 
 **Kejadian Menonjol**:
-Peristiwa penting di satu Simpul pada satu tanggal, dengan judul, uraian, dan jam. Satu tanggal boleh punya banyak.
+Peristiwa penting di satu Simpul atau satu Posko pada satu tanggal, dengan judul, uraian, dan jam. Satu tanggal boleh punya banyak. Hanya Admin Pelaporan yang bisa menyembunyikannya dari dashboard.
 _Avoid_: insiden, dampak nyata
 
 **Dokumentasi**:
-Foto yang dilampirkan ke Laporan Harian atau ke Kejadian Menonjol.
+Foto yang dilampirkan ke Laporan Harian, Laporan Posko, atau Kejadian Menonjol.
+
+### Posko
+
+**Posko**:
+Satu titik posko terpadu milik sebuah kabupaten/kota untuk mengawasi lalu lintas dan melayani masyarakat, misalnya posko di ruas jalan atau rest area. Punya nama, kabupaten/kota, keterangan lokasi, dan Titik Lokasi yang boleh kosong. Dikelola oleh Operator Posko kabupaten/kota itu dan oleh Admin Pelaporan. Posko bukan Simpul: tidak punya Moda, Perjalanan, atau Tempat (lihat ADR 0003). Posko yang tidak dipakai lagi dinonaktifkan, tidak dihapus.
+_Avoid_: pos pantau, posko simpul, titik posko (di label ringkas)
+
+**Masa Operasional**:
+Rentang tanggal sebuah Posko buka, misalnya selama Nataru. Satu Posko boleh punya beberapa Masa Operasional yang tidak saling tumpang-tindih, satu per musim. Laporan Posko hanya bisa diisi untuk tanggal di dalam Masa Operasional. Masa Operasional tidak bisa dipersempit atau dihapus bila memotong tanggal yang sudah punya Laporan Posko.
+_Avoid_: masa angkutan, periode posko (Periode Pemantauan adalah hal lain)
+
+**Operator Posko**:
+Akun yang terikat ke tepat satu kabupaten/kota dan mengisi Laporan Posko untuk semua Posko di daerah itu. Satu kabupaten/kota boleh punya beberapa Operator Posko. Akunnya dibuat oleh Admin Pelaporan.
+_Avoid_: akun kabupaten, petugas posko, operator (tanpa keterangan)
+
+**Laporan Posko**:
+Laporan pengawasan satu Posko untuk satu tanggal di dalam Masa Operasional-nya. Hanya ada satu per Posko per tanggal, langsung tampil tanpa verifikasi, dan tanggal lampau boleh diubah kapan saja. Dianggap masuk begitu Kondisi Lalu Lintas dan Kondisi Cuaca terisi; sebelum itu Posko tersebut Belum Lapor pada tanggal itu.
+_Avoid_: laporan harian (itu milik Simpul), laporan pengawasan
+
+**Kondisi Lalu Lintas**:
+Kondisi arus kendaraan terpadat yang teramati di sekitar Posko pada satu tanggal, dari tujuh tingkat: Lengang, Lancar, Ramai Lancar, Ramai Padat/Tersendat, Padat Merayap, Macet, dan Macet Total.
+_Avoid_: status jalan, kepadatan
+
+**Kondisi Cuaca**:
+Cuaca terburuk di Posko pada satu tanggal: Cerah, Berawan, Hujan, atau Ekstrem.
+
+**Instansi**:
+Satu entri dalam daftar baku lembaga yang menempatkan personil di Posko, misalnya Dinas Perhubungan, TNI, Polri, Dinas Kesehatan, Satpol PP, Jasa Raharja, dan BPBD. Dikelola oleh Admin Pelaporan. Instansi yang tidak dipakai lagi dinonaktifkan, tidak dihapus, dan tetap tampil di Laporan Posko yang sudah mencatatnya.
+_Avoid_: unsur, lembaga, stakeholder
+
+**Personil**:
+Jumlah orang dari satu Instansi yang berjaga di Posko pada tanggal Laporan Posko. Untuk rentang beberapa hari, personil tidak dijumlahkan antarhari; yang dipakai adalah jumlah terbanyak dalam sehari.
+_Avoid_: petugas, SDM
+
+**Pelayanan Masyarakat**:
+Jumlah orang yang dilayani Posko pada satu tanggal, dalam empat jenis: Pengunjung Posko, Pelayanan Kesehatan, Pelayanan Informasi, dan Penggunaan Rest Area. Untuk rentang beberapa hari, angkanya dijumlahkan.
+
+**Peta Posko**:
+Peta di tab Posko pada dashboard yang menampilkan satu marker per Posko yang lolos filter dan punya Titik Lokasi. Warna marker menunjukkan Kondisi Lalu Lintas pada tanggal terakhir rentang filter, cincin merah menandai Belum Lapor pada tanggal itu, dan abu-abu menandai Posko yang tidak sedang dalam Masa Operasional pada tanggal itu.
+
+**Catatan Petugas**:
+Teks bebas pada Laporan Posko tentang keadaan posko hari itu. Hanya untuk internal: terlihat oleh Operator Posko daerah itu dan Admin Pelaporan, tidak pernah di dashboard.
+_Avoid_: catatan (itu milik Laporan Harian), keterangan
 
 ### Waktu
 
