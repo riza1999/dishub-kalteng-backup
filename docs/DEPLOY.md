@@ -115,8 +115,11 @@ Satu Simpul boleh punya beberapa operator tambahan: buat dari menu Operator di P
 
 ```bash
 php artisan storage:link          # foto Dokumentasi dan unggahan website
-sudo chown -R www-data:www-data storage bootstrap/cache
-sudo chmod -R ug+rwX storage bootstrap/cache
+# Izin tulis untuk dua pemakai sekaligus: pemakai deploy (yang menjalankan artisan/composer) dan PHP-FPM (www-data).
+# Hanya `chown www-data` membuat artisan gagal ("Permission denied" di storage/logs/laravel.log).
+sudo apt install -y acl
+sudo setfacl -R  -m u:$USER:rwX -m u:www-data:rwX storage bootstrap/cache
+sudo setfacl -dR -m u:$USER:rwX -m u:www-data:rwX storage bootstrap/cache
 
 php artisan config:cache
 php artisan route:cache
@@ -230,25 +233,31 @@ pada tanggal yang sama (Perjalanan dibuat ulang), jadi koreksi manual atas tangg
 ## 9. Memperbarui aplikasi di server
 
 ```bash
-cd /var/www/dishub-kalteng
-php artisan down
-git pull --ff-only
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-php artisan migrate --force
-php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan event:cache
-php artisan up
+/var/www/dishub-kalteng/scripts/deploy.sh
 ```
 
-Cadangkan database sebelum migrasi (`mysqldump dishub_kalteng > cadangan-$(date +%F).sql`) dan folder
-`storage/app/public` (foto). Untuk membatalkan rilis: `git checkout <commit-lama>`, ulangi composer/npm/cache; migrasi
-yang sudah jalan tidak dibatalkan otomatis, jadi pulihkan dari cadangan bila skema berubah.
+Skrip menjalankan: cek working tree bersih, `php artisan down`, `git pull --ff-only`, `composer install --no-dev`,
+`npm ci && npm run build`, `migrate --force`, cache konfigurasi/rute/view/event, `php artisan up`, lalu restart PHP-FPM
+(butuh `sudo` tanpa password untuk `systemctl restart php8.4-fpm`). Jika gagal sebelum migrasi, situs dibuka kembali
+otomatis; jika gagal setelah migrasi, situs dibiarkan dalam mode maintenance supaya Anda memeriksanya dulu.
+
+Variabel opsional (nilai bawaan di kurung): `APP_DIR` (`/var/www/dishub-kalteng`), `REMOTE` (`new-origin`),
+`BRANCH` (`main`), `PHP_FPM` (`php8.4-fpm`), dan `BACKUP_DIR` (kosong). Bila `BACKUP_DIR` diisi, skrip membuat
+`mysqldump` terkompresi sebelum migrasi:
+
+```bash
+BACKUP_DIR=/var/backups/dishub /var/www/dishub-kalteng/scripts/deploy.sh
+```
+
+Cadangkan juga folder `storage/app/public` (foto). Untuk membatalkan rilis: `git checkout <commit-lama>`, ulangi
+composer/npm/cache; migrasi yang sudah jalan tidak dibatalkan otomatis, jadi pulihkan dari cadangan bila skema berubah.
 
 ## 10. Masalah umum
 
 | Gejala | Sebab dan solusi |
 |---|---|
 | Halaman putih / 500 | Lihat `storage/logs/laravel.log`; periksa izin tulis `storage` dan `bootstrap/cache` |
+| `artisan` gagal: `laravel.log could not be opened ... Permission denied` | pemakai deploy tidak boleh menulis `storage`. Jalankan perintah `setfacl` di langkah 5 (ganti `$USER` dengan nama pemakai bila lewat `sudo`) |
 | `SQLSTATE ... Access denied` | `.env` salah, atau spasi di depan `DB_*`; jalankan `php artisan config:clear` |
 | Tampilan berantakan, JS tidak jalan | `public/build` belum ada; jalankan `npm run build` |
 | Foto Dokumentasi tidak tampil | `php artisan storage:link` belum dijalankan |
