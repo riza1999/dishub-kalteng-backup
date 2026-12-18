@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Head, router } from '@inertiajs/react'
-import { KeyRound, Pencil, Plus } from 'lucide-react'
+import { KeyRound, Pencil, Plus, Search } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
@@ -9,14 +9,31 @@ import FormAkun from '@/components/FormAkun'
 import FormUbahOperatorPosko from '@/components/FormUbahOperatorPosko'
 import FormResetPassword from '@/components/FormResetPassword'
 import ResponsiveModal from '@/components/ResponsiveModal'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
-export default function Index({ operators, wilayahOptions }) {
+export default function Index({ operators, wilayahOptions, filters }) {
   const [konfirmasi, setKonfirmasi] = useState(null)
   const [tambah, setTambah] = useState(false)
   const [reset, setReset] = useState(null)
   const [ubah, setUbah] = useState(null)
+  const [q, setQ] = useState(filters.q)
+  const awal = useRef(true)
+
+  const saring = (baru) => {
+    const query = { q: baru.q, status: baru.status }
+    if (!query.q) delete query.q
+    if (query.status === 'semua') delete query.status
+    router.get('/pelaporan/operator-posko', query, { preserveScroll: true, preserveState: true, replace: true })
+  }
+
+  useEffect(() => {
+    if (awal.current) { awal.current = false; return }
+    const t = setTimeout(() => saring({ q: q.trim(), status: filters.status }), 300)
+    return () => clearTimeout(t)
+  }, [q])
 
   const ubahStatus = (op) => router.patch(`/pelaporan/operator/${op.id}/${op.is_active ? 'nonaktifkan' : 'aktifkan'}`, {}, { preserveScroll: true })
   const toggle = (op) => (op.is_active ? setKonfirmasi(op) : ubahStatus(op))
@@ -29,6 +46,21 @@ export default function Index({ operators, wilayahOptions }) {
         <Button type="button" className="sm:ml-auto sm:h-8" onClick={() => setTambah(true)}>
           <Plus />Tambah Operator Posko
         </Button>
+      </div>
+
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+        <div className="relative sm:max-w-xs sm:flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input type="search" aria-label="Cari nama, username, atau wilayah" placeholder="Cari nama, username, atau wilayah" className="pl-8" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <Select value={filters.status} onValueChange={(v) => saring({ q: q.trim(), status: v })}>
+          <SelectTrigger aria-label="Status akun" className="w-full sm:w-40"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="semua">Semua status</SelectItem>
+            <SelectItem value="aktif">Aktif</SelectItem>
+            <SelectItem value="nonaktif">Nonaktif</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <ul className="flex flex-col gap-2 md:hidden">
@@ -48,7 +80,7 @@ export default function Index({ operators, wilayahOptions }) {
           </li>
         ))}
         {operators.length === 0 && (
-          <li className="rounded-lg border bg-card py-6 text-center text-sm text-muted-foreground">Belum ada Operator Posko.</li>
+          <li className="rounded-lg border bg-card py-6 text-center text-sm text-muted-foreground">{filters.q || filters.status !== 'semua' ? 'Tidak ada Operator Posko yang cocok.' : 'Belum ada Operator Posko.'}</li>
         )}
       </ul>
 
@@ -81,7 +113,7 @@ export default function Index({ operators, wilayahOptions }) {
             ))}
             {operators.length === 0 && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Belum ada Operator Posko.</TableCell>
+                <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">{filters.q || filters.status !== 'semua' ? 'Tidak ada Operator Posko yang cocok.' : 'Belum ada Operator Posko.'}</TableCell>
               </TableRow>
             )}
           </TableBody>

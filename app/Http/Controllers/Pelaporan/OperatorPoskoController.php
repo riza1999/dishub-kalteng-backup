@@ -8,17 +8,27 @@ use App\Http\Requests\Pelaporan\UbahOperatorPoskoRequest;
 use App\Models\Provinsi;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /** Akun Operator Posko, dikelola Admin Pelaporan. Reset password dan aktif/nonaktif lewat OperatorController. */
 class OperatorPoskoController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $q = trim((string) $request->query('q', ''));
+        $status = in_array($request->query('status'), ['aktif', 'nonaktif'], true) ? $request->query('status') : 'semua';
+
         return Inertia::render('OperatorPosko/Index', [
+            'filters' => ['q' => $q, 'status' => $status],
             'operators' => User::role('operator-posko')->with('kabupatenKota')
                 ->join('kabupaten_kotas', 'kabupaten_kotas.id', '=', 'users.kabupaten_kota_id')
+                ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
+                    ->where('users.name', 'like', "%{$q}%")
+                    ->orWhere('users.username', 'like', "%{$q}%")
+                    ->orWhere('kabupaten_kotas.nama', 'like', "%{$q}%")))
+                ->when($status !== 'semua', fn ($query) => $query->where('users.is_active', $status === 'aktif'))
                 ->orderBy('kabupaten_kotas.nama')->orderBy('users.name')
                 ->select('users.*')->get()
                 ->map(fn (User $u) => [

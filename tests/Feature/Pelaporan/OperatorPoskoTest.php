@@ -205,6 +205,46 @@ class OperatorPoskoTest extends TestCase
         $this->assertNotSame('Baru', $operator->fresh()->name);
     }
 
+    public function test_daftar_operator_posko_bisa_dicari_menurut_nama_username_dan_wilayah(): void
+    {
+        $this->operatorPosko($this->kabupaten('Kota Palangka Raya'), ['username' => 'op.pky', 'name' => 'Ani Lestari']);
+        $this->operatorPosko($this->kabupaten('Kabupaten Kapuas'), ['username' => 'op.kps', 'name' => 'Budi Santoso']);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $cari = fn (string $q) => $this->get('/pelaporan/operator-posko?'.http_build_query(['q' => $q]));
+
+        $cari('lestari')->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'op.pky')->where('filters.q', 'lestari'));
+        $cari('OP.KPS')->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'op.kps'));
+        $cari('kapuas')->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'op.kps'));
+        $cari('palangka')->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'op.pky'));
+        $cari('tidak ada')->assertInertia(fn (Assert $p) => $p->has('operators', 0));
+        $cari('')->assertInertia(fn (Assert $p) => $p->has('operators', 2));
+    }
+
+    public function test_daftar_operator_posko_bisa_disaring_menurut_status_aktif(): void
+    {
+        $this->operatorPosko(null, ['username' => 'hidup']);
+        $this->operatorPosko(null, ['username' => 'mati', 'is_active' => false]);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->get('/pelaporan/operator-posko?status=aktif')
+            ->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'hidup')->where('filters.status', 'aktif'));
+        $this->get('/pelaporan/operator-posko?status=nonaktif')
+            ->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'mati'));
+        $this->get('/pelaporan/operator-posko?status=semua')->assertInertia(fn (Assert $p) => $p->has('operators', 2));
+        $this->get('/pelaporan/operator-posko?status=ngawur')->assertInertia(fn (Assert $p) => $p->has('operators', 2));
+    }
+
+    public function test_pencarian_dan_status_bisa_digabung(): void
+    {
+        $this->operatorPosko(null, ['username' => 'sari.a']);
+        $this->operatorPosko(null, ['username' => 'sari.b', 'is_active' => false]);
+        $this->actingAs($this->akun('admin-pelaporan'));
+
+        $this->get('/pelaporan/operator-posko?q=sari&status=nonaktif')
+            ->assertInertia(fn (Assert $p) => $p->has('operators', 1)->where('operators.0.username', 'sari.b'));
+    }
+
     // --- Reset password, nonaktifkan, aktifkan --------------------------------------------
 
     public function test_admin_pelaporan_mereset_password_operator_posko(): void
