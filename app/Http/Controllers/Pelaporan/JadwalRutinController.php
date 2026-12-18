@@ -17,16 +17,27 @@ use Inertia\Response;
 
 class JadwalRutinController extends Controller
 {
-    /** Operator ke Jadwal Rutin Simpul-nya; pengelola ke Simpul aktif pertama. */
-    public function arahkan(Request $request): RedirectResponse
+    /** Operator ke Jadwal Rutin Simpul-nya; pengelola melihat daftar semua Simpul beserta jumlah jadwalnya. */
+    public function arahkan(Request $request): RedirectResponse|Response
     {
         $user = $request->user();
-        $simpul = $user->hasAnyRole(['admin-pelaporan', 'superadmin'])
-            ? Simpul::where('is_active', true)->orderBy('moda')->orderBy('nama')->first()
-            : $user->simpul;
-        abort_if($simpul === null, 404);
+        if ($user->hasAnyRole(['admin-pelaporan', 'superadmin'])) {
+            return Inertia::render('JadwalRutin/Daftar', [
+                'simpuls' => Simpul::withCount('jadwalRutins')->orderBy('moda')->orderBy('nama')->get()
+                    ->map(fn (Simpul $s) => [
+                        'id' => $s->id,
+                        'nama' => $s->nama,
+                        'moda' => $s->moda->value,
+                        'moda_label' => $s->moda->label(),
+                        'is_active' => $s->is_active,
+                        'jumlah_jadwal' => $s->jadwal_rutins_count,
+                    ]),
+            ]);
+        }
 
-        return redirect('/pelaporan/jadwal-rutin/'.$simpul->id);
+        abort_if($user->simpul === null, 404);
+
+        return redirect('/pelaporan/jadwal-rutin/'.$user->simpul->id);
     }
 
     public function index(Request $request, Simpul $simpul): Response

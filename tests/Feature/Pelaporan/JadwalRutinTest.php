@@ -198,11 +198,13 @@ class JadwalRutinTest extends TestCase
             ->where('tempatOptions', fn ($o) => collect($o)->pluck('kode')->contains('CGK')));
     }
 
-    public function test_pengelola_mendapat_daftar_simpul_dan_alamat_tanpa_simpul_mengarah_ke_simpul_pertama(): void
+    public function test_pengelola_melihat_daftar_simpul_dengan_jumlah_jadwal_dan_operator_diarahkan_ke_simpulnya(): void
     {
         $this->actingAs($this->akun('admin-pelaporan'))->get($this->url())->assertInertia(fn (Assert $page) => $page
             ->where('bisaPilihSimpul', true)->has('simpuls'));
-        $this->actingAs($this->akun('admin-pelaporan'))->get('/pelaporan/jadwal-rutin')->assertRedirect();
+        $this->actingAs($this->akun('admin-pelaporan'))->get('/pelaporan/jadwal-rutin')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('JadwalRutin/Daftar')
+                ->has('simpuls.0', fn ($s) => $s->hasAll(['id', 'nama', 'moda', 'moda_label', 'is_active', 'jumlah_jadwal'])));
         $op = $this->akun('operator-simpul');
         $this->actingAs($op)->get('/pelaporan/jadwal-rutin')->assertRedirect($this->url());
     }
