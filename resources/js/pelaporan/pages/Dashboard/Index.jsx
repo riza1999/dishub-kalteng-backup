@@ -409,12 +409,15 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
   return (
     <>
       <Head title="Dashboard Pelaporan Transportasi Kalteng" />
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-          <a href="/" aria-label="Kembali ke beranda">
-            <img src="/assets/images/logo-dishub.png" alt="Logo Dishub Kalteng" className="h-10 w-auto" />
+      <header className="relative z-10 bg-primary text-primary-foreground shadow-lg">
+        <div className="mx-auto flex max-w-7xl flex-col items-start gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:py-4">
+          <a href="/" aria-label="Kembali ke beranda" className="shrink-0 rounded-md bg-white p-1.5 shadow-sm">
+            <img src="/storage/logos/5Vl25sS7kI1JU5Em69qAUhBFPha9drGEcjS7L5Um.png" alt="Logo Dishub Kalteng" width={3285} height={1114} className="h-9 w-auto sm:h-11" />
           </a>
-          <h1 className="text-lg font-semibold">Dashboard Pelaporan Transportasi Kalteng</h1>
+          <div className="min-w-0">
+            <p className="text-xs text-primary-foreground/85 sm:text-sm">Dinas Perhubungan Provinsi Kalimantan Tengah</p>
+            <h1 className="text-balance text-base font-semibold leading-tight sm:text-xl">Dashboard Pelaporan Transportasi Kalteng</h1>
+          </div>
         </div>
       </header>
 
@@ -582,6 +585,13 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
           )}
         </Tabs>
       </main>
+
+      <footer className="mt-6 bg-primary text-primary-foreground shadow-[0_-4px_12px_-2px_rgb(0_0_0/0.15)]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-medium">Dinas Perhubungan Provinsi Kalimantan Tengah</p>
+          <p className="text-primary-foreground/85">&copy; {new Date().getFullYear()} Pelaporan Transportasi Kalteng</p>
+        </div>
+      </footer>
     </>
   )
 }
