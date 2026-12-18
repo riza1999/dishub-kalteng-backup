@@ -6,10 +6,13 @@ use App\Enums\KondisiCuaca;
 use App\Enums\KondisiLaluLintas;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\LaporanPoskoRequest;
+use App\Models\Dokumentasi;
 use App\Models\Instansi;
+use App\Models\KejadianMenonjol;
 use App\Models\LaporanPosko;
 use App\Models\Posko;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -18,9 +21,10 @@ use Inertia\Response;
 /** Laporan Posko: satu per Posko per tanggal. Barisnya baru dibuat saat isian disimpan. */
 class LaporanPoskoController extends Controller
 {
-    public function show(Posko $posko, string $tanggal): Response
+    public function show(Request $request, Posko $posko, string $tanggal): Response
     {
         Gate::authorize('kelola', $posko);
+        $user = $request->user();
         $tgl = LaporanHarianController::parseTanggal($tanggal)->toDateString();
         $laporan = $posko->laporanPoskos()->with('pengubah')->where('tanggal', $tgl)->first();
         abort_if($laporan === null && ! $posko->dalamMasaOperasional($tgl), 404);
@@ -31,6 +35,14 @@ class LaporanPoskoController extends Controller
         ])->values();
 
         return Inertia::render('Posko/Laporan', [
+            'kejadian' => KejadianMenonjol::where('posko_id', $posko->id)->where('tanggal', $tgl)
+                ->with('dokumentasis')->orderBy('waktu')->orderBy('id')->get()->map(fn (KejadianMenonjol $k) => [
+                    'id' => $k->id, 'waktu' => $k->waktu, 'judul' => $k->judul, 'uraian' => $k->uraian, 'is_hidden' => (bool) $k->is_hidden,
+                    'dokumentasi' => $k->dokumentasis->map(fn (Dokumentasi $d) => $d->untuk($user))->values(),
+                ])->values(),
+            'dokumentasi' => ($laporan?->dokumentasis ?? collect())->map(fn (Dokumentasi $d) => $d->untuk($user))->values(),
+            'maksFoto' => Dokumentasi::MAKS_PER_INDUK,
+            'bisaSembunyikan' => $user->hasAnyRole(['admin-pelaporan', 'superadmin']),
             'personil' => $personil,
             'total_personil' => $personil->sum('jumlah'),
             'posko' => ['id' => $posko->id, 'nama' => $posko->nama, 'keterangan_lokasi' => $posko->keterangan_lokasi, 'kabupaten_kota' => $posko->kabupatenKota->nama],

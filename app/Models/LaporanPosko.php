@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\KondisiCuaca;
+use App\Models\Concerns\MemilikiDokumentasi;
 use App\Enums\KondisiLaluLintas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Laporan satu Posko untuk satu tanggal. Dianggap masuk begitu Kondisi Lalu Lintas dan Kondisi Cuaca terisi. */
 class LaporanPosko extends Model
 {
+    use MemilikiDokumentasi;
+
     protected $table = 'laporan_poskos';
 
     protected $fillable = [
@@ -42,6 +45,12 @@ class LaporanPosko extends Model
     public function personils(): HasMany
     {
         return $this->hasMany(LaporanPoskoPersonil::class);
+    }
+
+    /** Catat siapa dan kapan laporan ini terakhir disentuh. */
+    public function tandaiDiubah(User $user): void
+    {
+        $this->forceFill(['diubah_oleh' => $user->id, 'diubah_pada' => now()])->save();
     }
 
     public function pengubah(): BelongsTo

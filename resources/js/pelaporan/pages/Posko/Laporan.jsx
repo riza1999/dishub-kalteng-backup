@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Head, Link } from '@inertiajs/react'
 import { ArrowLeft, Pencil } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
+import DokumentasiFoto from '@/components/DokumentasiFoto'
 import FormLaporanPosko from '@/components/FormLaporanPosko'
+import KejadianMenonjolPanel from '@/components/KejadianMenonjolPanel'
+import KonfirmasiHapus from '@/components/KonfirmasiHapus'
 import ResponsiveModal from '@/components/ResponsiveModal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -17,8 +20,10 @@ const PELAYANAN = [
   ['penggunaan_rest_area', 'Penggunaan Rest Area'],
 ]
 
-export default function Laporan({ posko, tanggal, laporan, personil, total_personil, lalulintasOptions, cuacaOptions }) {
+export default function Laporan({ posko, tanggal, laporan, personil, total_personil, lalulintasOptions, cuacaOptions, kejadian, dokumentasi, maksFoto, bisaSembunyikan }) {
   const [ubah, setUbah] = useState(false)
+  const [hapusTarget, setHapusTarget] = useState(null)
+  const dasar = `/pelaporan/laporan-posko/${posko.id}/${tanggal}`
   const label = (opsi, v) => opsi.find((o) => o.value === v)?.label
   const belumLapor = !laporan.kondisi_lalu_lintas || !laporan.kondisi_cuaca
 
@@ -73,6 +78,15 @@ export default function Laporan({ posko, tanggal, laporan, personil, total_perso
         )}
       </section>
 
+      <section className="space-y-2 rounded-lg border bg-card p-4" aria-label="Kejadian Menonjol">
+        <h3 className="text-sm font-medium">Kejadian Menonjol</h3>
+        <KejadianMenonjolPanel dasar={dasar} daftar={kejadian} bisaSembunyikan={bisaSembunyikan} maksFoto={maksFoto} onHapus={setHapusTarget} />
+      </section>
+
+      <section className="rounded-lg border bg-card p-4" aria-label="Dokumentasi Laporan Posko">
+        <DokumentasiFoto url={`${dasar}/dokumentasi`} daftar={dokumentasi} maks={maksFoto} label="Laporan Posko" onHapus={setHapusTarget} />
+      </section>
+
       {laporan.diubah_pada && (
         <p className="text-sm text-muted-foreground">Terakhir diubah oleh {laporan.diubah_oleh ?? 'akun yang sudah dihapus'}, {laporan.diubah_pada} WIB.</p>
       )}
@@ -90,6 +104,7 @@ export default function Laporan({ posko, tanggal, laporan, personil, total_perso
           batal={<Button type="button" variant="outline" onClick={() => setUbah(false)}>Batal</Button>}
         />
       </ResponsiveModal>
+      <KonfirmasiHapus target={hapusTarget} onTutup={() => setHapusTarget(null)} />
     </PengelolaanLayout>
   )
 }

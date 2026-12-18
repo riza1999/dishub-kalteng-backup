@@ -13,7 +13,17 @@ class KejadianMenonjol extends Model
     protected $table = 'kejadian_menonjols';
 
     /** is_hidden sengaja tidak mass-assignable: hanya Admin Pelaporan/superadmin yang mengubahnya. */
-    protected $fillable = ['simpul_id', 'tanggal', 'waktu', 'judul', 'uraian', 'diubah_oleh'];
+    protected $fillable = ['simpul_id', 'posko_id', 'tanggal', 'waktu', 'judul', 'uraian', 'diubah_oleh'];
+
+    /** Pemilik tepat satu: Simpul atau Posko. Di MySQL/PostgreSQL juga dijaga CHECK di basis data. */
+    protected static function booted(): void
+    {
+        static::saving(function (KejadianMenonjol $k) {
+            if (($k->simpul_id === null) === ($k->posko_id === null)) {
+                throw new \LogicException('Kejadian Menonjol harus dimiliki tepat satu Simpul atau Posko.');
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -23,5 +33,10 @@ class KejadianMenonjol extends Model
     public function simpul(): BelongsTo
     {
         return $this->belongsTo(Simpul::class);
+    }
+
+    public function posko(): BelongsTo
+    {
+        return $this->belongsTo(Posko::class);
     }
 }

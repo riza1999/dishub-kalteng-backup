@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('dokumentasis', function (Blueprint $table) {
             $table->id();
-            $table->morphs('dokumentable'); // LaporanHarian atau KejadianMenonjol
+            $table->morphs('dokumentable'); // LaporanHarian, LaporanPosko, atau KejadianMenonjol
             $table->string('path'); // pada disk public
             $table->foreignId('diunggah_oleh')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();

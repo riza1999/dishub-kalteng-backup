@@ -59,7 +59,7 @@ class Posko extends Model
     }
 
     /**
-     * Tanggal berlaporan yang jatuh di luar semua Masa Operasional bila Masa $kecuali diganti $pengganti
+     * Tanggal berlaporan (laporan atau Kejadian Menonjol) yang jatuh di luar semua Masa Operasional bila Masa $kecuali diganti $pengganti
      * (null = dihapus; $kecuali null = Masa baru ditambahkan).
      *
      * @param  array{0: string, 1: string}|null  $pengganti  [mulai, selesai]
@@ -74,8 +74,11 @@ class Posko extends Model
             $rentang->push($pengganti);
         }
 
-        return $this->laporanPoskos()->orderBy('tanggal')->get(['tanggal'])
-            ->map(fn (LaporanPosko $l) => $l->tanggal->format('Y-m-d'))
+        $tanggalKejadian = KejadianMenonjol::where('posko_id', $this->id)->pluck('tanggal')->map(fn ($t) => $t->format('Y-m-d'));
+
+        return $this->laporanPoskos()->pluck('tanggal')
+            ->map(fn ($t) => $t->format('Y-m-d'))
+            ->merge($tanggalKejadian)->unique()->sort()
             ->reject(fn (string $t) => $rentang->contains(fn (array $r) => $r[0] <= $t && $r[1] >= $t))
             ->values();
     }

@@ -1,139 +1,26 @@
 import { useState } from 'react'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
-import { CalendarClock, CalendarDays, CalendarOff, CopyPlus, EyeOff, Eye, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarClock, CalendarDays, CalendarOff, CopyPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { id as localeId } from 'react-day-picker/locale'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Field } from '@/components/FormField'
-import FormKejadian from '@/components/FormKejadian'
+import DokumentasiFoto from '@/components/DokumentasiFoto'
+import KejadianMenonjolPanel from '@/components/KejadianMenonjolPanel'
+import KonfirmasiHapus from '@/components/KonfirmasiHapus'
 import FormPerjalanan from '@/components/FormPerjalanan'
 import ResponsiveModal from '@/components/ResponsiveModal'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 
 const VARIAN_STATUS = { normal: 'secondary', delay: 'outline', divert: 'outline', cancel: 'destructive' }
-
-/** Dialog konfirmasi hapus; `target` berisi { judul, deskripsi, aksi } atau null. */
-function KonfirmasiHapus({ target, onTutup }) {
-  return (
-    <AlertDialog open={!!target} onOpenChange={(o) => !o && onTutup()}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{target?.judul}</AlertDialogTitle>
-          <AlertDialogDescription>{target?.deskripsi}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction className={buttonVariants({ variant: "destructive" })} onClick={() => { target.aksi(); onTutup() }}>Hapus</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}
-
-function Dokumentasi({ url, daftar, maks, label, onHapus }) {
-  const { data, setData, post, processing, errors, reset, clearErrors } = useForm({ foto: [] })
-  const penuh = daftar.length >= maks
-  const kunci = `foto-${url}`
-  const galat = errors.foto ?? Object.entries(errors).find(([k]) => k.startsWith('foto.'))?.[1]
-
-  const kirim = (e) => {
-    e.preventDefault()
-    if (data.foto.length === 0) return
-    post(url, { preserveScroll: true, forceFormData: true, onSuccess: () => reset() })
-  }
-
-  return (
-    <div className="space-y-2" aria-label={`Dokumentasi ${label}`}>
-      <div className="flex items-center gap-2 text-sm font-medium">
-        Dokumentasi <Badge variant="secondary">{daftar.length}/{maks} foto</Badge>
-      </div>
-      {daftar.length > 0 && (
-        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
-          {daftar.map((d) => (
-            <li key={d.id} className="group relative overflow-hidden rounded-md border bg-card">
-              <a href={d.url} target="_blank" rel="noreferrer"><img src={d.url} alt={`Foto Dokumentasi ${label}`} loading="lazy" className="aspect-square w-full object-cover" /></a>
-              {d.bisa_hapus && (
-                <Button type="button" variant="secondary" size="icon-xs" aria-label="Hapus foto" className="absolute right-1 top-1" onClick={() => onHapus({ judul: 'Hapus foto?', deskripsi: 'Foto akan dihapus dan tidak tampil lagi di dashboard publik.', aksi: () => router.delete(`/pelaporan/dokumentasi/${d.id}`, { preserveScroll: true }) })}>
-                  <Trash2 />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {penuh ? (
-        <p className="text-xs text-muted-foreground">Batas {maks} foto tercapai. Hapus foto untuk menambah yang baru.</p>
-      ) : (
-        <form onSubmit={kirim} className="flex flex-wrap items-center gap-2">
-          <label htmlFor={kunci} className="sr-only">Pilih foto {label}</label>
-          <Input
-            key={data.foto.length === 0 ? 'kosong' : 'isi'}
-            id={kunci}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            onChange={(e) => { clearErrors(); setData('foto', Array.from(e.target.files ?? [])) }}
-            className="h-8 w-full min-w-0 py-0.5 text-sm sm:max-w-xs"
-          />
-          <Button type="submit" size="sm" variant="outline" disabled={processing || data.foto.length === 0}><ImagePlus />Unggah</Button>
-          <p className="w-full text-xs text-muted-foreground">Maks. {maks} foto per {label}, JPG/PNG/WebP, 2 MB per foto. Foto langsung tampil di dashboard publik.</p>
-        </form>
-      )}
-      {galat && <p role="alert" className="text-sm text-destructive">{galat}</p>}
-    </div>
-  )
-}
-
-function KejadianMenonjol({ dasar, daftar, bisaSembunyikan, maksFoto, onHapus }) {
-  const [form, setForm] = useState(null) // 'baru' | kejadian
-  const ubahTampil = (k) => router.patch(`/pelaporan/kejadian/${k.id}/${k.is_hidden ? 'tampilkan' : 'sembunyikan'}`, {}, { preserveScroll: true })
-
-  return (
-    <section className="space-y-2" aria-label="Kejadian Menonjol">
-      <div className="flex justify-end">
-        <Button type="button" size="sm" onClick={() => setForm('baru')}><Plus />Tambah Kejadian</Button>
-      </div>
-      <ResponsiveModal open={form === 'baru'} onOpenChange={(o) => !o && setForm(null)} title="Tambah Kejadian Menonjol" description="Isi judul, jam, dan uraian kejadian.">
-        <FormKejadian dasar={dasar} onSelesai={() => setForm(null)} batal={<Button type="button" variant="outline" onClick={() => setForm(null)}>Batal</Button>} />
-      </ResponsiveModal>
-      <ResponsiveModal open={!!form && form !== 'baru'} onOpenChange={(o) => !o && setForm(null)} title="Ubah Kejadian Menonjol" description="Ubah judul, jam, dan uraian kejadian.">
-        {form && form !== 'baru' && (
-          <FormKejadian key={form.id} kejadian={form} onSelesai={() => setForm(null)} batal={<Button type="button" variant="outline" onClick={() => setForm(null)}>Batal</Button>} />
-        )}
-      </ResponsiveModal>
-      {daftar.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Belum ada Kejadian Menonjol pada tanggal ini.</p>}
-      <ul className="divide-y rounded-lg border">
-        {daftar.map((k) => (
-          <li key={k.id} className="space-y-1.5 p-3 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 break-words font-medium">{k.judul}</span>
-              {k.waktu && <Badge variant="outline">{k.waktu}</Badge>}
-              {k.is_hidden && <Badge variant="secondary">Disembunyikan dari publik</Badge>}
-              <span className="ml-auto flex shrink-0 gap-1">
-                {bisaSembunyikan && (
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label={k.is_hidden ? 'Tampilkan ke publik' : 'Sembunyikan dari publik'} onClick={() => ubahTampil(k)}>{k.is_hidden ? <Eye /> : <EyeOff />}</Button>
-                )}
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="Ubah kejadian" onClick={() => setForm(k)}><Pencil /></Button>
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="Hapus kejadian" onClick={() => onHapus({ judul: `Hapus kejadian "${k.judul}"?`, deskripsi: 'Kejadian beserta fotonya akan dihapus.', aksi: () => router.delete(`/pelaporan/kejadian/${k.id}`, { preserveScroll: true }) })}><Trash2 /></Button>
-              </span>
-            </div>
-            <p className="whitespace-pre-line break-words text-muted-foreground">{k.uraian}</p>
-            <Dokumentasi url={`/pelaporan/kejadian/${k.id}/dokumentasi`} daftar={k.dokumentasi} maks={maksFoto} label="Kejadian Menonjol" onHapus={onHapus} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 function Catatan({ url, awal }) {
   const { data, setData, put, processing, errors } = useForm({ catatan: awal ?? '' })
@@ -355,12 +242,12 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
           </TabsContent>
 
           <TabsContent value="kejadian">
-            <KejadianMenonjol dasar={dasar} daftar={kejadian} bisaSembunyikan={bisaSembunyikan} maksFoto={maksFoto} onHapus={setHapusTarget} />
+            <KejadianMenonjolPanel dasar={dasar} daftar={kejadian} bisaSembunyikan={bisaSembunyikan} maksFoto={maksFoto} onHapus={setHapusTarget} />
           </TabsContent>
 
           <TabsContent value="catatan" className="grid gap-3 lg:grid-cols-2">
             <Card className="gap-3 py-4" aria-label="Dokumentasi Laporan Harian">
-              <CardContent className="px-4"><Dokumentasi url={`${dasar}/dokumentasi`} daftar={dokumentasi} maks={maksFoto} label="Laporan Harian" onHapus={setHapusTarget} /></CardContent>
+              <CardContent className="px-4"><DokumentasiFoto url={`${dasar}/dokumentasi`} daftar={dokumentasi} maks={maksFoto} label="Laporan Harian" onHapus={setHapusTarget} /></CardContent>
             </Card>
             <Card className="gap-3 py-4">
               <CardContent className="px-4"><Catatan url={dasar} awal={laporan.catatan} /></CardContent>

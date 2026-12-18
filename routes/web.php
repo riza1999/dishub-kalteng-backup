@@ -355,6 +355,21 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
         Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->scopeBindings()->group(function () {
             Route::get('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'show'])->name('laporan-posko.show');
             Route::put('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'update'])->name('laporan-posko.update');
+            Route::post('laporan-posko/{posko}/{tanggal}/kejadian', [KejadianMenonjolController::class, 'storePosko'])->name('kejadian.store-posko');
+            Route::post('laporan-posko/{posko}/{tanggal}/dokumentasi', [DokumentasiController::class, 'storeLaporanPosko'])->name('dokumentasi.laporan-posko');
+        });
+
+        // Kejadian Menonjol dan Dokumentasi yang sudah ada: pemiliknya Simpul atau Posko, izinnya dicek di controller.
+        Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
+            Route::put('kejadian/{kejadian}', [KejadianMenonjolController::class, 'update'])->name('kejadian.update');
+            Route::delete('kejadian/{kejadian}', [KejadianMenonjolController::class, 'destroy'])->name('kejadian.destroy');
+            Route::post('kejadian/{kejadian}/dokumentasi', [DokumentasiController::class, 'storeKejadian'])->name('dokumentasi.kejadian');
+            Route::delete('dokumentasi/{dokumentasi}', [DokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->group(function () {
+            Route::patch('kejadian/{kejadian}/sembunyikan', [KejadianMenonjolController::class, 'sembunyikan'])->name('kejadian.sembunyikan');
+            Route::patch('kejadian/{kejadian}/tampilkan', [KejadianMenonjolController::class, 'tampilkan'])->name('kejadian.tampilkan');
         });
 
         Route::get('posko', PoskoBerandaController::class)->middleware('role:operator-posko')->name('posko.beranda');
@@ -387,14 +402,6 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::delete('perjalanan/{perjalanan}', [LaporanHarianController::class, 'destroyPerjalanan'])->name('perjalanan.destroy');
 
             Route::post('laporan/{simpul}/{tanggal}/kejadian', [KejadianMenonjolController::class, 'store'])->name('kejadian.store');
-            Route::put('kejadian/{kejadian}', [KejadianMenonjolController::class, 'update'])->name('kejadian.update');
-            Route::delete('kejadian/{kejadian}', [KejadianMenonjolController::class, 'destroy'])->name('kejadian.destroy');
             Route::post('laporan/{simpul}/{tanggal}/dokumentasi', [DokumentasiController::class, 'storeLaporan'])->name('dokumentasi.laporan');
-            Route::post('kejadian/{kejadian}/dokumentasi', [DokumentasiController::class, 'storeKejadian'])->name('dokumentasi.kejadian');
-            Route::delete('dokumentasi/{dokumentasi}', [DokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
-            Route::middleware('role:admin-pelaporan|superadmin')->group(function () {
-                Route::patch('kejadian/{kejadian}/sembunyikan', [KejadianMenonjolController::class, 'sembunyikan'])->name('kejadian.sembunyikan');
-                Route::patch('kejadian/{kejadian}/tampilkan', [KejadianMenonjolController::class, 'tampilkan'])->name('kejadian.tampilkan');
-            });
         });
     });
