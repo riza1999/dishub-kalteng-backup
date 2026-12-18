@@ -1,0 +1,97 @@
+[
+  {
+    "id": "beranda",
+    "judul": "Buka Beranda Posko",
+    "isi": [
+      "Pilih **Beranda** di menu samping. Halaman ini menampilkan semua Posko di kabupaten/kota Anda, Masa Operasional yang sedang berjalan atau berikutnya, dan tanggal yang masih Belum Lapor.",
+      "Tekan tanggal merah di bawah sebuah Posko untuk langsung mengisi laporan tanggal itu."
+    ],
+    "catatan": "Di HP, menu samping dibuka dengan tombol di pojok kiri atas.",
+    "gambar": "01-beranda.webp",
+    "alt": "Beranda Operator Posko berisi daftar Posko dengan Masa Operasional dan tanggal Belum Lapor"
+  },
+  {
+    "id": "tambah-posko",
+    "judul": "Tambah atau ubah Posko",
+    "isi": [
+      "Pilih **Posko** di menu samping, lalu tekan **Tambah Posko**. Isi **Nama**, **Keterangan lokasi**, dan **Kabupaten/Kota**, lalu tekan **Simpan**.",
+      "**Lintang** dan **Bujur** boleh dikosongkan. Bila diisi, keduanya harus terisi dan titiknya harus berada di Kalimantan Tengah.",
+      "Untuk memperbaiki data, tekan **Ubah** pada baris Posko."
+    ],
+    "gambar": "02-tambah-posko.webp",
+    "alt": "Formulir Tambah Posko berisi Nama, Kabupaten/Kota, Keterangan lokasi, Lintang, dan Bujur"
+  },
+  {
+    "id": "masa-operasional",
+    "judul": "Atur Masa Operasional",
+    "isi": [
+      "Di halaman **Posko**, tekan **Masa Operasional** (di HP tertulis **Masa**) pada Posko yang dimaksud, lalu tambahkan masanya.",
+      "Isi **Tanggal mulai** dan **Tanggal selesai**, lalu tekan **Simpan**. Satu Posko boleh punya beberapa masa, asalkan tidak saling tumpang-tindih."
+    ],
+    "catatan": "Laporan Posko hanya bisa diisi untuk tanggal di dalam Masa Operasional. Masa tidak bisa dipersempit atau dihapus bila memotong tanggal yang sudah punya laporan.",
+    "gambar": "03-masa-operasional.webp",
+    "alt": "Daftar Masa Operasional sebuah Posko dengan formulir Tambah Masa Operasional"
+  },
+  {
+    "id": "isi-laporan",
+    "judul": "Isi Laporan Posko",
+    "isi": [
+      "Di Beranda, pilih tanggal pada kolom tanggal sebuah Posko, lalu tekan **Laporan**. Tekan **Ubah** di halaman laporan.",
+      "Pilih **Kondisi Lalu Lintas** dan **Kondisi Cuaca**. Catat kondisi terpadat dan cuaca terburuk sepanjang hari itu, bukan kondisi saat Anda mengisi.",
+      "Isi angka **Pelayanan Masyarakat** dan **Personil** tiap Instansi. **Catatan Petugas** boleh dikosongkan. Tekan **Simpan**."
+    ],
+    "catatan": "Laporan baru dihitung masuk setelah Kondisi Lalu Lintas dan Kondisi Cuaca terisi. Sebelum itu, Posko tersebut tetap Belum Lapor.",
+    "gambar": "04-isi-laporan.webp",
+    "alt": "Formulir Ubah Laporan Posko berisi Kondisi Lalu Lintas, Kondisi Cuaca, Pelayanan Masyarakat, dan Personil"
+  },
+  {
+    "id": "kejadian",
+    "judul": "Catat Kejadian Menonjol",
+    "isi": [
+      "Di halaman Laporan Posko, buka bagian **Kejadian Menonjol** dan tekan **Tambah Kejadian**.",
+      "Isi **Judul** dan **Uraian**, dan **Jam** bila diketahui. Tekan **Simpan**."
+    ],
+    "gambar": "05-kejadian.webp",
+    "alt": "Formulir Tambah Kejadian Menonjol pada Laporan Posko"
+  },
+  {
+    "id": "dokumentasi",
+    "judul": "Unggah foto dokumentasi",
+    "isi": [
+      "Di halaman Laporan Posko, buka bagian **Dokumentasi Laporan Posko**. Pilih foto, lalu tekan **Unggah**.",
+      "Format yang diterima: JPEG, PNG, dan WebP."
+    ],
+    "gambar": "06-dokumentasi.webp",
+    "alt": "Bagian Dokumentasi Laporan Posko dengan tombol Unggah"
+  },
+  {
+    "id": "laporan-lampau",
+    "judul": "Ubah laporan tanggal lampau",
+    "isi": [
+      "Laporan tanggal yang sudah lewat boleh diubah kapan saja. Di Beranda, pilih tanggalnya, tekan **Laporan**, lalu tekan **Ubah**.",
+      "Tanggal merah di bawah nama Posko adalah tanggal yang belum terisi."
+    ],
+    "gambar": "07-laporan-lampau.webp",
+    "alt": "Kolom tanggal dan tombol Laporan pada sebuah Posko di Beranda"
+  },
+  {
+    "id": "nonaktifkan-posko",
+    "judul": "Nonaktifkan Posko",
+    "isi": [
+      "Posko yang tidak dipakai lagi dinonaktifkan, tidak dihapus, supaya laporan lamanya tetap tersimpan. Di halaman **Posko**, tekan **Nonaktifkan** pada baris Posko, lalu setujui konfirmasinya.",
+      "Posko nonaktif tidak lagi dihitung Belum Lapor. Tekan **Aktifkan** untuk memakainya lagi."
+    ],
+    "gambar": null
+  },
+  {
+    "id": "ganti-password",
+    "judul": "Ganti password",
+    "isi": [
+      "Buka menu akun di bagian bawah menu samping, lalu pilih **Ganti Password**.",
+      "Isi **Password saat ini**, **Password baru** (minimal 8 karakter), dan **Ulangi password baru**. Simpan."
+    ],
+    "catatan": "Password awal diberikan oleh Admin Pelaporan. Ganti segera setelah pertama kali masuk.",
+    "gambar": "08-ganti-password.webp",
+    "alt": "Halaman Ganti Password dengan tiga isian"
+  }
+]

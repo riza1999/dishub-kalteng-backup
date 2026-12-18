@@ -49,6 +49,10 @@ export default function Beranda({ kabupatenKota, poskos, hariIni }) {
         <h2 className="text-lg font-semibold">{kabupatenKota.nama}</h2>
       </div>
 
+      <p className="text-xs text-muted-foreground">
+        Baru pertama kali? <Link href="/pelaporan/panduan/posko" className="underline underline-offset-4">Baca panduan Operator Posko</Link>
+      </p>
+
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium">Posko di {kabupatenKota.nama}</h2>
         <Button asChild variant="outline" size="sm"><Link href="/pelaporan/kelola-posko">Kelola Posko</Link></Button>

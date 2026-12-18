@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
-import { Building2, CalendarClock, ClipboardCheck, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
+import { BookOpen, Building2, CalendarClock, ClipboardCheck, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
 import NavUser from '@/components/NavUser'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -61,6 +61,10 @@ export default function PengelolaanLayout({ title, children }) {
     roles.includes('superadmin') && { href: '/pelaporan/admin-pelaporan', label: 'Admin Pelaporan', icon: ShieldCheck },
   ].filter(Boolean)
 
+  const bantuan = [
+    (operator || operatorPosko || pengelola) && { href: '/pelaporan/panduan', label: 'Panduan', icon: BookOpen },
+  ].filter(Boolean)
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -76,6 +80,7 @@ export default function PengelolaanLayout({ title, children }) {
         <SidebarContent>
           <Menu label="Pelaporan" items={utama} url={path} />
           <Menu label="Data Master" items={data} url={path} />
+          <Menu label="Bantuan" items={bantuan} url={path} />
         </SidebarContent>
         <SidebarFooter>
           <NavUser name={auth?.name} roles={auth?.roles} />
