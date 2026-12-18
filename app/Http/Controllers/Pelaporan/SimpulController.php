@@ -28,6 +28,8 @@ class SimpulController extends Controller
                 'nama' => $s->nama,
                 'kabupaten_kota_id' => $s->kabupaten_kota_id,
                 'tempat_id' => $s->tempat_id,
+                'latitude' => $s->latitude,
+                'longitude' => $s->longitude,
                 'moda' => $s->moda->value,
                 'moda_label' => $s->moda->label(),
                 'tempat' => $s->tempat ? "{$s->tempat->nama} ({$s->tempat->kode})" : null,
@@ -53,7 +55,7 @@ class SimpulController extends Controller
     public function edit(Simpul $simpul): Response
     {
         return Inertia::render('Simpul/Form', [
-            'simpul' => $simpul->only(['id', 'nama', 'moda', 'kabupaten_kota_id', 'tempat_id']),
+            'simpul' => $simpul->only(['id', 'nama', 'moda', 'kabupaten_kota_id', 'tempat_id', 'latitude', 'longitude']),
             'modaOptions' => Moda::options(),
             'wilayahOptions' => $this->wilayahOptions(),
             'tempatOptions' => $this->tempatOptions([$simpul->tempat_id]),

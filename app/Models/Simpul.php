@@ -18,13 +18,15 @@ class Simpul extends Model
 
     protected $table = 'simpuls';
 
-    protected $fillable = ['nama', 'moda', 'kabupaten_kota_id', 'tempat_id', 'is_active'];
+    protected $fillable = ['nama', 'moda', 'kabupaten_kota_id', 'tempat_id', 'latitude', 'longitude', 'is_active'];
 
     protected function casts(): array
     {
         return [
             'moda' => Moda::class,
             'is_active' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 

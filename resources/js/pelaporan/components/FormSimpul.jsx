@@ -15,6 +15,9 @@ function Field({ id, label, error, children }) {
   )
 }
 
+// Google Maps menyalin koordinat sebagai "-2.224195, 113.945254".
+const PASANGAN_KOORDINAT = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/
+
 /** Isian Simpul, dipakai di modal Tambah (Simpul/Index) dan halaman Ubah (Simpul/Form). */
 export default function FormSimpul({ simpul, modaOptions, wilayahOptions, tempatOptions, onSelesai, batal }) {
   const { data, setData, post, put, processing, errors } = useForm({
@@ -22,7 +25,16 @@ export default function FormSimpul({ simpul, modaOptions, wilayahOptions, tempat
     moda: simpul?.moda ?? '',
     kabupaten_kota_id: simpul?.kabupaten_kota_id ?? '',
     tempat_id: simpul?.tempat_id ?? '',
+    latitude: simpul?.latitude ?? '',
+    longitude: simpul?.longitude ?? '',
   })
+
+  const tempelKoordinat = (e) => {
+    const cocok = e.clipboardData.getData('text').match(PASANGAN_KOORDINAT)
+    if (!cocok) return
+    e.preventDefault()
+    setData((d) => ({ ...d, latitude: cocok[1], longitude: cocok[2] }))
+  }
 
   // Tempat harus semoda dengan Simpul.
   const tempatSemoda = tempatOptions.filter((t) => t.moda === data.moda)
@@ -65,6 +77,20 @@ export default function FormSimpul({ simpul, modaOptions, wilayahOptions, tempat
           </SelectContent>
         </Select>
       </Field>
+      <fieldset className="grid gap-3">
+        <legend className="mb-1.5 text-sm font-medium">Titik Lokasi <span className="font-normal text-muted-foreground">(boleh kosong)</span></legend>
+        <p id="titik-bantuan" className="-mt-1 text-sm text-muted-foreground">
+          Di Google Maps, klik kanan lokasinya lalu klik baris angka paling atas untuk menyalin. Tempel di Lintang, Bujur ikut terisi.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field id="latitude" label="Lintang" error={errors.latitude}>
+            <Input id="latitude" value={data.latitude} onChange={(e) => setData('latitude', e.target.value)} onPaste={tempelKoordinat} placeholder="-2.224195" autoComplete="off" aria-describedby="titik-bantuan" aria-invalid={!!errors.latitude || undefined} />
+          </Field>
+          <Field id="longitude" label="Bujur" error={errors.longitude}>
+            <Input id="longitude" value={data.longitude} onChange={(e) => setData('longitude', e.target.value)} onPaste={tempelKoordinat} placeholder="113.945254" autoComplete="off" aria-describedby="titik-bantuan" aria-invalid={!!errors.longitude || undefined} />
+          </Field>
+        </div>
+      </fieldset>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {batal}
         <Button type="submit" disabled={processing}>Simpan</Button>
