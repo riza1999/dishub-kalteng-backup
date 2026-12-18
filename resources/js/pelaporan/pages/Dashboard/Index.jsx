@@ -211,6 +211,8 @@ function Perbandingan({ data }) {
     pembanding: { label: data.pembanding.nama, color: 'var(--chart-2)' },
   }
   const seri = data.baris.map((b) => ({ label: b.label, sekarang: nilai(b, 'sekarang'), pembanding: nilai(b, 'pembanding') }))
+  const satuHari = seri.length === 1
+  const Grafik = satuHari ? BarChart : LineChart
 
   return (
     <Card className="gap-3 py-4" aria-label="Perbandingan antartahun">
@@ -248,15 +250,17 @@ function Perbandingan({ data }) {
         </div>
 
         <ChartContainer config={config} className="aspect-auto h-56 w-full">
-          <LineChart data={seri} margin={{ left: 0, right: 12, top: 8 }}>
+          <Grafik data={seri} margin={{ left: 0, right: 12, top: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={16} />
             <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={angka} />
             <ChartTooltip content={<ChartTooltipContent />} />
             <ChartLegend content={<ChartLegendContent />} />
-            <Line dataKey="sekarang" type="monotone" stroke="var(--color-sekarang)" strokeWidth={2} dot={seri.length <= 31} />
-            <Line dataKey="pembanding" type="monotone" stroke="var(--color-pembanding)" strokeWidth={2} dot={seri.length <= 31} />
-          </LineChart>
+            {['sekarang', 'pembanding'].map((k) => (satuHari
+              ? <Bar key={k} dataKey={k} fill={`var(--color-${k})`} radius={4} />
+              : <Line key={k} dataKey={k} type="monotone" stroke={`var(--color-${k})`} strokeWidth={2} dot={seri.length <= 31} />
+            ))}
+          </Grafik>
         </ChartContainer>
 
         <div className="max-h-72 overflow-y-auto overscroll-contain rounded-md border">
