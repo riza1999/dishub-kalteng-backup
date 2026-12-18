@@ -145,6 +145,66 @@ class OperatorPoskoTest extends TestCase
         }
     }
 
+    public function test_pilihan_kabupaten_kota_hanya_kalimantan_tengah(): void
+    {
+        $admin = $this->akun('admin-pelaporan');
+        $luar = $this->kabupaten('Kota Surabaya');
+
+        $this->actingAs($admin)
+            ->post('/pelaporan/operator-posko', $this->dataOperator(['kabupaten_kota_id' => $luar->id]))
+            ->assertSessionHasErrors('kabupaten_kota_id');
+        $this->assertSame(0, User::role('operator-posko')->count());
+
+        $this->get('/pelaporan/operator-posko')->assertInertia(fn (Assert $p) => $p
+            ->has('wilayahOptions', 1)
+            ->where('wilayahOptions.0.nama', 'Kalimantan Tengah')
+            ->has('wilayahOptions.0.kabupaten_kotas', 14));
+    }
+
+    public function test_admin_mengubah_nama_dan_kabupaten_kota_operator_posko(): void
+    {
+        $operator = $this->operatorPosko(null, ['username' => 'sari.posko', 'name' => 'Lama']);
+        $baru = $this->kabupaten('Kabupaten Kapuas');
+
+        foreach (['admin-pelaporan', 'superadmin'] as $role) {
+            $this->actingAs($this->akun($role, ['username' => $role.'-ubah']))
+                ->put("/pelaporan/operator-posko/{$operator->id}", ['name' => 'Nama '.$role, 'kabupaten_kota_id' => $baru->id])
+                ->assertRedirect('/pelaporan/operator-posko');
+
+            $operator->refresh();
+            $this->assertSame('Nama '.$role, $operator->name);
+            $this->assertSame($baru->id, $operator->kabupaten_kota_id);
+            $this->assertSame('sari.posko', $operator->username);
+        }
+    }
+
+    public function test_ubah_operator_posko_divalidasi_dan_hanya_kalteng(): void
+    {
+        $operator = $this->operatorPosko();
+        $admin = $this->akun('admin-pelaporan');
+
+        $this->actingAs($admin)
+            ->put("/pelaporan/operator-posko/{$operator->id}", ['name' => '', 'kabupaten_kota_id' => $this->kabupaten('Kota Surabaya')->id])
+            ->assertSessionHasErrors(['name', 'kabupaten_kota_id']);
+
+        $this->assertSame($this->kabupaten()->id, $operator->fresh()->kabupaten_kota_id);
+    }
+
+    public function test_ubah_hanya_untuk_akun_operator_posko_dan_admin(): void
+    {
+        $operator = $this->operatorPosko();
+        $payload = ['name' => 'Baru', 'kabupaten_kota_id' => $this->kabupaten('Kabupaten Kapuas')->id];
+        $superadmin = $this->akun('superadmin');
+
+        $this->actingAs($this->akun('admin-pelaporan', ['username' => 'ap2']))
+            ->put("/pelaporan/operator-posko/{$superadmin->id}", $payload)->assertNotFound();
+
+        foreach ([$operator, $this->operatorSimpul()] as $pengguna) {
+            $this->actingAs($pengguna)->put("/pelaporan/operator-posko/{$operator->id}", $payload)->assertForbidden();
+        }
+        $this->assertNotSame('Baru', $operator->fresh()->name);
+    }
+
     // --- Reset password, nonaktifkan, aktifkan --------------------------------------------
 
     public function test_admin_pelaporan_mereset_password_operator_posko(): void

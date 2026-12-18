@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pelaporan;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\AkunPoskoRequest;
+use App\Http\Requests\Pelaporan\UbahOperatorPoskoRequest;
 use App\Models\Provinsi;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ class OperatorPoskoController extends Controller
                 ->orderBy('kabupaten_kotas.nama')->orderBy('users.name')
                 ->select('users.*')->get()
                 ->map(fn (User $u) => [
-                    ...$u->only(['id', 'name', 'username', 'is_active']),
+                    ...$u->only(['id', 'name', 'username', 'is_active', 'kabupaten_kota_id']),
                     'kabupaten_kota' => $u->kabupatenKota?->nama,
                 ]),
             'wilayahOptions' => $this->wilayahOptions(),
@@ -35,10 +36,17 @@ class OperatorPoskoController extends Controller
         return redirect()->route('pelaporan.operator-posko.index')->with('success', 'Operator Posko ditambahkan.');
     }
 
-    /** Pilihan kabupaten/kota dari daftar baku, dikelompokkan per provinsi. */
+    public function update(UbahOperatorPoskoRequest $request, int $operator): RedirectResponse
+    {
+        User::role('operator-posko')->findOrFail($operator)->update($request->validated());
+
+        return redirect()->route('pelaporan.operator-posko.index')->with('success', 'Operator Posko diubah.');
+    }
+
+    /** Pilihan kabupaten/kota: hanya Kalimantan Tengah. */
     private function wilayahOptions(): array
     {
-        return Provinsi::with(['kabupatenKotas' => fn ($q) => $q->orderBy('nama')])->orderBy('kode')->get()
+        return Provinsi::where('nama', 'Kalimantan Tengah')->with(['kabupatenKotas' => fn ($q) => $q->orderBy('nama')])->orderBy('kode')->get()
             ->map(fn (Provinsi $p) => [
                 'id' => $p->id,
                 'nama' => $p->nama,

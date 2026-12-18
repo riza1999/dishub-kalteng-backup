@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Head, router } from '@inertiajs/react'
-import { KeyRound, Plus } from 'lucide-react'
+import { KeyRound, Pencil, Plus } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import FormAkun from '@/components/FormAkun'
+import FormUbahOperatorPosko from '@/components/FormUbahOperatorPosko'
 import FormResetPassword from '@/components/FormResetPassword'
 import ResponsiveModal from '@/components/ResponsiveModal'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,7 @@ export default function Index({ operators, wilayahOptions }) {
   const [konfirmasi, setKonfirmasi] = useState(null)
   const [tambah, setTambah] = useState(false)
   const [reset, setReset] = useState(null)
+  const [ubah, setUbah] = useState(null)
 
   const ubahStatus = (op) => router.patch(`/pelaporan/operator/${op.id}/${op.is_active ? 'nonaktifkan' : 'aktifkan'}`, {}, { preserveScroll: true })
   const toggle = (op) => (op.is_active ? setKonfirmasi(op) : ubahStatus(op))
@@ -39,6 +41,7 @@ export default function Index({ operators, wilayahOptions }) {
             <p className="mt-1 text-sm">{op.username}</p>
             <p className="text-sm text-muted-foreground">{op.kabupaten_kota}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
+              <Button type="button" variant="outline" size="sm" className="col-span-2" onClick={() => setUbah(op)}><Pencil />Ubah</Button>
               <Button type="button" variant="outline" size="sm" onClick={() => setReset(op)}><KeyRound />Atur ulang password</Button>
               <Button type="button" variant="outline" size="sm" onClick={() => toggle(op)}>{op.is_active ? 'Nonaktifkan' : 'Aktifkan'}</Button>
             </div>
@@ -69,6 +72,7 @@ export default function Index({ operators, wilayahOptions }) {
                 <TableCell className="py-1"><Badge variant={op.is_active ? 'default' : 'secondary'}>{op.is_active ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
                 <TableCell className="py-1">
                   <div className="flex justify-end gap-1">
+                    <Button type="button" variant="ghost" size="xs" onClick={() => setUbah(op)}><Pencil />Ubah</Button>
                     <Button type="button" variant="ghost" size="xs" onClick={() => setReset(op)}><KeyRound />Atur ulang password</Button>
                     <Button type="button" variant="outline" size="xs" onClick={() => toggle(op)}>{op.is_active ? 'Nonaktifkan' : 'Aktifkan'}</Button>
                   </div>
@@ -91,6 +95,18 @@ export default function Index({ operators, wilayahOptions }) {
           onSelesai={() => setTambah(false)}
           batal={<Button type="button" variant="outline" onClick={() => setTambah(false)}>Batal</Button>}
         />
+      </ResponsiveModal>
+
+      <ResponsiveModal open={!!ubah} onOpenChange={(o) => !o && setUbah(null)} title="Ubah Operator Posko" description={ubah ? `Akun ${ubah.username}.` : undefined}>
+        {ubah && (
+          <FormUbahOperatorPosko
+            key={ubah.id}
+            operator={ubah}
+            wilayahOptions={wilayahOptions}
+            onSelesai={() => setUbah(null)}
+            batal={<Button type="button" variant="outline" onClick={() => setUbah(null)}>Batal</Button>}
+          />
+        )}
       </ResponsiveModal>
 
       <ResponsiveModal open={!!reset} onOpenChange={(o) => !o && setReset(null)} title="Atur ulang password" description={reset ? `Password baru untuk ${reset.username}.` : undefined}>

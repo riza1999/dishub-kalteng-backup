@@ -319,6 +319,7 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
         Route::middleware('role:admin-pelaporan|superadmin')->prefix('operator-posko')->name('operator-posko.')->group(function () {
             Route::get('/', [OperatorPoskoController::class, 'index'])->name('index');
             Route::post('/', [OperatorPoskoController::class, 'store'])->name('store');
+            Route::put('{operator}', [OperatorPoskoController::class, 'update'])->name('update');
         });
 
         Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
