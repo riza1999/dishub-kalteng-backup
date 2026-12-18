@@ -3,6 +3,7 @@
 namespace Tests\Feature\Pelaporan;
 
 use App\Models\LaporanHarian;
+use App\Models\MasaOperasional;
 use App\Models\PeriodePemantauan;
 use App\Models\Perjalanan;
 use App\Models\Posko;
@@ -92,6 +93,7 @@ class ProduksiSeederTest extends TestCase
         $this->assertNotNull($pky->latitude);
         $this->assertSame(0, Posko::whereNull('latitude')->orWhereNull('longitude')->count());
         $this->assertSame(14, User::role('operator-posko')->count());
+        $this->assertSame(14, MasaOperasional::where('tanggal_mulai', '2026-12-18')->where('tanggal_selesai', '2027-01-05')->count());
         $opPosko = User::where('username', 'operator-posko-6271')->firstOrFail();
         $this->assertSame($pky->kabupaten_kota_id, $opPosko->kabupaten_kota_id);
         $this->assertTrue($opPosko->can('kelola', $pky));
@@ -105,5 +107,6 @@ class ProduksiSeederTest extends TestCase
         $this->assertSame(16, User::role('operator-simpul')->count());
         $this->assertSame(14, Posko::count());
         $this->assertSame(14, User::role('operator-posko')->count());
+        $this->assertSame(14, MasaOperasional::count());
     }
 }
