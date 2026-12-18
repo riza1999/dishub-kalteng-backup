@@ -304,24 +304,52 @@ const keDate = (t) => { const [y, m, d] = t.split('-').map(Number); return new D
 const keTanggal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const SEMUA = '__semua'
 
-/** Pilih rentang tanggal lewat kalender. */
+const TEMPLATE_RENTANG = [
+  { label: 'Hari ini', hari: 1 },
+  { label: '3 hari terakhir', hari: 3 },
+  { label: '7 hari terakhir', hari: 7 },
+]
+
+/** Pilih rentang tanggal lewat kalender atau template; perubahan baru berlaku setelah Terapkan. */
 function PilihRentang({ dari, sampai, onPilih }) {
   const [buka, setBuka] = useState(false)
   const [rentang, setRentang] = useState({ from: keDate(dari), to: keDate(sampai) })
-  const pilih = (r) => {
-    setRentang(r)
-    if (r?.from && r?.to) {
-      setBuka(false)
-      onPilih(keTanggal(r.from), keTanggal(r.to))
-    }
+  const [bulan, setBulan] = useState(keDate(dari))
+  const lengkap = !!(rentang?.from && rentang?.to)
+  const pakaiTemplate = (hari) => {
+    const to = new Date()
+    to.setHours(0, 0, 0, 0)
+    const from = new Date(to)
+    from.setDate(from.getDate() - (hari - 1))
+    setRentang({ from, to })
+    setBulan(to)
+  }
+  const terapkan = () => {
+    if (!lengkap) return
+    setBuka(false)
+    onPilih(keTanggal(rentang.from), keTanggal(rentang.to))
   }
   return (
-    <Popover open={buka} onOpenChange={(o) => { setBuka(o); if (o) setRentang({ from: keDate(dari), to: keDate(sampai) }) }}>
+    <Popover open={buka} onOpenChange={(o) => { setBuka(o); if (o) { setRentang({ from: keDate(dari), to: keDate(sampai) }); setBulan(keDate(dari)) } }}>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="sm" id="rentang" className="mb-1 flex w-full justify-start bg-transparent font-normal dark:bg-input/30"><CalendarDays className="text-muted-foreground" /><span className="truncate">{tanggalPanjang(dari)} – {tanggalPanjang(sampai)}</span></Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align="start">
-        <Calendar mode="range" locale={localeId} selected={rentang} defaultMonth={keDate(dari)} onSelect={pilih} />
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {TEMPLATE_RENTANG.map((t) => (
+            <Button key={t.hari} type="button" variant="outline" size="xs" onClick={() => pakaiTemplate(t.hari)}>{t.label}</Button>
+          ))}
+        </div>
+        <Calendar mode="range" locale={localeId} selected={rentang} month={bulan} onMonthChange={setBulan} onSelect={setRentang} />
+        <div className="mt-2 flex flex-col gap-2 border-t pt-3">
+          <p className="text-xs text-muted-foreground">
+            {lengkap ? `${tanggalPanjang(keTanggal(rentang.from))} – ${tanggalPanjang(keTanggal(rentang.to))}` : rentang?.from ? 'Pilih tanggal akhir.' : 'Pilih tanggal awal dan tanggal akhir.'}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setBuka(false)}>Batal</Button>
+            <Button type="button" size="sm" disabled={!lengkap} onClick={terapkan}>Terapkan</Button>
+          </div>
+        </div>
       </PopoverContent>
     </Popover>
   )
