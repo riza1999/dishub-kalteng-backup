@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
 
-/** Foto yang dilampirkan ke Laporan Harian atau Kejadian Menonjol. Berkas ada di disk public. */
+/** Foto yang dilampirkan ke Laporan Harian, Laporan Posko, atau Kejadian Menonjol. Berkas ada di disk public. */
 class Dokumentasi extends Model
 {
     public const MAKS_PER_INDUK = 5;

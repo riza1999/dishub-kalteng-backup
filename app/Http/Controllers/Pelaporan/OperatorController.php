@@ -37,37 +37,41 @@ class OperatorController extends Controller
 
     public function resetPassword(Request $request, int $operator): RedirectResponse
     {
-        $operator = $this->operatorSimpul($operator);
+        $operator = $this->operator($operator);
         $data = $request->validate(['password' => ['required', 'string', 'min:8', 'max:255']]);
         $operator->update(['password' => $data['password']]);
 
-        return $this->kembali($operator->simpul_id, 'Password diatur ulang.');
+        return $this->kembali($operator, 'Password diatur ulang.');
     }
 
     public function nonaktifkan(int $operator): RedirectResponse
     {
-        $operator = $this->operatorSimpul($operator);
+        $operator = $this->operator($operator);
         $operator->update(['is_active' => false]);
 
-        return $this->kembali($operator->simpul_id, 'Akun dinonaktifkan.');
+        return $this->kembali($operator, 'Akun dinonaktifkan.');
     }
 
     public function aktifkan(int $operator): RedirectResponse
     {
-        $operator = $this->operatorSimpul($operator);
+        $operator = $this->operator($operator);
         $operator->update(['is_active' => true]);
 
-        return $this->kembali($operator->simpul_id, 'Akun diaktifkan kembali.');
+        return $this->kembali($operator, 'Akun diaktifkan kembali.');
     }
 
-    /** Hanya akun Operator Simpul yang bisa dikelola lewat sini, bukan akun peran lain. */
-    private function operatorSimpul(int $id): User
+    /** Hanya akun Operator Simpul dan Operator Posko yang bisa dikelola lewat sini, bukan akun peran lain. */
+    private function operator(int $id): User
     {
-        return User::role('operator-simpul')->findOrFail($id);
+        return User::role(['operator-simpul', 'operator-posko'])->findOrFail($id);
     }
 
-    private function kembali(int $simpulId, string $pesan): RedirectResponse
+    private function kembali(User|int $operator, string $pesan): RedirectResponse
     {
-        return redirect()->route('pelaporan.simpul.operator.index', $simpulId)->with('success', $pesan);
+        $tujuan = $operator instanceof User && $operator->hasRole('operator-posko')
+            ? redirect()->route('pelaporan.operator-posko.index')
+            : redirect()->route('pelaporan.simpul.operator.index', $operator instanceof User ? $operator->simpul_id : $operator);
+
+        return $tujuan->with('success', $pesan);
     }
 }

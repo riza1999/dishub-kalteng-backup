@@ -14,9 +14,10 @@ final class FilterRekap
         public readonly ?int $simpulId = null,
         public readonly ?int $periodeId = null,
         public readonly string $kelompok = 'tempat',
+        public readonly ?int $kabupatenKotaId = null,
     ) {}
 
-    /** @return array{dari: string, sampai: string, moda: ?string, simpul: ?int, periode: ?int, kelompok: string} */
+    /** @return array{dari: string, sampai: string, moda: ?string, simpul: ?int, periode: ?int, kelompok: string, kabupaten_kota: ?int} */
     public function toArray(): array
     {
         return [
@@ -26,6 +27,7 @@ final class FilterRekap
             'simpul' => $this->simpulId,
             'periode' => $this->periodeId,
             'kelompok' => $this->kelompok,
+            'kabupaten_kota' => $this->kabupatenKotaId,
         ];
     }
 }

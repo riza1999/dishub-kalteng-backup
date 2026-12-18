@@ -192,7 +192,7 @@ class KejadianMenonjolTest extends TestCase
 
         $this->assertSame(['Siang', 'Pagi', 'Lama'], array_column($kejadian, 'judul'));
         $this->assertSame(
-            ['id', 'simpul', 'tanggal', 'waktu', 'judul', 'uraian'],
+            ['id', 'tanggal', 'waktu', 'judul', 'uraian', 'sumber', 'simpul', 'label', 'kabupaten_kota'],
             array_keys($kejadian[0]),
         );
         $this->assertSame('Bandara Uji', $kejadian[0]['simpul']);

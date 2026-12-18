@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Pelaporan;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\KejadianMenonjolRequest;
 use App\Models\KejadianMenonjol;
+use App\Models\Posko;
 use App\Models\Simpul;
-use App\Models\User;
+use App\Pelaporan\AksesPelaporan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class KejadianMenonjolController extends Controller
 {
     public function store(KejadianMenonjolRequest $request, Simpul $simpul, string $tanggal): RedirectResponse
     {
-        $this->izinkan($request->user(), $simpul->id);
+        AksesPelaporan::izinkanSimpul($request->user(), $simpul->id);
         $tgl = LaporanHarianController::parseTanggal($tanggal);
 
         $kejadian = KejadianMenonjol::create($request->validated() + [
@@ -26,9 +27,24 @@ class KejadianMenonjolController extends Controller
         return $this->kembali($kejadian)->with('success', 'Kejadian Menonjol ditambahkan.');
     }
 
+    public function storePosko(KejadianMenonjolRequest $request, Posko $posko, string $tanggal): RedirectResponse
+    {
+        AksesPelaporan::izinkanPosko($request->user(), $posko);
+        $tgl = LaporanHarianController::parseTanggal($tanggal)->toDateString();
+        AksesPelaporan::pastikanDalamMasaOperasional($posko, $tgl);
+
+        $kejadian = KejadianMenonjol::create($request->validated() + [
+            'posko_id' => $posko->id,
+            'tanggal' => $tgl,
+            'diubah_oleh' => $request->user()->id,
+        ]);
+
+        return $this->kembali($kejadian)->with('success', 'Kejadian Menonjol ditambahkan.');
+    }
+
     public function update(KejadianMenonjolRequest $request, KejadianMenonjol $kejadian): RedirectResponse
     {
-        $this->izinkan($request->user(), $kejadian->simpul_id);
+        AksesPelaporan::izinkanInduk($request->user(), $kejadian);
         $kejadian->update($request->validated() + ['diubah_oleh' => $request->user()->id]);
 
         return $this->kembali($kejadian)->with('success', 'Kejadian Menonjol diperbarui.');
@@ -36,7 +52,7 @@ class KejadianMenonjolController extends Controller
 
     public function destroy(Request $request, KejadianMenonjol $kejadian): RedirectResponse
     {
-        $this->izinkan($request->user(), $kejadian->simpul_id);
+        AksesPelaporan::izinkanInduk($request->user(), $kejadian);
         $kejadian->dokumentasis->each->hapusBerkas();
         $kejadian->delete();
 
@@ -58,16 +74,8 @@ class KejadianMenonjolController extends Controller
         return $this->kembali($kejadian)->with('success', 'Kejadian Menonjol ditampilkan ke publik.');
     }
 
-    private function izinkan(User $user, int $simpulId): void
-    {
-        if ($user->hasAnyRole(['admin-pelaporan', 'superadmin'])) {
-            return;
-        }
-        abort_unless($user->hasRole('operator-simpul') && (int) $user->simpul_id === $simpulId, 403);
-    }
-
     private function kembali(KejadianMenonjol $kejadian): RedirectResponse
     {
-        return redirect('/pelaporan/laporan/'.$kejadian->simpul_id.'/'.$kejadian->tanggal->toDateString());
+        return redirect(AksesPelaporan::urlLaporan($kejadian));
     }
 }

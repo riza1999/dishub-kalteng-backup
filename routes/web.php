@@ -70,11 +70,17 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkInde
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
 use App\Http\Controllers\Pelaporan\DokumentasiController;
+use App\Http\Controllers\Pelaporan\InstansiController;
 use App\Http\Controllers\Pelaporan\JadwalRutinController;
 use App\Http\Controllers\Pelaporan\KejadianMenonjolController;
 use App\Http\Controllers\Pelaporan\LaporanHarianController;
+use App\Http\Controllers\Pelaporan\LaporanPoskoController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
 use App\Http\Controllers\Pelaporan\OperatorController;
+use App\Http\Controllers\Pelaporan\OperatorPoskoController;
+use App\Http\Controllers\Pelaporan\MasaOperasionalController;
+use App\Http\Controllers\Pelaporan\PoskoBerandaController;
+use App\Http\Controllers\Pelaporan\PoskoController;
 use App\Http\Controllers\Pelaporan\PasswordController;
 use App\Http\Controllers\Pelaporan\PeriodePemantauanController;
 use App\Http\Controllers\Pelaporan\SimpulController;
@@ -299,6 +305,14 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::patch('{tempat}/aktifkan', [TempatController::class, 'aktifkan'])->name('aktifkan');
         });
 
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('instansi')->name('instansi.')->group(function () {
+            Route::get('/', [InstansiController::class, 'index'])->name('index');
+            Route::post('/', [InstansiController::class, 'store'])->name('store');
+            Route::put('{instansi}', [InstansiController::class, 'update'])->name('update');
+            Route::patch('{instansi}/nonaktifkan', [InstansiController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{instansi}/aktifkan', [InstansiController::class, 'aktifkan'])->name('aktifkan');
+        });
+
         Route::middleware('role:admin-pelaporan|superadmin')->prefix('periode')->name('periode.')->group(function () {
             Route::get('/', [PeriodePemantauanController::class, 'index'])->name('index');
             Route::get('create', [PeriodePemantauanController::class, 'create'])->name('create');
@@ -313,6 +327,54 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::patch('{operator}/nonaktifkan', [OperatorController::class, 'nonaktifkan'])->name('nonaktifkan');
             Route::patch('{operator}/aktifkan', [OperatorController::class, 'aktifkan'])->name('aktifkan');
         });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('operator-posko')->name('operator-posko.')->group(function () {
+            Route::get('/', [OperatorPoskoController::class, 'index'])->name('index');
+            Route::post('/', [OperatorPoskoController::class, 'store'])->name('store');
+            Route::put('{operator}', [OperatorPoskoController::class, 'update'])->name('update');
+        });
+
+        Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
+            Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
+            Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+        });
+
+        Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->prefix('kelola-posko')->name('kelola-posko.')->scopeBindings()->group(function () {
+            Route::get('/', [PoskoController::class, 'index'])->name('index');
+            Route::post('/', [PoskoController::class, 'store'])->name('store');
+            Route::put('{posko}', [PoskoController::class, 'update'])->name('update');
+            Route::patch('{posko}/nonaktifkan', [PoskoController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{posko}/aktifkan', [PoskoController::class, 'aktifkan'])->name('aktifkan');
+
+            Route::get('{posko}/masa-operasional', [MasaOperasionalController::class, 'index'])->name('masa.index');
+            Route::post('{posko}/masa-operasional', [MasaOperasionalController::class, 'store'])->name('masa.store');
+            Route::put('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'update'])->name('masa.update');
+            Route::delete('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'destroy'])->name('masa.destroy');
+        });
+
+        Route::get('laporan-posko', [LaporanPoskoController::class, 'pilih'])->middleware('role:admin-pelaporan|superadmin')->name('laporan-posko.pilih');
+
+        Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->scopeBindings()->group(function () {
+            Route::get('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'show'])->name('laporan-posko.show');
+            Route::put('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'update'])->name('laporan-posko.update');
+            Route::post('laporan-posko/{posko}/{tanggal}/kejadian', [KejadianMenonjolController::class, 'storePosko'])->name('kejadian.store-posko');
+            Route::post('laporan-posko/{posko}/{tanggal}/dokumentasi', [DokumentasiController::class, 'storeLaporanPosko'])->name('dokumentasi.laporan-posko');
+        });
+
+        // Kejadian Menonjol dan Dokumentasi yang sudah ada: pemiliknya Simpul atau Posko, izinnya dicek di controller.
+        Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
+            Route::put('kejadian/{kejadian}', [KejadianMenonjolController::class, 'update'])->name('kejadian.update');
+            Route::delete('kejadian/{kejadian}', [KejadianMenonjolController::class, 'destroy'])->name('kejadian.destroy');
+            Route::post('kejadian/{kejadian}/dokumentasi', [DokumentasiController::class, 'storeKejadian'])->name('dokumentasi.kejadian');
+            Route::delete('dokumentasi/{dokumentasi}', [DokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->group(function () {
+            Route::patch('kejadian/{kejadian}/sembunyikan', [KejadianMenonjolController::class, 'sembunyikan'])->name('kejadian.sembunyikan');
+            Route::patch('kejadian/{kejadian}/tampilkan', [KejadianMenonjolController::class, 'tampilkan'])->name('kejadian.tampilkan');
+        });
+
+        Route::get('posko', PoskoBerandaController::class)->middleware('role:operator-posko')->name('posko.beranda');
 
         Route::middleware('role:superadmin')->prefix('admin-pelaporan')->name('admin-pelaporan.')->group(function () {
             Route::get('/', [AdminPelaporanController::class, 'index'])->name('index');
@@ -342,17 +404,6 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::delete('perjalanan/{perjalanan}', [LaporanHarianController::class, 'destroyPerjalanan'])->name('perjalanan.destroy');
 
             Route::post('laporan/{simpul}/{tanggal}/kejadian', [KejadianMenonjolController::class, 'store'])->name('kejadian.store');
-            Route::put('kejadian/{kejadian}', [KejadianMenonjolController::class, 'update'])->name('kejadian.update');
-            Route::delete('kejadian/{kejadian}', [KejadianMenonjolController::class, 'destroy'])->name('kejadian.destroy');
             Route::post('laporan/{simpul}/{tanggal}/dokumentasi', [DokumentasiController::class, 'storeLaporan'])->name('dokumentasi.laporan');
-            Route::post('kejadian/{kejadian}/dokumentasi', [DokumentasiController::class, 'storeKejadian'])->name('dokumentasi.kejadian');
-            Route::delete('dokumentasi/{dokumentasi}', [DokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
-            Route::middleware('role:admin-pelaporan|superadmin')->group(function () {
-                Route::patch('kejadian/{kejadian}/sembunyikan', [KejadianMenonjolController::class, 'sembunyikan'])->name('kejadian.sembunyikan');
-                Route::patch('kejadian/{kejadian}/tampilkan', [KejadianMenonjolController::class, 'tampilkan'])->name('kejadian.tampilkan');
-            });
-
-            Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
-            Route::put('password', [PasswordController::class, 'update'])->name('password.update');
         });
     });

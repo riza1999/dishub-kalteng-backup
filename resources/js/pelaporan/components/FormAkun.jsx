@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import WilayahCombobox from '@/components/WilayahCombobox'
 
 function Field({ id, label, error, hint, children }) {
   return (
@@ -14,9 +15,14 @@ function Field({ id, label, error, hint, children }) {
   )
 }
 
-/** Form akun baru (nama, username, password awal), dipakai Operator Simpul dan Admin Pelaporan. */
-export default function FormAkun({ action, onSelesai, batal }) {
-  const { data, setData, post, processing, errors } = useForm({ name: '', username: '', password: '' })
+/**
+ * Form akun baru (nama, username, password awal), dipakai Operator Simpul, Operator Posko, dan Admin Pelaporan.
+ * Bila `wilayahOptions` diberikan, form juga meminta satu kabupaten/kota (Operator Posko).
+ */
+export default function FormAkun({ action, onSelesai, batal, wilayahOptions }) {
+  const { data, setData, post, processing, errors } = useForm({
+    name: '', username: '', password: '', ...(wilayahOptions ? { kabupaten_kota_id: '' } : {}),
+  })
 
   const submit = (e) => {
     e.preventDefault()
@@ -34,6 +40,11 @@ export default function FormAkun({ action, onSelesai, batal }) {
       <Field id="password" label="Password awal" error={errors.password} hint="Minimal 8 karakter. Sampaikan ke pemilik akun.">
         <Input id="password" type="password" autoComplete="new-password" value={data.password} onChange={(e) => setData('password', e.target.value)} aria-invalid={!!errors.password || undefined} />
       </Field>
+      {wilayahOptions && (
+        <Field id="kabupaten_kota_id" label="Kabupaten/Kota" error={errors.kabupaten_kota_id}>
+          <WilayahCombobox id="kabupaten_kota_id" value={data.kabupaten_kota_id} onChange={(v) => setData('kabupaten_kota_id', v)} options={wilayahOptions} invalid={!!errors.kabupaten_kota_id} />
+        </Field>
+      )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {batal}
         <Button type="submit" disabled={processing}>Simpan</Button>

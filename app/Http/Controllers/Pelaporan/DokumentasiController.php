@@ -7,8 +7,10 @@ use App\Http\Requests\Pelaporan\DokumentasiRequest;
 use App\Models\Dokumentasi;
 use App\Models\KejadianMenonjol;
 use App\Models\LaporanHarian;
+use App\Models\LaporanPosko;
+use App\Models\Posko;
 use App\Models\Simpul;
-use App\Models\User;
+use App\Pelaporan\AksesPelaporan;
 use App\Pelaporan\KompresiFoto;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -21,16 +23,29 @@ class DokumentasiController extends Controller
 {
     public function storeLaporan(DokumentasiRequest $request, Simpul $simpul, string $tanggal, KompresiFoto $kompresi): RedirectResponse
     {
-        $this->izinkan($request->user(), $simpul->id);
+        AksesPelaporan::izinkanSimpul($request->user(), $simpul->id);
         $tgl = LaporanHarianController::parseTanggal($tanggal);
         $laporan = LaporanHarian::firstOrCreate(['simpul_id' => $simpul->id, 'tanggal' => $tgl->toDateString()]);
 
         return $this->simpan($request, $laporan, $kompresi, fn () => $laporan->tandaiDiubah($request->user()));
     }
 
+    public function storeLaporanPosko(DokumentasiRequest $request, Posko $posko, string $tanggal, KompresiFoto $kompresi): RedirectResponse
+    {
+        AksesPelaporan::izinkanPosko($request->user(), $posko);
+        $tgl = LaporanHarianController::parseTanggal($tanggal)->toDateString();
+        $laporan = $posko->laporanPoskos()->where('tanggal', $tgl)->first();
+        if ($laporan === null) {
+            AksesPelaporan::pastikanDalamMasaOperasional($posko, $tgl);
+            $laporan = LaporanPosko::create(['posko_id' => $posko->id, 'tanggal' => $tgl]);
+        }
+
+        return $this->simpan($request, $laporan, $kompresi, fn () => $laporan->tandaiDiubah($request->user()));
+    }
+
     public function storeKejadian(DokumentasiRequest $request, KejadianMenonjol $kejadian, KompresiFoto $kompresi): RedirectResponse
     {
-        $this->izinkan($request->user(), $kejadian->simpul_id);
+        AksesPelaporan::izinkanInduk($request->user(), $kejadian);
 
         return $this->simpan($request, $kejadian, $kompresi, fn () => $kejadian->forceFill(['diubah_oleh' => $request->user()->id])->save());
     }
@@ -43,12 +58,12 @@ class DokumentasiController extends Controller
         abort_if($induk === null, 404);
 
         if (! $user->hasAnyRole(['admin-pelaporan', 'superadmin'])) {
-            $this->izinkan($user, $induk->simpul_id);
+            AksesPelaporan::izinkanInduk($user, $induk);
             abort_unless($dokumentasi->diunggah_oleh === $user->id, 403);
         }
 
         $dokumentasi->hapusBerkas();
-        if ($induk instanceof LaporanHarian) {
+        if ($induk instanceof LaporanHarian || $induk instanceof LaporanPosko) {
             $induk->tandaiDiubah($user);
         }
 
@@ -56,7 +71,7 @@ class DokumentasiController extends Controller
     }
 
     /** @param \Closure(): void $tandai */
-    private function simpan(DokumentasiRequest $request, LaporanHarian|KejadianMenonjol $induk, KompresiFoto $kompresi, \Closure $tandai): RedirectResponse
+    private function simpan(DokumentasiRequest $request, LaporanHarian|LaporanPosko|KejadianMenonjol $induk, KompresiFoto $kompresi, \Closure $tandai): RedirectResponse
     {
         $hasil = array_map(fn ($berkas) => $kompresi->proses($berkas), $request->file('foto'));
 
@@ -66,7 +81,11 @@ class DokumentasiController extends Controller
 
             if ($induk->dokumentasis()->count() + count($hasil) > Dokumentasi::MAKS_PER_INDUK) {
                 return 'Maksimal '.Dokumentasi::MAKS_PER_INDUK.' foto per '
-                    .($induk instanceof LaporanHarian ? 'Laporan Harian' : 'Kejadian Menonjol').'.';
+                    .match (true) {
+                        $induk instanceof LaporanHarian => 'Laporan Harian',
+                        $induk instanceof LaporanPosko => 'Laporan Posko',
+                        default => 'Kejadian Menonjol',
+                    }.'.';
             }
 
             foreach ($hasil as $foto) {
@@ -86,16 +105,8 @@ class DokumentasiController extends Controller
         return $this->kembali($induk)->with('success', count($hasil).' foto diunggah.');
     }
 
-    private function izinkan(User $user, int $simpulId): void
-    {
-        if ($user->hasAnyRole(['admin-pelaporan', 'superadmin'])) {
-            return;
-        }
-        abort_unless($user->hasRole('operator-simpul') && (int) $user->simpul_id === $simpulId, 403);
-    }
-
     private function kembali(Model $induk): RedirectResponse
     {
-        return redirect('/pelaporan/laporan/'.$induk->simpul_id.'/'.$induk->tanggal->toDateString());
+        return redirect(AksesPelaporan::urlLaporan($induk));
     }
 }

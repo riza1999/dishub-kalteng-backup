@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 // MapLibre besar; baru diunduh saat tab Status Simpul dibuka.
 const PetaSebaranSimpul = lazy(() => import('@/components/PetaSebaranSimpul'))
+const PetaPosko = lazy(() => import('@/components/PetaPosko'))
 
 const angka = (n) => Number(n ?? 0).toLocaleString('id-ID')
 
@@ -392,7 +393,135 @@ function Kosong({ children }) {
   return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }
 
-export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi }) {
+const PELAYANAN = [
+  { kunci: 'pengunjung_posko', label: 'Pengunjung Posko' },
+  { kunci: 'pelayanan_kesehatan', label: 'Pelayanan Kesehatan' },
+  { kunci: 'pelayanan_informasi', label: 'Pelayanan Informasi' },
+  { kunci: 'penggunaan_rest_area', label: 'Penggunaan Rest Area' },
+]
+
+function PoskoTab({ posko, tanggalTerakhir, tanpaTitikLokasi, opsiKabupatenKota, kabupatenKota, onKabupatenKota }) {
+  const { ringkasan, personil_per_instansi: instansi, kabupaten_kota: grup } = posko
+  const semuaPosko = grup.flatMap((g) => g.posko)
+
+  return (
+    <section aria-label="Posko" className="space-y-3">
+      <div className="max-w-sm space-y-1">
+        <Label htmlFor="kabupaten-kota" className="text-xs">Kabupaten/Kota</Label>
+        <Select value={kabupatenKota ? String(kabupatenKota) : SEMUA} onValueChange={(v) => onKabupatenKota(v === SEMUA ? null : v)}>
+          <SelectTrigger id="kabupaten-kota" size="sm" className="w-full"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={SEMUA}>Semua kabupaten/kota</SelectItem>
+            {opsiKabupatenKota.map((k) => <SelectItem key={k.id} value={String(k.id)}>{k.nama}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card className="gap-0 py-0">
+        <CardContent className="grid grid-cols-1 divide-y px-0 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
+          <section className="px-4 py-3" aria-label="Posko aktif">
+            <h2 className="text-xs font-medium text-muted-foreground">Posko aktif <span className="font-normal">(posko)</span></h2>
+            <p className="text-2xl font-semibold tabular-nums">{angka(ringkasan.posko_aktif)}</p>
+            <p className="text-xs text-muted-foreground">Punya Masa Operasional di rentang ini</p>
+          </section>
+          <section className="px-4 py-3" aria-label="Personil terbanyak dalam sehari">
+            <h2 className="text-xs font-medium text-muted-foreground">Personil terbanyak dalam sehari <span className="font-normal">(orang)</span></h2>
+            <p className="text-2xl font-semibold tabular-nums">{angka(ringkasan.personil_terbanyak)}</p>
+            <p className="text-xs text-muted-foreground">Semua Instansi dan Posko pada hari tersibuk</p>
+          </section>
+          <section className="px-4 py-3 sm:col-span-2 lg:col-span-1" aria-label="Pelayanan Masyarakat">
+            <h2 className="text-xs font-medium text-muted-foreground">Pelayanan Masyarakat <span className="font-normal">(orang)</span></h2>
+            <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+              {PELAYANAN.map((p) => (
+                <div key={p.kunci}>
+                  <dt className="text-xs text-muted-foreground">{p.label}</dt>
+                  <dd className="font-semibold tabular-nums">{angka(ringkasan.pelayanan[p.kunci])}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </CardContent>
+      </Card>
+
+      {semuaPosko.length === 0 ? (
+        <Kosong>Tidak ada Posko untuk filter ini.</Kosong>
+      ) : (
+        <>
+          <Suspense fallback={<div role="status" aria-label="Memuat peta" className="h-80 animate-pulse rounded-lg border bg-muted motion-reduce:animate-none sm:h-[420px]" />}>
+            <PetaPosko posko={semuaPosko} tanggal={tanggalTerakhir} tanpaTitikLokasi={tanpaTitikLokasi} />
+          </Suspense>
+
+          <section aria-label="Personil per Instansi" className="rounded-lg border">
+            <h2 className="px-3 pt-3 text-sm font-medium">Personil per Instansi</h2>
+            <p className="px-3 text-xs text-muted-foreground">Jumlah terbanyak dalam sehari, bukan jumlah antarhari.</p>
+            {instansi.length === 0 ? (
+              <p className="p-3 text-sm text-muted-foreground">Belum ada Personil tercatat.</p>
+            ) : (
+              <ul className="mt-2 divide-y">
+                {instansi.map((i) => (
+                  <li key={i.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                    <span className="min-w-0 break-words">{i.nama}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">{angka(i.jumlah)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {grup.map((g) => (
+            <section key={g.id} aria-label={g.nama} className="space-y-1">
+              <h2 className="text-sm font-medium">{g.nama}</h2>
+              <Accordion type="multiple" defaultValue={semuaPosko.length === 1 ? [String(semuaPosko[0].id)] : []} className="rounded-lg border px-3">
+                {g.posko.map((p) => (
+                  <AccordionItem key={p.id} value={String(p.id)}>
+                    <AccordionTrigger>
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span className="break-words">{p.nama}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-muted-foreground">
+                          {p.kondisi_terakhir ? `${p.kondisi_terakhir.label} · ${tanggalPanjang(p.kondisi_terakhir.tanggal)}` : 'Belum ada Kondisi Lalu Lintas pada tanggal terakhir'}
+                          {p.belum_lapor.length > 0 && (
+                            <Badge variant="outline" className="bg-danger-soft text-danger-soft-foreground" title={p.belum_lapor.map(tanggalPanjang).join(', ')}>Belum Lapor · {p.belum_lapor.length} hari</Badge>
+                          )}
+                        </span>
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      {p.keterangan_lokasi && <p className="mb-2 text-xs text-muted-foreground break-words">{p.keterangan_lokasi}</p>}
+                      {p.hari.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">Belum ada laporan di rentang ini.</p>
+                      ) : (
+                        <ul className="divide-y">
+                          {p.hari.map((h) => (
+                            <li key={h.tanggal} aria-label={`${p.nama} ${h.tanggal}`} className="space-y-1 py-2 text-sm">
+                              <p className="font-medium">{tanggalPanjang(h.tanggal)}</p>
+                              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
+                                <div><dt className="text-muted-foreground">Kondisi Lalu Lintas</dt><dd className="font-medium">{h.kondisi_lalu_lintas}</dd></div>
+                                <div><dt className="text-muted-foreground">Kondisi Cuaca</dt><dd className="font-medium">{h.kondisi_cuaca}</dd></div>
+                                <div><dt className="text-muted-foreground">Personil</dt><dd className="font-medium tabular-nums">{angka(h.personil_total)}</dd></div>
+                                {PELAYANAN.map((pl) => (
+                                  <div key={pl.kunci}><dt className="text-muted-foreground">{pl.label}</dt><dd className="font-medium tabular-nums">{angka(h.pelayanan[pl.kunci])}</dd></div>
+                                ))}
+                              </dl>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </section>
+          ))}
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Nama Simpul, atau nama Posko dengan kabupaten/kota-nya. */
+const labelSumber = (s) => (s.kabupaten_kota ? `${s.label} (${s.kabupaten_kota})` : s.label)
+
+export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko }) {
   // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
   useLayoutEffect(() => {
     document.documentElement.classList.add('tema-publik')
@@ -493,6 +622,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
               <TabsTrigger value="tren">Tren</TabsTrigger>
               <TabsTrigger value="rute">Rute</TabsTrigger>
               <TabsTrigger value="status">Status Simpul</TabsTrigger>
+              <TabsTrigger value="posko">Posko</TabsTrigger>
               <TabsTrigger value="kejadian">Kejadian <Badge variant="secondary" className="px-1.5">{kejadian.length}</Badge></TabsTrigger>
               <TabsTrigger value="dokumentasi">Dokumentasi <Badge variant="secondary" className="px-1.5">{dokumentasi.length}</Badge></TabsTrigger>
               {rincian && <TabsTrigger value="rincian">Rincian internal</TabsTrigger>}
@@ -553,6 +683,10 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
             )}
           </TabsContent>
 
+          <TabsContent value="posko">
+            <PoskoTab posko={posko} tanggalTerakhir={filter.sampai} tanpaTitikLokasi={poskoTanpaTitikLokasi} opsiKabupatenKota={opsi.kabupaten_kota} kabupatenKota={filter.kabupaten_kota} onKabupatenKota={(v) => ubah({ kabupaten_kota: v })} />
+          </TabsContent>
+
           <TabsContent value="kejadian" aria-label="Kejadian Menonjol">
             {kejadian.length === 0 ? (
               <Kosong>Tidak ada Kejadian Menonjol untuk filter ini.</Kosong>
@@ -561,7 +695,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
                 {kejadian.map((k) => (
                   <li key={k.id} className="space-y-1 p-3 text-sm">
                     <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-                      {k.simpul} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
+                      {labelSumber(k)} · {tanggalPanjang(k.tanggal)}{k.waktu && ` · ${k.waktu} WIB`}
                       {labelH[k.tanggal] && ` · ${labelH[k.tanggal]}`}
                       {k.disembunyikan && <Badge variant="secondary" className="ml-1">Disembunyikan dari publik</Badge>}
                     </p>
@@ -581,10 +715,10 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
                 {dokumentasi.map((d) => (
                   <li key={d.id}>
                     <a href={d.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-md border">
-                      <img src={d.url} alt={`Dokumentasi ${d.simpul}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      <img src={d.url} alt={`Dokumentasi ${labelSumber(d)}, ${tanggalPanjang(d.tanggal)}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                     </a>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {d.simpul} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
+                      {labelSumber(d)} · {tanggalPanjang(d.tanggal)}{labelH[d.tanggal] && ` · ${labelH[d.tanggal]}`}
                     </p>
                   </li>
                 ))}

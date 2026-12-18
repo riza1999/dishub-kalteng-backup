@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             SimpulSeeder::class,
+            InstansiSeeder::class,
             // BlogSeeder::class,
             ProfileOrganizationSeeder::class,
         ]);
