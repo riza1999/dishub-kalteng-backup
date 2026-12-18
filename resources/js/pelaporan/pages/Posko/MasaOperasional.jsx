@@ -13,7 +13,7 @@ const tanggal = (iso) =>
 
 const lamaHari = (m) => Math.round((new Date(m.sampai) - new Date(m.dari)) / 86400000) + 1
 
-export default function MasaOperasional({ posko, masas }) {
+export default function MasaOperasional({ posko, masas, errors }) {
   const [tambah, setTambah] = useState(false)
   const [ubah, setUbah] = useState(null)
   const [konfirmasi, setKonfirmasi] = useState(null)
@@ -23,6 +23,7 @@ export default function MasaOperasional({ posko, masas }) {
   return (
     <PengelolaanLayout title="Masa Operasional">
       <Head title={`Masa Operasional ${posko.nama}`} />
+      {errors?.masa && <p role="alert" className="mb-3 rounded-md border border-destructive/40 p-3 text-sm text-destructive">{errors.masa}</p>}
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <Button asChild variant="ghost" size="sm" className="self-start sm:-ml-2">
           <Link href="/pelaporan/kelola-posko"><ArrowLeft />Daftar Posko</Link>

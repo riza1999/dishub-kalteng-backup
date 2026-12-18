@@ -20,6 +20,7 @@ class PoskoBerandaController extends Controller
         $hari = CarbonImmutable::now('Asia/Jakarta')->startOfDay();
 
         return Inertia::render('Posko/Beranda', [
+            'hariIni' => $hari->toDateString(),
             'kabupatenKota' => $kabupatenKota->only(['id', 'nama']),
             'poskos' => Posko::with('masaOperasionals')->where('kabupaten_kota_id', $kabupatenKota->id)
                 ->orderByDesc('is_active')->orderBy('nama')->orderBy('id')->get()
@@ -31,6 +32,7 @@ class PoskoBerandaController extends Controller
                         'nama' => $p->nama,
                         'keterangan_lokasi' => $p->keterangan_lokasi,
                         'is_active' => $p->is_active,
+                        'belum_lapor' => $p->is_active ? $p->tanggalBelumLapor($hari) : [],
                         'masa' => $masa ? $masa->toOpsi() + ['berjalan' => $masa->berjalanPada($hari)] : null,
                     ];
                 })->values(),

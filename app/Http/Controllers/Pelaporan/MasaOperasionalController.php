@@ -40,6 +40,15 @@ class MasaOperasionalController extends Controller
     public function destroy(Posko $posko, MasaOperasional $masaOperasional): RedirectResponse
     {
         Gate::authorize('kelola', $posko);
+
+        $terpotong = $posko->laporanTerpotong($masaOperasional->id, null);
+        if ($terpotong->isNotEmpty()) {
+            return redirect("/pelaporan/kelola-posko/{$posko->id}/masa-operasional")->withErrors([
+                'masa' => 'Masa Operasional tidak bisa dihapus karena memuat tanggal yang sudah punya Laporan Posko: '
+                    .$terpotong->map(fn (string $t) => \Carbon\Carbon::parse($t)->locale('id')->translatedFormat('j M Y'))->implode(', ').'.',
+            ]);
+        }
+
         $masaOperasional->delete();
 
         return $this->kembali($posko, 'Masa Operasional dihapus.');

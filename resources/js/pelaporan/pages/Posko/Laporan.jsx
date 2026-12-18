@@ -1,0 +1,74 @@
+import { useState } from 'react'
+import { Head, Link } from '@inertiajs/react'
+import { ArrowLeft, Pencil } from 'lucide-react'
+import PengelolaanLayout from '@/layouts/PengelolaanLayout'
+import FormLaporanPosko from '@/components/FormLaporanPosko'
+import ResponsiveModal from '@/components/ResponsiveModal'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+
+const tanggalPanjang = (iso) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+
+const PELAYANAN = [
+  ['pengunjung_posko', 'Pengunjung Posko'],
+  ['pelayanan_kesehatan', 'Pelayanan Kesehatan'],
+  ['pelayanan_informasi', 'Pelayanan Informasi'],
+  ['penggunaan_rest_area', 'Penggunaan Rest Area'],
+]
+
+export default function Laporan({ posko, tanggal, laporan, lalulintasOptions, cuacaOptions }) {
+  const [ubah, setUbah] = useState(false)
+  const label = (opsi, v) => opsi.find((o) => o.value === v)?.label
+  const belumLapor = !laporan.kondisi_lalu_lintas || !laporan.kondisi_cuaca
+
+  return (
+    <PengelolaanLayout title="Laporan Posko">
+      <Head title={`Laporan ${posko.nama}`} />
+      <Button asChild variant="ghost" size="sm" className="w-fit">
+        <Link href="/pelaporan/posko"><ArrowLeft /> Beranda Posko</Link>
+      </Button>
+
+      <div className="flex items-start justify-between gap-3 rounded-lg border bg-card p-4">
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">{posko.kabupaten_kota}</p>
+          <h2 className="text-lg font-semibold">{posko.nama}</h2>
+          <p className="text-sm">{tanggalPanjang(tanggal)}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          {belumLapor && <Badge variant="destructive">Belum Lapor</Badge>}
+          <Button size="sm" onClick={() => setUbah(true)}><Pencil /> Ubah</Button>
+        </div>
+      </div>
+
+      <dl className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
+        <div><dt className="text-xs text-muted-foreground">Kondisi Lalu Lintas</dt><dd className="font-medium">{label(lalulintasOptions, laporan.kondisi_lalu_lintas) ?? 'Belum diisi'}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Kondisi Cuaca</dt><dd className="font-medium">{label(cuacaOptions, laporan.kondisi_cuaca) ?? 'Belum diisi'}</dd></div>
+        {PELAYANAN.map(([k, nama]) => (
+          <div key={k}><dt className="text-xs text-muted-foreground">{nama}</dt><dd className="font-medium">{laporan[k]}</dd></div>
+        ))}
+        <div className="sm:col-span-2">
+          <dt className="text-xs text-muted-foreground">Catatan Petugas</dt>
+          <dd className="whitespace-pre-line">{laporan.catatan_petugas || '-'}</dd>
+        </div>
+      </dl>
+
+      {laporan.diubah_pada && (
+        <p className="text-sm text-muted-foreground">Terakhir diubah oleh {laporan.diubah_oleh ?? 'akun yang sudah dihapus'}, {laporan.diubah_pada} WIB.</p>
+      )}
+
+      <ResponsiveModal open={ubah} onOpenChange={setUbah} title="Ubah Laporan Posko" description={`${posko.nama}, ${tanggalPanjang(tanggal)}`}>
+        <FormLaporanPosko
+          key={`${tanggal}-${laporan.diubah_pada ?? 'baru'}`}
+          posko={posko}
+          tanggal={tanggal}
+          laporan={laporan}
+          lalulintasOptions={lalulintasOptions}
+          cuacaOptions={cuacaOptions}
+          onSelesai={() => setUbah(false)}
+          batal={<Button type="button" variant="outline" onClick={() => setUbah(false)}>Batal</Button>}
+        />
+      </ResponsiveModal>
+    </PengelolaanLayout>
+  )
+}

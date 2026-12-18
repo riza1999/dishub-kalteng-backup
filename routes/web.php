@@ -74,6 +74,7 @@ use App\Http\Controllers\Pelaporan\InstansiController;
 use App\Http\Controllers\Pelaporan\JadwalRutinController;
 use App\Http\Controllers\Pelaporan\KejadianMenonjolController;
 use App\Http\Controllers\Pelaporan\LaporanHarianController;
+use App\Http\Controllers\Pelaporan\LaporanPoskoController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
 use App\Http\Controllers\Pelaporan\OperatorController;
 use App\Http\Controllers\Pelaporan\OperatorPoskoController;
@@ -349,6 +350,11 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::post('{posko}/masa-operasional', [MasaOperasionalController::class, 'store'])->name('masa.store');
             Route::put('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'update'])->name('masa.update');
             Route::delete('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'destroy'])->name('masa.destroy');
+        });
+
+        Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->scopeBindings()->group(function () {
+            Route::get('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'show'])->name('laporan-posko.show');
+            Route::put('laporan-posko/{posko}/{tanggal}', [LaporanPoskoController::class, 'update'])->name('laporan-posko.update');
         });
 
         Route::get('posko', PoskoBerandaController::class)->middleware('role:operator-posko')->name('posko.beranda');

@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
 import { CalendarRange } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
+import BukaLaporanPosko from '@/components/BukaLaporanPosko'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -18,7 +19,28 @@ function Masa({ masa }) {
   )
 }
 
-export default function Beranda({ kabupatenKota, poskos }) {
+const tanggalPendek = (iso) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+
+function BelumLapor({ posko }) {
+  if (!posko.is_active || posko.belum_lapor.length === 0) return null
+  return (
+    <div className="mt-3 border-t pt-2">
+      <p className="mb-1.5 text-xs text-muted-foreground">Belum Lapor (14 hari terakhir)</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {posko.belum_lapor.map((t) => (
+          <li key={t}>
+            <Link href={`/pelaporan/laporan-posko/${posko.id}/${t}`} className="inline-flex min-h-8 items-center rounded-md border border-destructive/40 px-2 text-xs text-destructive hover:bg-destructive/5">
+              {tanggalPendek(t)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default function Beranda({ kabupatenKota, poskos, hariIni }) {
   return (
     <PengelolaanLayout title="Beranda Posko">
       <Head title="Beranda Posko" />
@@ -50,6 +72,8 @@ export default function Beranda({ kabupatenKota, poskos }) {
                 <CalendarRange className="size-4 shrink-0 text-muted-foreground" />
                 <Masa masa={p.masa} />
               </div>
+              {p.is_active && <BukaLaporanPosko poskoId={p.id} hariIni={hariIni} className="mt-3 flex gap-2" />}
+              <BelumLapor posko={p} />
             </li>
           ))}
         </ul>

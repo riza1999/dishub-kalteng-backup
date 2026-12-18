@@ -17,7 +17,7 @@ class MasaOperasionalRequest extends FormRequest
     {
         return [
             'tanggal_mulai' => ['required', 'date_format:Y-m-d', $this->tidakTumpangTindih(...)],
-            'tanggal_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_mulai'],
+            'tanggal_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_mulai', $this->tidakMemotongLaporan(...)],
         ];
     }
 
@@ -38,6 +38,21 @@ class MasaOperasionalRequest extends FormRequest
 
         if ($bentrok) {
             $fail("Tumpang-tindih dengan Masa Operasional {$bentrok->rentangTeks()}. Pilih tanggal di luar rentang itu.");
+        }
+    }
+
+    /** Tolak perubahan yang menyisakan tanggal berlaporan di luar semua Masa Operasional. */
+    private function tidakMemotongLaporan(string $attribute, mixed $value, \Closure $fail): void
+    {
+        $mulai = $this->input('tanggal_mulai');
+        $selesai = $this->input('tanggal_selesai');
+        if (! is_string($mulai) || ! is_string($selesai) || $selesai < $mulai) {
+            return;
+        }
+
+        $terpotong = $this->route('posko')->laporanTerpotong($this->route('masaOperasional')?->id, [$mulai, $selesai]);
+        if ($terpotong->isNotEmpty()) {
+            $fail('Rentang ini memotong tanggal yang sudah punya Laporan Posko: '.$terpotong->map(fn (string $t) => \Carbon\Carbon::parse($t)->locale('id')->translatedFormat('j M Y'))->implode(', ').'.');
         }
     }
 
