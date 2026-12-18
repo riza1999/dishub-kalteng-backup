@@ -4,7 +4,9 @@ import { Pencil, Plus, Search, Users } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
+import FormSimpul from '@/components/FormSimpul'
 import ModaBadge from '@/components/ModaBadge'
+import ResponsiveModal from '@/components/ResponsiveModal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -13,10 +15,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 const SEMUA = 'semua'
 
-export default function Index({ simpuls }) {
+export default function Index({ simpuls, modaOptions, wilayahOptions, tempatOptions }) {
   const [cari, setCari] = useState('')
   const [moda, setModa] = useState(SEMUA)
   const [konfirmasi, setKonfirmasi] = useState(null)
+  const [tambah, setTambah] = useState(false)
+  const [ubah, setUbah] = useState(null)
 
   const modaList = useMemo(() => [...new Map(simpuls.map((s) => [s.moda, s.moda_label])).entries()], [simpuls])
 
@@ -45,8 +49,8 @@ export default function Index({ simpuls }) {
           </SelectContent>
         </Select>
         <span className="text-xs text-muted-foreground tabular-nums">{tampil.length} dari {simpuls.length} simpul</span>
-        <Button asChild className="sm:ml-auto sm:h-8">
-          <Link href="/pelaporan/simpul/create"><Plus />Tambah Simpul</Link>
+        <Button type="button" className="sm:ml-auto sm:h-8" onClick={() => setTambah(true)}>
+          <Plus />Tambah Simpul
         </Button>
       </div>
 
@@ -64,7 +68,7 @@ export default function Index({ simpuls }) {
             <p className="mt-1 text-xs text-muted-foreground">{[s.kabupaten_kota, s.provinsi].filter(Boolean).join(', ')}</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               <Button asChild variant="outline" size="sm"><Link href={`/pelaporan/simpul/${s.id}/operator`}><Users />Operator</Link></Button>
-              <Button asChild variant="outline" size="sm"><Link href={`/pelaporan/simpul/${s.id}/edit`}><Pencil />Ubah</Link></Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => setUbah(s)}><Pencil />Ubah</Button>
               <Button type="button" variant="outline" size="sm" onClick={() => (s.is_active ? setKonfirmasi(s) : ubahStatus(s))}>
                 {s.is_active ? 'Nonaktifkan' : 'Aktifkan'}
               </Button>
@@ -104,7 +108,7 @@ export default function Index({ simpuls }) {
                 <TableCell className="py-1">
                   <div className="flex justify-end gap-1">
                     <Button asChild variant="ghost" size="xs"><Link href={`/pelaporan/simpul/${s.id}/operator`}><Users />Operator</Link></Button>
-                    <Button asChild variant="ghost" size="xs"><Link href={`/pelaporan/simpul/${s.id}/edit`}><Pencil />Ubah</Link></Button>
+                    <Button type="button" variant="ghost" size="xs" onClick={() => setUbah(s)}><Pencil />Ubah</Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -127,6 +131,30 @@ export default function Index({ simpuls }) {
           </TableBody>
         </Table>
       </div>
+
+      <ResponsiveModal open={tambah} onOpenChange={setTambah} title="Tambah Simpul" description="Isi data Simpul baru.">
+        <FormSimpul
+          modaOptions={modaOptions}
+          wilayahOptions={wilayahOptions}
+          tempatOptions={tempatOptions}
+          onSelesai={() => setTambah(false)}
+          batal={<Button type="button" variant="outline" onClick={() => setTambah(false)}>Batal</Button>}
+        />
+      </ResponsiveModal>
+
+      <ResponsiveModal open={!!ubah} onOpenChange={(o) => !o && setUbah(null)} title="Ubah Simpul" description={ubah ? `Ubah data ${ubah.nama}.` : undefined}>
+        {ubah && (
+          <FormSimpul
+            key={ubah.id}
+            simpul={ubah}
+            modaOptions={modaOptions}
+            wilayahOptions={wilayahOptions}
+            tempatOptions={tempatOptions}
+            onSelesai={() => setUbah(null)}
+            batal={<Button type="button" variant="outline" onClick={() => setUbah(null)}>Batal</Button>}
+          />
+        )}
+      </ResponsiveModal>
 
       <AlertDialog open={!!konfirmasi} onOpenChange={(o) => !o && setKonfirmasi(null)}>
         <AlertDialogContent>

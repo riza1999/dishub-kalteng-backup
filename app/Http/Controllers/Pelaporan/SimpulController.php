@@ -16,10 +16,18 @@ class SimpulController extends Controller
 {
     public function index(): Response
     {
+        $simpuls = Simpul::with(['kabupatenKota.provinsi', 'tempat'])->orderBy('moda')->orderBy('nama')->get();
+
         return Inertia::render('Simpul/Index', [
-            'simpuls' => Simpul::with(['kabupatenKota.provinsi', 'tempat'])->orderBy('moda')->orderBy('nama')->get()->map(fn (Simpul $s) => [
+            // Dipakai modal "Tambah Simpul" dan "Ubah Simpul".
+            'modaOptions' => Moda::options(),
+            'wilayahOptions' => $this->wilayahOptions(),
+            'tempatOptions' => $this->tempatOptions($simpuls->pluck('tempat_id')->filter()->all()),
+            'simpuls' => $simpuls->map(fn (Simpul $s) => [
                 'id' => $s->id,
                 'nama' => $s->nama,
+                'kabupaten_kota_id' => $s->kabupaten_kota_id,
+                'tempat_id' => $s->tempat_id,
                 'moda' => $s->moda->value,
                 'moda_label' => $s->moda->label(),
                 'tempat' => $s->tempat ? "{$s->tempat->nama} ({$s->tempat->kode})" : null,
@@ -48,7 +56,7 @@ class SimpulController extends Controller
             'simpul' => $simpul->only(['id', 'nama', 'moda', 'kabupaten_kota_id', 'tempat_id']),
             'modaOptions' => Moda::options(),
             'wilayahOptions' => $this->wilayahOptions(),
-            'tempatOptions' => $this->tempatOptions($simpul),
+            'tempatOptions' => $this->tempatOptions([$simpul->tempat_id]),
         ]);
     }
 
@@ -59,11 +67,11 @@ class SimpulController extends Controller
         return redirect()->route('pelaporan.simpul.index')->with('success', 'Simpul diperbarui.');
     }
 
-    /** Tempat aktif untuk dipilih, ditambah Tempat milik Simpul ini sendiri bila sudah nonaktif. */
-    private function tempatOptions(?Simpul $simpul = null): array
+    /** Tempat aktif untuk dipilih, ditambah Tempat milik Simpul yang sedang diubah ($sertakanIds) bila sudah nonaktif. */
+    private function tempatOptions(array $sertakanIds = []): array
     {
         return Tempat::where('is_active', true)
-            ->when($simpul?->tempat_id, fn ($q, $id) => $q->orWhere('id', $id))
+            ->when(array_filter($sertakanIds), fn ($q, $ids) => $q->orWhereIn('id', $ids))
             ->orderBy('kode')->get()
             ->map(fn (Tempat $t) => ['id' => $t->id, 'kode' => $t->kode, 'nama' => $t->nama, 'moda' => $t->moda->value])
             ->all();
