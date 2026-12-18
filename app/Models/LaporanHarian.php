@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Arah;
 use App\Enums\StatusOperasional;
 use App\Models\Concerns\MemilikiDokumentasi;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,7 +20,13 @@ class LaporanHarian extends Model
 
     protected function casts(): array
     {
-        return ['tanggal' => 'date:Y-m-d', 'diubah_pada' => 'datetime'];
+        return ['tanggal' => 'date:Y-m-d', 'diubah_pada' => 'datetime', 'tanpa_perjalanan' => 'boolean'];
+    }
+
+    /** Sudah melapor: memuat minimal satu Perjalanan, atau dinyatakan operator tanpa keberangkatan dan kedatangan. */
+    public function scopeMelapor(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->where('tanpa_perjalanan', true)->orWhereHas('perjalanans'));
     }
 
     public function simpul(): BelongsTo

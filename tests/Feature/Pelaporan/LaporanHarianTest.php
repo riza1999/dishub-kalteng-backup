@@ -132,13 +132,33 @@ class LaporanHarianTest extends TestCase
         $this->get($this->url())->assertRedirect(route('pelaporan.login'));
     }
 
-    public function test_halaman_pilih_laporan_untuk_admin_mendaftar_simpul_aktif(): void
+    public function test_halaman_laporan_admin_menampilkan_status_7_hari_simpul_aktif(): void
     {
         Simpul::factory()->nonaktif()->create();
+        $kosong = $this->laporan($this->simpul, '2026-12-16'); // laporan ada tapi tanpa Perjalanan: belum melapor
+        $this->laporan($this->simpul, '2026-12-14')->forceFill(['tanpa_perjalanan' => true])->save(); // dinyatakan tanpa perjalanan: melapor
+        $isi = $this->laporan($this->simpul, '2026-12-15');
+        Perjalanan::factory()->create(['laporan_harian_id' => $isi->id, 'tempat_lawan_id' => $this->lawan()->id]);
+
         $this->actingAs($this->akun('admin-pelaporan'))->get('/pelaporan/laporan')
             ->assertOk()
-            ->assertInertia(fn (Assert $p) => $p->component('Laporan/Pilih')->has('simpuls', 1)->where('tanggal', '2026-12-17'));
+            ->assertInertia(fn (Assert $p) => $p->component('Laporan/Index')
+                ->where('hariIni', '2026-12-17')
+                ->where('hari.0', '2026-12-11')->where('hari.6', '2026-12-17')->has('hari', 7)
+                ->has('simpuls', 1)
+                ->where('simpuls.0.melapor', [false, false, false, true, true, false, false]));
         $this->actingAs($this->operator())->get('/pelaporan/laporan')->assertForbidden();
+    }
+
+    public function test_halaman_laporan_admin_bisa_menggeser_jendela_dan_mengabaikan_tanggal_tak_valid(): void
+    {
+        $admin = $this->akun('admin-pelaporan');
+        $this->actingAs($admin)->get('/pelaporan/laporan?sampai=2026-12-10')
+            ->assertInertia(fn (Assert $p) => $p->where('hari.0', '2026-12-04')->where('hari.6', '2026-12-10'));
+        foreach (['2026-12-31', 'bukan-tanggal', '2026-02-30'] as $param) {
+            $this->actingAs($admin)->get('/pelaporan/laporan?sampai='.$param)
+                ->assertOk()->assertInertia(fn (Assert $p) => $p->where('hari.6', '2026-12-17'));
+        }
     }
 
     // --- Perjalanan -----------------------------------------------------------------------
@@ -238,13 +258,66 @@ class LaporanHarianTest extends TestCase
 
     public function test_daftar_tanggal_lampau_menandai_belum_lapor(): void
     {
-        $this->laporan(null, '2026-12-16'); // laporan dengan nol perjalanan: bukan Belum Lapor
-        $this->laporan(Simpul::factory()->create(), '2026-12-15'); // simpul lain tidak dihitung
+        $isi = $this->laporan(null, '2026-12-16');
+        Perjalanan::factory()->create(['laporan_harian_id' => $isi->id, 'tempat_lawan_id' => $this->lawan()->id]);
+        $this->laporan(null, '2026-12-15'); // laporan dengan nol perjalanan: Belum Lapor
+        $lain = $this->laporan(Simpul::factory()->create(), '2026-12-14'); // simpul lain tidak dihitung
+        Perjalanan::factory()->create(['laporan_harian_id' => $lain->id, 'tempat_lawan_id' => $this->lawan()->id]);
 
         $this->actingAs($this->operator())->get($this->url())
             ->assertInertia(fn (Assert $p) => $p
                 ->where('riwayat.0', ['tanggal' => '2026-12-16', 'belum_lapor' => false])
-                ->where('riwayat.1', ['tanggal' => '2026-12-15', 'belum_lapor' => true]));
+                ->where('riwayat.1', ['tanggal' => '2026-12-15', 'belum_lapor' => true])
+                ->where('riwayat.2', ['tanggal' => '2026-12-14', 'belum_lapor' => true]));
+    }
+
+    public function test_operator_menyelesaikan_laporan_tanpa_perjalanan_dan_dihitung_sudah_lapor(): void
+    {
+        $op = $this->actingAs($this->operator());
+        $op->post($this->url('2026-12-16').'/tanpa-perjalanan')->assertRedirect();
+
+        $laporan = LaporanHarian::where('tanggal', '2026-12-16')->first();
+        $this->assertTrue($laporan->tanpa_perjalanan);
+        $this->assertNotNull($laporan->diubah_oleh);
+        $this->assertSame(0, Perjalanan::count());
+
+        $op->get($this->url())->assertInertia(fn (Assert $p) => $p
+            ->where('riwayat.0', ['tanggal' => '2026-12-16', 'belum_lapor' => false]));
+        $op->get($this->url('2026-12-16'))->assertInertia(fn (Assert $p) => $p->where('laporan.tanpa_perjalanan', true));
+
+        $op->delete($this->url('2026-12-16').'/tanpa-perjalanan')->assertRedirect();
+        $this->assertFalse($laporan->fresh()->tanpa_perjalanan);
+        $op->get($this->url())->assertInertia(fn (Assert $p) => $p
+            ->where('riwayat.0', ['tanggal' => '2026-12-16', 'belum_lapor' => true]));
+    }
+
+    public function test_menyelesaikan_tanpa_perjalanan_ditolak_bila_sudah_ada_perjalanan(): void
+    {
+        $laporan = $this->laporan(null, '2026-12-16');
+        Perjalanan::factory()->create(['laporan_harian_id' => $laporan->id, 'tempat_lawan_id' => $this->lawan()->id]);
+
+        $this->actingAs($this->operator())->post($this->url('2026-12-16').'/tanpa-perjalanan')->assertStatus(422);
+        $this->assertFalse($laporan->fresh()->tanpa_perjalanan);
+    }
+
+    public function test_menambah_perjalanan_membatalkan_penandaan_tanpa_perjalanan(): void
+    {
+        $op = $this->actingAs($this->operator());
+        $op->post($this->url('2026-12-16').'/tanpa-perjalanan');
+        $op->post($this->url('2026-12-16').'/perjalanan', $this->data())->assertRedirect();
+
+        $this->assertFalse(LaporanHarian::where('tanggal', '2026-12-16')->first()->tanpa_perjalanan);
+        $this->assertSame(1, Perjalanan::count());
+    }
+
+    public function test_tanpa_perjalanan_hanya_untuk_simpul_sendiri_dan_butuh_login(): void
+    {
+        $lain = Simpul::factory()->create();
+        $this->actingAs($this->operator($lain))->post($this->url('2026-12-16').'/tanpa-perjalanan')->assertForbidden();
+        $this->assertSame(0, LaporanHarian::where('tanggal', '2026-12-16')->where('tanpa_perjalanan', true)->count());
+
+        auth()->logout();
+        $this->post($this->url('2026-12-16').'/tanpa-perjalanan')->assertRedirect(route('pelaporan.login'));
     }
 
     public function test_pengubah_terakhir_tercatat_dan_diperbarui_saat_perjalanan_berubah(): void

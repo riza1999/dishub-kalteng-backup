@@ -110,7 +110,9 @@ class RekapPelaporan
             ->toBase()
             ->get();
 
+        // Melapor = memuat minimal satu Perjalanan atau dinyatakan operator tanpa perjalanan; laporan kosong biasa Belum Lapor.
         $laporanAda = LaporanHarian::query()
+            ->melapor()
             ->whereIn('simpul_id', $simpuls->keys())
             ->whereBetween('tanggal', [$dari, $sampai])
             ->get(['simpul_id', 'tanggal'])

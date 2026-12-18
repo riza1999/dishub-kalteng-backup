@@ -28,12 +28,44 @@ class LaporanHarianController extends Controller
 
     private const NAMA_HARI = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
 
-    /** Admin Pelaporan/superadmin memilih Simpul dan tanggal. */
-    public function pilih(): Response
+    /**
+     * Admin Pelaporan/superadmin: status pelaporan tiap Simpul aktif selama 7 hari berakhir di `?sampai=` (default hari ini).
+     * Simpul dianggap melapor pada suatu hari bila Laporan Harian-nya memuat minimal satu Perjalanan atau dinyatakan
+     * operator tanpa keberangkatan dan kedatangan; baris Laporan Harian saja tidak cukup, karena membuka laporan sudah membuatnya.
+     */
+    public function pilih(Request $request): Response
     {
-        return Inertia::render('Laporan/Pilih', [
-            'simpuls' => Simpul::where('is_active', true)->orderBy('moda')->orderBy('nama')->get(['id', 'nama']),
-            'tanggal' => self::hariIni()->toDateString(),
+        $hariIni = self::hariIni();
+        $sampai = $hariIni;
+        $param = (string) $request->query('sampai', '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $param) === 1) {
+            try {
+                $t = CarbonImmutable::createFromFormat('!Y-m-d', $param, 'Asia/Jakarta');
+                if ($t->toDateString() === $param && $t->lte($hariIni)) {
+                    $sampai = $t;
+                }
+            } catch (\Throwable) {
+                // tanggal tidak valid: pakai hari ini
+            }
+        }
+
+        $hari = collect(range(6, 0))->map(fn (int $n) => $sampai->subDays($n)->toDateString())->values();
+        $lapor = LaporanHarian::whereBetween('tanggal', [$hari->first(), $hari->last()])->melapor()
+            ->get(['simpul_id', 'tanggal'])
+            ->groupBy('simpul_id')
+            ->map(fn ($g) => $g->map(fn ($l) => $l->tanggal->toDateString())->flip());
+
+        return Inertia::render('Laporan/Index', [
+            'hari' => $hari,
+            'hariIni' => $hariIni->toDateString(),
+            'simpuls' => Simpul::where('is_active', true)->orderBy('moda')->orderBy('nama')->get()
+                ->map(fn (Simpul $s) => [
+                    'id' => $s->id,
+                    'nama' => $s->nama,
+                    'moda' => $s->moda->value,
+                    'moda_label' => $s->moda->label(),
+                    'melapor' => $hari->map(fn (string $t) => $lapor->get($s->id)?->has($t) ?? false)->values(),
+                ]),
         ]);
     }
 
@@ -72,6 +104,28 @@ class LaporanHarianController extends Controller
         $laporan->tandaiDiubah($request->user());
 
         return $this->kembali($laporan)->with('success', 'Perjalanan ditambahkan.');
+    }
+
+    /** Operator menyatakan hari itu memang tanpa keberangkatan dan kedatangan, sehingga tidak dihitung Belum Lapor. */
+    public function selesaikanTanpaPerjalanan(Request $request, Simpul $simpul, string $tanggal): RedirectResponse
+    {
+        $laporan = $this->laporan($request, $simpul, $tanggal);
+        abort_if($laporan->perjalanans()->exists(), 422, 'Laporan Harian sudah memuat Perjalanan.');
+
+        $laporan->forceFill(['tanpa_perjalanan' => true])->save();
+        $laporan->tandaiDiubah($request->user());
+
+        return $this->kembali($laporan)->with('success', 'Laporan diselesaikan tanpa keberangkatan dan kedatangan.');
+    }
+
+    public function batalkanTanpaPerjalanan(Request $request, Simpul $simpul, string $tanggal): RedirectResponse
+    {
+        $laporan = $this->laporan($request, $simpul, $tanggal);
+
+        $laporan->forceFill(['tanpa_perjalanan' => false])->save();
+        $laporan->tandaiDiubah($request->user());
+
+        return $this->kembali($laporan)->with('success', 'Penyelesaian tanpa perjalanan dibatalkan.');
     }
 
     /** Salin daftar Perjalanan dari Laporan Harian terdekat sebelumnya (status Normal, 0 penumpang, tanpa Kargo). */
@@ -194,7 +248,8 @@ class LaporanHarianController extends Controller
         $user = $request->user();
         $pengelola = $user->hasAnyRole(['admin-pelaporan', 'superadmin']);
 
-        $ada = LaporanHarian::where('simpul_id', $simpul->id)->pluck('tanggal')
+        // Melapor = memuat minimal satu Perjalanan atau dinyatakan tanpa perjalanan (barisnya sendiri dibuat saat laporan dibuka).
+        $ada = LaporanHarian::where('simpul_id', $simpul->id)->melapor()->pluck('tanggal')
             ->map(fn ($t) => $t->toDateString())->flip();
         $hariIni = self::hariIni();
         $riwayat = collect(range(1, self::RIWAYAT_HARI))->map(function (int $n) use ($hariIni, $ada) {
@@ -219,6 +274,7 @@ class LaporanHarianController extends Controller
             'laporan' => array_filter([
                 'tanggal' => $laporan->tanggal->toDateString(),
                 'catatan' => $laporan->catatan,
+                'tanpa_perjalanan' => $laporan->tanpa_perjalanan,
                 'diubah_oleh' => $pengelola ? $laporan->pengubah?->name : null,
                 'diubah_pada' => $pengelola ? $laporan->diubah_pada?->setTimezone('Asia/Jakarta')->format('Y-m-d H:i') : null,
             ], fn ($v, $k) => $k === 'catatan' || $k === 'tanggal' || $v !== null, ARRAY_FILTER_USE_BOTH),

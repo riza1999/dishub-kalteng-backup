@@ -71,7 +71,7 @@ Daftar Perjalanan baku sebuah Simpul beserta hari-hari berlakunya. Operator Simp
 _Avoid_: jadwal tetap, template
 
 **Belum Lapor**:
-Keadaan sebuah Simpul aktif yang belum memiliki Laporan Harian untuk suatu tanggal. Berbeda dari laporan berisi nol Perjalanan.
+Keadaan sebuah Simpul aktif yang pada suatu tanggal belum memiliki Perjalanan sama sekali di Laporan Harian-nya. Laporan Harian yang ada tetapi berisi nol Perjalanan tetap Belum Lapor, karena barisnya dibuat otomatis saat laporan dibuka. Operator bisa menyelesaikan laporan tanpa keberangkatan dan kedatangan (tanda `tanpa_perjalanan`) bila hari itu memang tidak ada Perjalanan; hari itu tidak lagi Belum Lapor. Menambah Perjalanan menghapus tanda itu.
 _Avoid_: kosong, nihil
 
 **Kejadian Menonjol**:

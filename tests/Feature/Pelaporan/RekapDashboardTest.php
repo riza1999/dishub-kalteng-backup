@@ -79,23 +79,32 @@ class RekapDashboardTest extends TestCase
         $this->assertSame(array_sum($baris['status']), $baris['armada']);
     }
 
-    public function test_simpul_aktif_tanpa_laporan_belum_lapor_dan_laporan_kosong_tidak(): void
+    public function test_simpul_aktif_belum_lapor_pada_hari_tanpa_perjalanan_termasuk_laporan_kosong(): void
     {
         $kosong = Simpul::factory()->create(['nama' => 'Kosong']);
         $belum = Simpul::factory()->create(['nama' => 'Belum']);
         foreach (['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16'] as $tgl) {
             $this->laporan($kosong, $tgl); // laporan tanpa Perjalanan
         }
-        $this->laporan($belum, '2026-12-16');
+        $this->laporan($belum, '2026-12-16', [['penumpang' => 5]]);
 
         $baris = collect($this->rekap('?dari=2026-12-11&sampai=2026-12-16')['rekap']['simpul'])->keyBy('nama');
 
-        $this->assertSame([], $baris['Kosong']['belum_lapor']);
+        $semua = ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16'];
+        $this->assertSame($semua, $baris['Kosong']['belum_lapor']);
         $this->assertSame(0, $baris['Kosong']['armada']);
-        $this->assertSame(
-            ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15'],
-            $baris['Belum']['belum_lapor'],
-        );
+        $this->assertSame(array_slice($semua, 0, 5), $baris['Belum']['belum_lapor']);
+    }
+
+    public function test_laporan_yang_dinyatakan_tanpa_perjalanan_tidak_belum_lapor(): void
+    {
+        $simpul = Simpul::factory()->create(['nama' => 'Libur']);
+        $this->laporan($simpul, '2026-12-15')->forceFill(['tanpa_perjalanan' => true])->save();
+
+        $baris = collect($this->rekap('?dari=2026-12-14&sampai=2026-12-16')['rekap']['simpul'])->keyBy('nama');
+
+        $this->assertSame(['2026-12-14', '2026-12-16'], $baris['Libur']['belum_lapor']);
+        $this->assertSame(0, $baris['Libur']['armada']);
     }
 
     public function test_simpul_nonaktif_tidak_belum_lapor_tetapi_data_lama_tetap_dihitung(): void

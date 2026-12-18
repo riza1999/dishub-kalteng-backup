@@ -23,6 +23,13 @@ class Perjalanan extends Model
         'status', 'menit_delay', 'tujuan_divert_id',
     ];
 
+    protected static function booted(): void
+    {
+        // Laporan yang sudah berisi Perjalanan tidak lagi "tanpa perjalanan".
+        static::created(fn (Perjalanan $p) => LaporanHarian::whereKey($p->laporan_harian_id)
+            ->where('tanpa_perjalanan', true)->update(['tanpa_perjalanan' => false]));
+    }
+
     protected function casts(): array
     {
         return [

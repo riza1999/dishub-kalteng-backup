@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
-import { CalendarClock, CalendarDays, CopyPlus, EyeOff, Eye, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarClock, CalendarDays, CalendarOff, CopyPlus, EyeOff, Eye, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
@@ -309,10 +309,13 @@ function PilihTanggal({ simpulId, tanggal, riwayat }) {
 export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan, simpul, laporan, perjalanans, ringkasan, riwayat, tempatOptions, arahOptions, statusOptions, bisaPilihSimpul }) {
   const [formP, setFormP] = useState(null) // 'baru' | perjalanan
   const [hapusTarget, setHapusTarget] = useState(null)
+  const [konfirmasiTanpa, setKonfirmasiTanpa] = useState(false)
   const dasar = `/pelaporan/laporan/${simpul.id}/${laporan.tanggal}`
   const opsi = { arahOptions, statusOptions, tempatOptions, simpulTempatId: simpul.tempat_id }
   const { errors } = usePage().props
   const salin = () => router.post(`${dasar}/salin`, {}, { preserveScroll: true })
+  const selesaikanTanpa = () => router.post(`${dasar}/tanpa-perjalanan`, {}, { preserveScroll: true })
+  const batalkanTanpa = () => router.delete(`${dasar}/tanpa-perjalanan`, { preserveScroll: true })
   const isiJadwal = () => router.post(`${dasar}/isi-jadwal`, {}, { preserveScroll: true })
   const label = (opts, v) => opts.find((o) => o.value === v)?.label
 
@@ -346,6 +349,7 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
               <div className="flex flex-wrap gap-2">
               {perjalanans.length === 0 && <Button type="button" variant="outline" size="sm" onClick={salin}><CopyPlus />Salin dari tanggal sebelumnya</Button>}
               {perjalanans.length === 0 && <Button type="button" variant="outline" size="sm" onClick={isiJadwal}><CalendarClock />Isi dari Jadwal Rutin</Button>}
+              {perjalanans.length === 0 && !laporan.tanpa_perjalanan && <Button type="button" variant="outline" size="sm" onClick={() => setKonfirmasiTanpa(true)}><CalendarOff />Selesaikan tanpa keberangkatan/kedatangan</Button>}
               <Button type="button" size="sm" onClick={() => setFormP('baru')}><Plus />Tambah Perjalanan</Button>
               </div>
             </div>
@@ -367,8 +371,17 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
               </DialogContent>
             </Dialog>
 
+            {perjalanans.length === 0 && laporan.tanpa_perjalanan && (
+              <Alert>
+                <CalendarOff />
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>Laporan diselesaikan: tidak ada keberangkatan maupun kedatangan pada tanggal ini.</span>
+                  <Button type="button" variant="outline" size="sm" onClick={batalkanTanpa}>Batalkan</Button>
+                </AlertDescription>
+              </Alert>
+            )}
             {perjalanans.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">Belum ada Perjalanan pada tanggal ini.</p>
+              !laporan.tanpa_perjalanan && <p className="py-6 text-center text-sm text-muted-foreground">Belum ada Perjalanan pada tanggal ini.</p>
             ) : (
               <div className="rounded-lg border">
                 <Table>
@@ -428,6 +441,18 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
 
       </div>
       <KonfirmasiHapus target={hapusTarget} onTutup={() => setHapusTarget(null)} />
+      <AlertDialog open={konfirmasiTanpa} onOpenChange={setKonfirmasiTanpa}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Selesaikan laporan tanpa keberangkatan dan kedatangan?</AlertDialogTitle>
+            <AlertDialogDescription>Tanggal {laporan.tanggal} dicatat sudah dilaporkan, dengan nol Perjalanan. Menambah Perjalanan nanti membatalkan penandaan ini.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={selesaikanTanpa}>Selesaikan</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PengelolaanLayout>
   )
 }
