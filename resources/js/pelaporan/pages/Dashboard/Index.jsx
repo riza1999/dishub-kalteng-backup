@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useState } from 'react'
-import { Head, router } from '@inertiajs/react'
+import { Head, Link, router, usePage } from '@inertiajs/react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import {
   ChartContainer,
@@ -8,7 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, LogIn } from 'lucide-react'
 import { id as localeId } from 'react-day-picker/locale'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
@@ -20,6 +20,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+
+// Sama dengan LoginController::PERAN_LOGIN.
+const PERAN_LOGIN_PELAPORAN = ['admin-pelaporan', 'superadmin', 'operator-simpul', 'operator-posko']
 
 // MapLibre besar; baru diunduh saat tab Status Simpul dibuka.
 const PetaSebaranSimpul = lazy(() => import('@/components/PetaSebaranSimpul'))
@@ -528,6 +531,9 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
     return () => document.documentElement.classList.remove('tema-publik')
   }, [])
 
+  const { auth } = usePage().props
+  const sudahMasuk = auth?.roles?.some((r) => PERAN_LOGIN_PELAPORAN.includes(r)) ?? false
+
   const ubah = (perubahan) => {
     const query = { ...filter, ...perubahan }
     // Rentang tanggal yang diubah manual melepas Periode; memilih Periode menggantikan tanggal.
@@ -548,14 +554,21 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
     <>
       <Head title="Dashboard Pelaporan Transportasi Kalteng" />
       <header className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap">
           <a href="/" aria-label="Kembali ke beranda" className="h-[52px] shrink-0 rounded-md bg-white p-1.5">
             <img src="/storage/logos/5Vl25sS7kI1JU5Em69qAUhBFPha9drGEcjS7L5Um.png" alt="Logo Dishub Kalteng" width={3285} height={1114} className="h-full w-auto" />
           </a>
-          <div className="min-w-0">
+          <div className="order-last min-w-0 basis-full sm:order-none sm:basis-auto">
             <h1 className="text-balance text-lg font-bold leading-7">Dashboard Pelaporan Transportasi Kalteng</h1>
             <p className="text-xs">Dinas Perhubungan Provinsi Kalimantan Tengah</p>
           </div>
+          {/* /login-pelaporan mengalihkan akun yang sudah masuk ke beranda perannya. */}
+          <Button asChild variant="secondary" className="ml-auto">
+            <Link href="/login-pelaporan">
+              <LogIn aria-hidden="true" />
+              {sudahMasuk ? 'Buka Pelaporan' : 'Masuk'}
+            </Link>
+          </Button>
         </div>
       </header>
 
