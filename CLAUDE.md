@@ -19,6 +19,7 @@ Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/age
 - Action button Tambah/Ubah (dan sejenisnya yang membuat atau mengubah data) wajib membuka `ResponsiveModal` (`resources/js/pelaporan/components/ResponsiveModal.jsx`): dialog di desktop, bottom sheet di mobile. Jangan pakai `<Link>` ke halaman `/create` atau `/edit`.
 - Isian form diekstrak ke `resources/js/pelaporan/components/FormX.jsx` yang melayani Tambah dan Ubah (contoh: `FormSimpul`). Controller `index()` mengirim opsi dropdown dan atribut record yang dibutuhkan form Ubah. Beri `key={ubah?.id}` pada form Ubah agar nilai awal terisi ulang.
 - Konfirmasi hapus tetap memakai `AlertDialog`.
+- Halaman operator (Beranda, Laporan Harian, Jadwal Rutin, Posko, Laporan Posko, Ganti Password) punya panduan bergambar di `/pelaporan/panduan`. PR yang mengubah halaman itu wajib menjalankan `npm run panduan:screenshot` dan memperbarui teks di `resources/js/pelaporan/panduan/*.json` bila alurnya atau label tombolnya berubah. Lihat `docs/adr/0004-screenshot-panduan-dibuat-otomatis.md`.
 
 ## Design
 

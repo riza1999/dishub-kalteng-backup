@@ -81,6 +81,7 @@ use App\Http\Controllers\Pelaporan\OperatorPoskoController;
 use App\Http\Controllers\Pelaporan\MasaOperasionalController;
 use App\Http\Controllers\Pelaporan\PoskoBerandaController;
 use App\Http\Controllers\Pelaporan\PoskoController;
+use App\Http\Controllers\Pelaporan\PanduanController;
 use App\Http\Controllers\Pelaporan\PasswordController;
 use App\Http\Controllers\Pelaporan\PeriodePemantauanController;
 use App\Http\Controllers\Pelaporan\SimpulController;
@@ -337,6 +338,12 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
         Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
             Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
             Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+        });
+
+        Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->prefix('panduan')->name('panduan.')->group(function () {
+            Route::get('/', [PanduanController::class, 'index'])->name('index');
+            Route::get('simpul', [PanduanController::class, 'simpul'])->middleware('role:operator-simpul|admin-pelaporan|superadmin')->name('simpul');
+            Route::get('posko', [PanduanController::class, 'posko'])->middleware('role:operator-posko|admin-pelaporan|superadmin')->name('posko');
         });
 
         Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->prefix('kelola-posko')->name('kelola-posko.')->scopeBindings()->group(function () {

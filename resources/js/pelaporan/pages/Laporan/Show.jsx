@@ -108,7 +108,8 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
   const [konfirmasiTanpa, setKonfirmasiTanpa] = useState(false)
   const dasar = `/pelaporan/laporan/${simpul.id}/${laporan.tanggal}`
   const opsi = { arahOptions, statusOptions, tempatOptions, simpulTempatId: simpul.tempat_id }
-  const { errors } = usePage().props
+  const { props: { errors }, url } = usePage()
+  const diBeranda = url.split('?')[0] === '/pelaporan/beranda'
   const salin = () => router.post(`${dasar}/salin`, {}, { preserveScroll: true })
   const selesaikanTanpa = () => router.post(`${dasar}/tanpa-perjalanan`, {}, { preserveScroll: true })
   const batalkanTanpa = () => router.delete(`${dasar}/tanpa-perjalanan`, { preserveScroll: true })
@@ -124,6 +125,12 @@ export default function Show({ dokumentasi, maksFoto, kejadian, bisaSembunyikan,
             {laporan.diubah_oleh ? <span>Terakhir diubah oleh {laporan.diubah_oleh} pada {laporan.diubah_pada} WIB</span> : <span />}
             {bisaPilihSimpul && <Button asChild variant="link" size="xs"><Link href="/pelaporan/laporan">Pilih Simpul/tanggal lain</Link></Button>}
           </div>
+        )}
+
+        {diBeranda && (
+          <p className="text-xs text-muted-foreground">
+            Baru pertama kali? <Link href="/pelaporan/panduan/simpul" className="underline underline-offset-4">Baca panduan Operator Simpul</Link>
+          </p>
         )}
 
         <Ringkasan r={ringkasan} />

@@ -1,0 +1,119 @@
+[
+  {
+    "id": "beranda",
+    "judul": "Buka Beranda",
+    "isi": [
+      "Pilih **Beranda** di menu samping. Halaman ini langsung menampilkan Laporan Harian Simpul Anda untuk hari ini.",
+      "Di bagian atas ada ringkasan hari ini. Di bawahnya ada tiga tab: **Perjalanan**, **Kejadian Menonjol**, dan **Dokumentasi & Catatan**."
+    ],
+    "catatan": "Di HP, menu samping dibuka dengan tombol di pojok kiri atas.",
+    "gambar": "01-beranda.webp",
+    "alt": "Beranda Operator Simpul: Laporan Harian hari ini dengan tab Perjalanan, Kejadian Menonjol, dan Dokumentasi & Catatan"
+  },
+  {
+    "id": "jadwal-rutin",
+    "judul": "Buat Jadwal Rutin",
+    "isi": [
+      "Pilih **Jadwal Rutin** di menu samping, lalu tekan **Tambah Jadwal**.",
+      "Isi **Arah**, tempat tujuan atau asal, **Kendaraan** dan **Jam terjadwal** bila ada, lalu centang **Hari berlaku**. Tekan **Simpan**.",
+      "Ulangi untuk setiap perjalanan yang terjadi berulang di Simpul Anda."
+    ],
+    "catatan": "Jadwal Rutin tidak membuat laporan sendiri. Hari itu tetap Belum Lapor sampai Anda mengisi dari Jadwal Rutin atau menambah Perjalanan.",
+    "gambar": "02-jadwal-rutin.webp",
+    "alt": "Halaman Jadwal Rutin dengan formulir Tambah Jadwal Rutin terbuka"
+  },
+  {
+    "id": "isi-jadwal",
+    "judul": "Isi dari Jadwal Rutin",
+    "isi": [
+      "Kembali ke **Beranda**. Selama belum ada Perjalanan hari itu, tekan **Isi dari Jadwal Rutin**.",
+      "Semua jadwal yang berlaku pada hari ini masuk sebagai Perjalanan. Periksa daftarnya, lalu ubah yang berbeda dari jadwal."
+    ],
+    "gambar": "03-isi-jadwal.webp",
+    "alt": "Tab Perjalanan dengan tombol Isi dari Jadwal Rutin"
+  },
+  {
+    "id": "tambah-perjalanan",
+    "judul": "Tambah Perjalanan",
+    "isi": [
+      "Untuk perjalanan di luar jadwal, tekan **Tambah Perjalanan**.",
+      "Isi **Arah**, **Status Operasional**, dan tempat tujuan atau asal. Lalu isi jumlah **Penumpang**. **Kendaraan**, **Jam terjadwal**, dan **Kargo** boleh dikosongkan.",
+      "Bila statusnya delay, isi **Lama delay (menit)**. Bila divert, pilih tujuan divert. Tekan **Simpan**."
+    ],
+    "gambar": "04-tambah-perjalanan.webp",
+    "alt": "Formulir Tambah Perjalanan berisi Arah, Status Operasional, tempat tujuan, dan Penumpang"
+  },
+  {
+    "id": "ubah-perjalanan",
+    "judul": "Ubah atau hapus Perjalanan",
+    "isi": [
+      "Di daftar Perjalanan, tekan **Ubah** pada perjalanan yang salah, perbaiki isiannya, lalu tekan **Simpan**.",
+      "Tekan **Hapus** bila perjalanan itu tidak pernah terjadi."
+    ],
+    "gambar": "05-ubah-perjalanan.webp",
+    "alt": "Daftar Perjalanan dengan tombol Ubah dan Hapus di setiap baris"
+  },
+  {
+    "id": "salin",
+    "judul": "Salin dari tanggal sebelumnya",
+    "isi": [
+      "Bila perjalanan hari ini sama dengan hari sebelumnya, tekan **Salin dari tanggal sebelumnya**. Tombol ini muncul selama belum ada Perjalanan hari itu.",
+      "Semua Perjalanan dari hari terakhir yang punya Perjalanan masuk ke hari ini. Periksa daftarnya dan ubah yang berbeda."
+    ],
+    "gambar": "06-salin.webp",
+    "alt": "Tombol Salin dari tanggal sebelumnya di tab Perjalanan"
+  },
+  {
+    "id": "tanpa-perjalanan",
+    "judul": "Selesaikan tanpa Perjalanan",
+    "isi": [
+      "Bila hari itu memang tidak ada keberangkatan maupun kedatangan, tekan **Selesaikan tanpa keberangkatan/kedatangan**, lalu **Selesaikan** pada konfirmasi.",
+      "Hari itu tidak lagi Belum Lapor. Menambah Perjalanan sesudahnya otomatis membatalkan tanda ini."
+    ],
+    "catatan": "Laporan yang kosong tanpa tanda ini tetap dihitung Belum Lapor, walaupun Anda sudah membukanya.",
+    "gambar": "07-tanpa-perjalanan.webp",
+    "alt": "Konfirmasi Selesaikan laporan tanpa keberangkatan dan kedatangan"
+  },
+  {
+    "id": "catatan",
+    "judul": "Tulis catatan",
+    "isi": [
+      "Buka tab **Dokumentasi & Catatan**. Tulis kondisi Simpul hari itu di kolom **Catatan hari ini**, lalu tekan **Simpan catatan**.",
+      "Catatan hanya terlihat oleh pengelola, tidak tampil di dashboard publik."
+    ],
+    "gambar": "08-catatan.webp",
+    "alt": "Tab Dokumentasi & Catatan dengan kolom Catatan hari ini"
+  },
+  {
+    "id": "kejadian",
+    "judul": "Catat Kejadian Menonjol",
+    "isi": [
+      "Buka tab **Kejadian Menonjol** dan tekan **Tambah Kejadian**.",
+      "Isi **Judul** dan **Uraian**, dan **Jam** bila diketahui. Tekan **Simpan**. Satu hari boleh punya beberapa kejadian.",
+      "Untuk memperbaiki atau menghapus, pakai ikon ubah atau hapus di kejadian tersebut."
+    ],
+    "gambar": "09-kejadian.webp",
+    "alt": "Formulir Tambah Kejadian Menonjol berisi Judul, Jam, dan Uraian"
+  },
+  {
+    "id": "dokumentasi",
+    "judul": "Unggah foto dokumentasi",
+    "isi": [
+      "Di tab **Dokumentasi & Catatan**, pilih foto dari galeri atau kamera, lalu tekan **Unggah**.",
+      "Format yang diterima: JPEG, PNG, dan WebP. Foto yang salah bisa dihapus dengan tombol hapus foto."
+    ],
+    "gambar": "10-dokumentasi.webp",
+    "alt": "Bagian unggah foto dokumentasi dengan tombol Unggah"
+  },
+  {
+    "id": "ganti-password",
+    "judul": "Ganti password",
+    "isi": [
+      "Buka menu akun di bagian bawah menu samping, lalu pilih **Ganti Password**.",
+      "Isi **Password saat ini**, **Password baru** (minimal 8 karakter), dan **Ulangi password baru**. Simpan."
+    ],
+    "catatan": "Password awal diberikan oleh Admin Pelaporan. Ganti segera setelah pertama kali masuk.",
+    "gambar": "11-ganti-password.webp",
+    "alt": "Halaman Ganti Password dengan tiga isian"
+  }
+]
