@@ -10,6 +10,13 @@ Website dan sistem internal Dinas Perhubungan Provinsi Kalimantan Tengah. Kontek
 Satu titik layanan transportasi yang dipantau, seperti bandara, pelabuhan, atau terminal. Dikelola oleh Admin Pelaporan. Simpul yang berhenti beroperasi dinonaktifkan, tidak dihapus.
 _Avoid_: titik pantau, fasilitas, node
 
+**Titik Lokasi**:
+Lintang dan bujur sebuah Simpul, dipakai untuk menaruh markernya di Peta Sebaran Simpul. Boleh kosong; bila diisi, keduanya wajib ada dan titiknya harus di dalam Kalimantan Tengah. Diisi oleh Admin Pelaporan di form Simpul. Tempat tidak punya Titik Lokasi (lihat ADR 0002).
+_Avoid_: koordinat (di label untuk publik), geotag
+
+**Peta Sebaran Simpul**:
+Peta di tab Status Simpul pada dashboard yang menampilkan satu marker per Simpul yang lolos filter dan punya Titik Lokasi. Ikon marker menunjukkan Moda, cincin merah menandai Belum Lapor, dan abu-abu menandai Simpul nonaktif. Simpul tanpa Titik Lokasi tidak tampil; jumlahnya hanya diberitahukan kepada Admin Pelaporan.
+
 **Moda**:
 Kelompok jenis transportasi sebuah Simpul: Udara, Laut & Sungai, atau Darat.
 _Avoid_: matra

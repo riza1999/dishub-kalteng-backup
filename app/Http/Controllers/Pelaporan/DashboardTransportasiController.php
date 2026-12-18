@@ -44,6 +44,8 @@ class DashboardTransportasiController extends Controller
             $rincian = $rekap->rincianInternal($filter, $operatorSimpulId);
         }
 
+        $hasil = $rekap->hitung($filter);
+
         return Inertia::render('Dashboard/Index', [
             'filter' => $filter->toArray(),
             'diambilPada' => now('Asia/Jakarta')->format('Y-m-d H:i'),
@@ -54,7 +56,11 @@ class DashboardTransportasiController extends Controller
                 'simpul' => Simpul::orderBy('nama')->get(['id', 'nama', 'moda'])
                     ->map(fn (Simpul $s) => ['id' => $s->id, 'nama' => $s->nama, 'moda' => $s->moda->value])->all(),
             ],
-            'rekap' => $rekap->hitung($filter),
+            'rekap' => $hasil,
+            // Pengingat untuk Admin Pelaporan; pengunjung tidak perlu tahu ada Titik Lokasi yang belum diisi.
+            'simpulTanpaTitikLokasi' => $lihatSemua
+                ? collect($hasil['simpul'])->whereNull('latitude')->count()
+                : null,
             'perbandingan' => $rekap->perbandingan($filter),
             'kejadian' => $rekap->kejadianMenonjol($filter, termasukTersembunyi: $lihatSemua),
             'rincian' => $rincian,

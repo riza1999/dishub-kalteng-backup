@@ -168,6 +168,8 @@ class RekapPelaporan
                 'moda' => $simpul->moda->value,
                 'moda_label' => $simpul->moda->label(),
                 'aktif' => $simpul->is_active,
+                'latitude' => $simpul->latitude,
+                'longitude' => $simpul->longitude,
                 'armada' => $armada,
                 'status' => $status,
                 'belum_lapor' => $simpul->is_active

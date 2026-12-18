@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useState } from 'react'
 import { Head, router } from '@inertiajs/react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import {
@@ -20,6 +20,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+
+// MapLibre besar; baru diunduh saat tab Status Simpul dibuka.
+const PetaSebaranSimpul = lazy(() => import('@/components/PetaSebaranSimpul'))
 
 const angka = (n) => Number(n ?? 0).toLocaleString('id-ID')
 
@@ -389,7 +392,7 @@ function Kosong({ children }) {
   return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }
 
-export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian }) {
+export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi }) {
   // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
   useLayoutEffect(() => {
     document.documentElement.classList.add('tema-publik')
@@ -507,10 +510,14 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
             <Rute rute={rekap.rute} onKelompok={(kelompok) => ubah({ kelompok })} />
           </TabsContent>
 
-          <TabsContent value="status">
+          <TabsContent value="status" className="space-y-3">
             {rekap.simpul.length === 0 ? (
               <Kosong>Tidak ada Simpul untuk filter ini.</Kosong>
             ) : (
+              <>
+              <Suspense fallback={<div role="status" aria-label="Memuat peta" className="h-80 animate-pulse rounded-lg border bg-muted motion-reduce:animate-none sm:h-[420px]" />}>
+                <PetaSebaranSimpul simpul={rekap.simpul} tanpaTitikLokasi={simpulTanpaTitikLokasi} />
+              </Suspense>
               <div className="rounded-lg border">
                 <Table>
                   <TableHeader>
@@ -542,6 +549,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
                   </TableBody>
                 </Table>
               </div>
+              </>
             )}
           </TabsContent>
 
