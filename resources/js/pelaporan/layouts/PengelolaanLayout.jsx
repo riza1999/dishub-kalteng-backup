@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
-import { Building2, CalendarClock, ClipboardList, Home, MapPin, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
+import { Building2, CalendarClock, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
 import NavUser from '@/components/NavUser'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -45,12 +45,14 @@ export default function PengelolaanLayout({ title, children }) {
   const utama = [
     operator && { href: '/pelaporan/beranda', label: 'Beranda', icon: Home },
     operatorPosko && { href: '/pelaporan/posko', label: 'Beranda', icon: Home },
+    operatorPosko && { href: '/pelaporan/kelola-posko', label: 'Posko', icon: MapPinned },
     pengelola && { href: '/pelaporan/laporan', label: 'Laporan', icon: ClipboardList },
     (pengelola || operator) && { href: '/pelaporan/jadwal-rutin', label: 'Jadwal Rutin', icon: CalendarClock },
   ].filter(Boolean)
 
   const data = [
     pengelola && { href: '/pelaporan/simpul', label: 'Simpul', icon: Waypoints },
+    pengelola && { href: '/pelaporan/kelola-posko', label: 'Posko', icon: MapPinned },
     pengelola && { href: '/pelaporan/operator-posko', label: 'Operator Posko', icon: Tent },
     pengelola && { href: '/pelaporan/tempat', label: 'Tempat', icon: MapPin },
     pengelola && { href: '/pelaporan/instansi', label: 'Instansi', icon: Building2 },

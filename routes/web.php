@@ -77,7 +77,9 @@ use App\Http\Controllers\Pelaporan\LaporanHarianController;
 use App\Http\Controllers\Pelaporan\LoginController as PelaporanLoginController;
 use App\Http\Controllers\Pelaporan\OperatorController;
 use App\Http\Controllers\Pelaporan\OperatorPoskoController;
+use App\Http\Controllers\Pelaporan\MasaOperasionalController;
 use App\Http\Controllers\Pelaporan\PoskoBerandaController;
+use App\Http\Controllers\Pelaporan\PoskoController;
 use App\Http\Controllers\Pelaporan\PasswordController;
 use App\Http\Controllers\Pelaporan\PeriodePemantauanController;
 use App\Http\Controllers\Pelaporan\SimpulController;
@@ -334,6 +336,19 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
         Route::middleware('role:operator-simpul|operator-posko|admin-pelaporan|superadmin')->group(function () {
             Route::get('password', [PasswordController::class, 'edit'])->name('password.edit');
             Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+        });
+
+        Route::middleware('role:operator-posko|admin-pelaporan|superadmin')->prefix('kelola-posko')->name('kelola-posko.')->scopeBindings()->group(function () {
+            Route::get('/', [PoskoController::class, 'index'])->name('index');
+            Route::post('/', [PoskoController::class, 'store'])->name('store');
+            Route::put('{posko}', [PoskoController::class, 'update'])->name('update');
+            Route::patch('{posko}/nonaktifkan', [PoskoController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{posko}/aktifkan', [PoskoController::class, 'aktifkan'])->name('aktifkan');
+
+            Route::get('{posko}/masa-operasional', [MasaOperasionalController::class, 'index'])->name('masa.index');
+            Route::post('{posko}/masa-operasional', [MasaOperasionalController::class, 'store'])->name('masa.store');
+            Route::put('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'update'])->name('masa.update');
+            Route::delete('{posko}/masa-operasional/{masaOperasional}', [MasaOperasionalController::class, 'destroy'])->name('masa.destroy');
         });
 
         Route::get('posko', PoskoBerandaController::class)->middleware('role:operator-posko')->name('posko.beranda');

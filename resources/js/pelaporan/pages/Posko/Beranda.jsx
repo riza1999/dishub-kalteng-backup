@@ -1,15 +1,59 @@
-import { Head } from '@inertiajs/react'
+import { Head, Link } from '@inertiajs/react'
+import { CalendarRange } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
-export default function Beranda({ kabupatenKota }) {
+const tanggal = (iso) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+
+function Masa({ masa }) {
+  if (!masa) return <p className="text-sm text-muted-foreground">Belum ada Masa Operasional mendatang.</p>
+  return (
+    <p className="text-sm">
+      <span className="text-muted-foreground">{masa.berjalan ? 'Sedang berjalan: ' : 'Berikutnya: '}</span>
+      {tanggal(masa.dari)} s.d. {tanggal(masa.sampai)}
+    </p>
+  )
+}
+
+export default function Beranda({ kabupatenKota, poskos }) {
   return (
     <PengelolaanLayout title="Beranda Posko">
       <Head title="Beranda Posko" />
       <div className="rounded-lg border bg-card p-4">
         <p className="text-xs text-muted-foreground">Kabupaten/Kota</p>
         <h2 className="text-lg font-semibold">{kabupatenKota.nama}</h2>
-        <p className="mt-3 text-sm text-muted-foreground">Belum ada Posko yang bisa dilaporkan.</p>
       </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-medium">Posko di {kabupatenKota.nama}</h2>
+        <Button asChild variant="outline" size="sm"><Link href="/pelaporan/kelola-posko">Kelola Posko</Link></Button>
+      </div>
+
+      {poskos.length === 0 ? (
+        <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+          Belum ada Posko. Tambahkan lewat Kelola Posko.
+        </p>
+      ) : (
+        <ul className="grid gap-2 md:grid-cols-2">
+          {poskos.map((p) => (
+            <li key={p.id} className={cn('rounded-lg border bg-card p-3', !p.is_active && 'text-muted-foreground')}>
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 font-medium">{p.nama}</p>
+                {!p.is_active && <Badge variant="secondary">Nonaktif</Badge>}
+                {p.is_active && p.masa?.berjalan && <Badge>Buka</Badge>}
+              </div>
+              <p className="mt-1 text-sm">{p.keterangan_lokasi}</p>
+              <div className="mt-2 flex items-center gap-1.5">
+                <CalendarRange className="size-4 shrink-0 text-muted-foreground" />
+                <Masa masa={p.masa} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </PengelolaanLayout>
   )
 }
