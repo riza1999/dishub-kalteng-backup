@@ -11,13 +11,15 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
-export default function Index({ cctvs, urutanBerikutnya, relayUrl }) {
+export default function Index({ cctvs, urutanBerikutnya, relayUrl, terhubung }) {
   const [konfirmasi, setKonfirmasi] = useState(null)
   const [tambah, setTambah] = useState(false)
   const [ubah, setUbah] = useState(null)
   const [pratinjau, setPratinjau] = useState(null)
 
   const ubahStatus = (c) => router.patch(`/pelaporan/cctv/${c.id}/${c.is_active ? 'nonaktifkan' : 'aktifkan'}`, {}, { preserveScroll: true })
+  // terhubung kosong selama pengecekan masih jalan; hanya false yang ditandai.
+  const putus = (c) => c.is_active && terhubung?.[c.id] === false
   const klikStatus = (c) => (c.is_active ? setKonfirmasi(c) : ubahStatus(c))
 
   return (
@@ -35,7 +37,10 @@ export default function Index({ cctvs, urutanBerikutnya, relayUrl }) {
           <li key={c.id} className={cn('rounded-lg border bg-card p-3', !c.is_active && 'text-muted-foreground')}>
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 font-medium">{c.nama}</p>
-              <Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge>
+              <div className="flex shrink-0 flex-wrap justify-end gap-1">
+                {putus(c) && <Badge variant="destructive">Tidak terhubung</Badge>}
+                <Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge>
+              </div>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Urutan {c.urutan} · Transcode H.264 {c.transcode_h264 ? 'menyala' : 'mati'}</p>
             <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{c.ringkasan}</p>
@@ -73,7 +78,12 @@ export default function Index({ cctvs, urutanBerikutnya, relayUrl }) {
                 <TableCell className="py-1 font-medium">{c.nama}</TableCell>
                 <TableCell className="py-1 font-mono text-xs">{c.ringkasan}{c.ringkasan_main && <div className="text-muted-foreground">HD: {c.ringkasan_main}</div>}</TableCell>
                 <TableCell className="py-1">{c.transcode_h264 ? 'Menyala' : 'Mati'}</TableCell>
-                <TableCell className="py-1"><Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
+                <TableCell className="py-1">
+                  <div className="flex flex-wrap gap-1">
+                    <Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge>
+                    {putus(c) && <Badge variant="destructive">Tidak terhubung</Badge>}
+                  </div>
+                </TableCell>
                 <TableCell className="py-1">
                   <div className="flex justify-end gap-1">
                     {c.is_active && <Button type="button" variant="ghost" size="xs" onClick={() => setPratinjau(c)}><Eye />Pratinjau</Button>}
