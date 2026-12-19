@@ -67,6 +67,7 @@ use App\Livewire\Dashboard\SuperAdmin\Website\StandarPelayanan\Index as StandarP
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCreate;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
+use App\Http\Controllers\Pelaporan\CctvController;
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
 use App\Http\Controllers\Pelaporan\DokumentasiController;
@@ -312,6 +313,14 @@ Route::middleware(['block.ip', HandlePelaporanInertia::class, 'auth', 'account.a
             Route::put('{instansi}', [InstansiController::class, 'update'])->name('update');
             Route::patch('{instansi}/nonaktifkan', [InstansiController::class, 'nonaktifkan'])->name('nonaktifkan');
             Route::patch('{instansi}/aktifkan', [InstansiController::class, 'aktifkan'])->name('aktifkan');
+        });
+
+        Route::middleware('role:admin-pelaporan|superadmin')->prefix('cctv')->name('cctv.')->group(function () {
+            Route::get('/', [CctvController::class, 'index'])->name('index');
+            Route::post('/', [CctvController::class, 'store'])->name('store');
+            Route::put('{cctv}', [CctvController::class, 'update'])->name('update');
+            Route::patch('{cctv}/nonaktifkan', [CctvController::class, 'nonaktifkan'])->name('nonaktifkan');
+            Route::patch('{cctv}/aktifkan', [CctvController::class, 'aktifkan'])->name('aktifkan');
         });
 
         Route::middleware('role:admin-pelaporan|superadmin')->prefix('periode')->name('periode.')->group(function () {

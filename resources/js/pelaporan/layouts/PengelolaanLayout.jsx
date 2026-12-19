@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
-import { BookOpen, Building2, CalendarClock, ClipboardCheck, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
+import { BookOpen, Building2, Cctv, CalendarClock, ClipboardCheck, ClipboardList, Home, MapPin, MapPinned, Route, ShieldCheck, Tent, Waypoints } from 'lucide-react'
 import NavUser from '@/components/NavUser'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -37,6 +37,7 @@ export default function PengelolaanLayout({ title, children }) {
   const { flash, auth } = props
   const path = url.split('?')[0]
   const success = flash?.success
+  const warning = flash?.warning
   const roles = auth?.roles ?? []
   const operator = roles.includes('operator-simpul')
   const operatorPosko = roles.includes('operator-posko')
@@ -56,6 +57,7 @@ export default function PengelolaanLayout({ title, children }) {
     pengelola && { href: '/pelaporan/kelola-posko', label: 'Posko', icon: MapPinned },
     pengelola && { href: '/pelaporan/operator-posko', label: 'Operator Posko', icon: Tent },
     pengelola && { href: '/pelaporan/tempat', label: 'Tempat', icon: MapPin },
+    pengelola && { href: '/pelaporan/cctv', label: 'CCTV', icon: Cctv },
     pengelola && { href: '/pelaporan/instansi', label: 'Instansi', icon: Building2 },
     pengelola && { href: '/pelaporan/periode', label: 'Periode', icon: Route },
     roles.includes('superadmin') && { href: '/pelaporan/admin-pelaporan', label: 'Admin Pelaporan', icon: ShieldCheck },
@@ -96,6 +98,9 @@ export default function PengelolaanLayout({ title, children }) {
         <div className="flex flex-1 flex-col gap-4 p-3 md:p-6">
           {success && (
             <p role="status" className="rounded-md border bg-secondary px-3 py-2 text-sm">{success}</p>
+          )}
+          {warning && (
+            <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">{warning}</p>
           )}
           {children}
         </div>

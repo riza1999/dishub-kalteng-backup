@@ -21,7 +21,10 @@ class HandlePelaporanInertia extends Middleware
                 'name' => $request->user()->name,
                 'roles' => $request->user()->getRoleNames(),
             ] : null,
-            'flash' => ['success' => fn () => $request->session()->get('success')],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'warning' => fn () => $request->session()->get('warning'),
+            ],
         ];
     }
 }
