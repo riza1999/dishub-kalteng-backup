@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Video } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import PetaCctv from './PetaCctv'
 import PlayerCctv from './PlayerCctv'
 
-/** Isi tab CCTV: player besar dan daftar. Ruang kolom kanan bawah disiapkan untuk peta. */
+/** Isi tab CCTV: player, peta, dan daftar. Di HP berurutan; di desktop peta dan daftar di kanan player. */
 export default function TabCctv({ cctv, relayUrl }) {
   const [pilihId, setPilihId] = useState(null)
 
@@ -22,16 +23,17 @@ export default function TabCctv({ cctv, relayUrl }) {
   const terpilih = cctv.find((c) => c.id === pilihId) ?? cctv[0]
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="space-y-2">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start">
+      <div className="space-y-2 lg:row-span-2">
         <PlayerCctv key={terpilih.id} cctv={terpilih} relayUrl={relayUrl} />
         <h3 className="text-sm font-medium">{terpilih.nama}</h3>
       </div>
+      <PetaCctv cctv={cctv} terpilihId={terpilih.id} onPilih={setPilihId} />
       <Card className="gap-0 py-0">
         <CardHeader className="border-b px-4 py-3">
           <CardTitle className="text-sm">Daftar CCTV</CardTitle>
         </CardHeader>
-        <CardContent className="max-h-72 overflow-y-auto p-0 lg:max-h-[32rem]">
+        <CardContent className="max-h-72 overflow-y-auto p-0">
           <ul>
             {cctv.map((c) => {
               const aktif = c.id === terpilih.id
