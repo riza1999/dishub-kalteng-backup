@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const BATAS_WAKTU_MS = 8000
@@ -52,15 +53,20 @@ async function putarHls(video, url, batal) {
   const hls = new Hls({ lowLatencyMode: true })
   const putus = () => hls.destroy()
   batal.addEventListener('abort', putus)
+  // Manifest hanya ada bila relay berhasil menarik dari DVR. Gagal sesudahnya berarti siaran ada
+  // tetapi browser tidak bisa memutarnya (format), bukan CCTV mati.
+  let siaranAda = false
   try {
     await new Promise((ya, tidak) => {
-      hls.on(Hls.Events.MANIFEST_PARSED, ya)
-      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) tidak(new Error('hls')) })
+      const gagalDenganSebab = (pesan) => { const e = new Error(pesan); e.siaranAda = siaranAda; tidak(e) }
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { siaranAda = true })
+      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) gagalDenganSebab('hls') })
+      video.addEventListener('playing', ya, { once: true })
       hls.loadSource(m3u8)
       hls.attachMedia(video)
-      setTimeout(() => tidak(new Error('waktu habis')), BATAS_WAKTU_MS)
+      video.play().catch(() => {})
+      setTimeout(() => gagalDenganSebab('waktu habis'), BATAS_WAKTU_MS)
     })
-    await video.play()
   } catch (e) {
     putus()
     throw e
@@ -90,14 +96,13 @@ function dukungH265() {
  */
 export default function PlayerCctv({ cctv, relayUrl }) {
   const videoRef = useRef(null)
+  // false, 'mati' (CCTV tidak tersambung), atau 'format' (siaran ada tetapi browser tidak bisa memutarnya)
   const [gagal, setGagal] = useState(false)
   const [percobaan, setPercobaan] = useState(0)
+  const [memuat, setMemuat] = useState(true)
   // CCTV yang di-transcode sudah H.264, jadi selalu bisa diputar.
   const [dukung] = useState(() => (cctv.transcode_h264 ? { webrtc: true, hls: true } : dukungH265()))
   const bisaDiputar = dukung.webrtc || dukung.hls
-  // Firefox mengaku bisa hvc1 lewat MediaSource tetapi gagal memutarnya. Gagal pada CCTV yang diteruskan
-  // di browser tanpa WebRTC H.265 hampir pasti soal format, bukan CCTV mati.
-  const gagalKarenaFormat = !cctv.transcode_h264 && !dukung.webrtc
 
   useEffect(() => {
     if (!bisaDiputar) return undefined
@@ -106,6 +111,9 @@ export default function PlayerCctv({ cctv, relayUrl }) {
     const url = `${relayUrl}/cctv-${cctv.id}`
     let putus = null
     setGagal(false)
+    setMemuat(true)
+    const siapTayang = () => setMemuat(false)
+    video.addEventListener('playing', siapTayang)
 
     ;(async () => {
       try {
@@ -115,22 +123,24 @@ export default function PlayerCctv({ cctv, relayUrl }) {
       } catch {
         if (batal.signal.aborted) return
         video.srcObject = null
-        if (!dukung.hls) { setGagal(true); return }
+        if (!dukung.hls) { setGagal('mati'); return }
         try {
           putus = await putarHls(video, url, batal.signal)
-        } catch {
-          if (!batal.signal.aborted) setGagal(true)
+        } catch (e) {
+          // Firefox mengaku bisa hvc1 lewat MediaSource tetapi gagal memutarnya.
+          if (!batal.signal.aborted) setGagal(e.siaranAda && !cctv.transcode_h264 ? 'format' : 'mati')
         }
       }
     })()
 
     return () => {
       batal.abort()
+      video.removeEventListener('playing', siapTayang)
       putus?.()
       video.srcObject = null
       video.removeAttribute('src')
     }
-  }, [cctv.id, relayUrl, percobaan, bisaDiputar, dukung])
+  }, [cctv.id, relayUrl, percobaan, bisaDiputar, dukung, cctv.transcode_h264])
 
   const cobaLagi = useCallback(() => setPercobaan((n) => n + 1), [])
 
@@ -142,12 +152,18 @@ export default function PlayerCctv({ cctv, relayUrl }) {
           {PESAN_TANPA_H265}
         </div>
       )}
-      {bisaDiputar && gagal && gagalKarenaFormat && (
+      {bisaDiputar && memuat && !gagal && (
+        <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-white/80">
+          <Loader2 className="size-6 animate-spin" aria-hidden />
+          Memuat siaran…
+        </div>
+      )}
+      {bisaDiputar && gagal === 'format' && (
         <div role="alert" className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm text-white">
           {PESAN_TANPA_H265}
         </div>
       )}
-      {bisaDiputar && gagal && !gagalKarenaFormat && (
+      {bisaDiputar && gagal === 'mati' && (
         <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-4 text-center text-white">
           <p className="text-sm">CCTV sedang tidak dapat diputar</p>
           <Button size="sm" variant="secondary" onClick={cobaLagi}>Coba lagi</Button>
