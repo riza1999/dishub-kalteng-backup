@@ -134,9 +134,8 @@ Route::middleware(['block.ip', 'throttle:public'])->group(function () {
 });
 
 // Callback otorisasi MediaMTX (ADR 0005); server ke server dari 127.0.0.1 untuk setiap permintaan
-// pengunjung, jadi di luar throttle dan block.ip publik (yang menghitung per IP) dan tanpa CSRF.
+// pengunjung, jadi di luar throttle dan block.ip publik (yang menghitung per IP). Bebas CSRF diatur di bootstrap/app.php.
 Route::post('/internal/relay/otorisasi', OtorisasiRelayController::class)
-    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
     ->name('relay.otorisasi');
 
 /*

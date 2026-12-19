@@ -43,6 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
+        // Callback server ke server dari MediaMTX tidak membawa token CSRF.
+        $middleware->preventRequestForgery(except: ['internal/relay/otorisasi']);
+
         // block.ip harus jalan sebelum throttle; urutan bawaan Laravel menaruh throttle lebih dulu.
         $middleware->prependToPriorityList(
             before: \Illuminate\Routing\Middleware\ThrottleRequests::class,
