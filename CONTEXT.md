@@ -11,7 +11,7 @@ Satu titik layanan transportasi yang dipantau, seperti bandara, pelabuhan, atau 
 _Avoid_: titik pantau, fasilitas, node
 
 **Titik Lokasi**:
-Lintang dan bujur sebuah Simpul, dipakai untuk menaruh markernya di Peta Sebaran Simpul. Boleh kosong; bila diisi, keduanya wajib ada dan titiknya harus di dalam Kalimantan Tengah. Diisi oleh Admin Pelaporan di form Simpul. Tempat tidak punya Titik Lokasi (lihat ADR 0002).
+Lintang dan bujur sebuah Simpul, Posko, atau CCTV, dipakai untuk menaruh markernya di peta dashboard. Pada Simpul dan Posko boleh kosong, sedangkan pada CCTV wajib diisi. Bila diisi, keduanya wajib ada dan titiknya harus di dalam Kalimantan Tengah. Diisi di form Simpul, Posko, atau CCTV. Tempat tidak punya Titik Lokasi (lihat ADR 0002).
 _Avoid_: koordinat (di label untuk publik), geotag
 
 **Peta Sebaran Simpul**:
@@ -130,6 +130,23 @@ Peta di tab Posko pada dashboard yang menampilkan satu marker per Posko yang lol
 **Catatan Petugas**:
 Teks bebas pada Laporan Posko tentang keadaan posko hari itu. Hanya untuk internal: terlihat oleh Operator Posko daerah itu dan Admin Pelaporan, tidak pernah di dashboard.
 _Avoid_: catatan (itu milik Laporan Harian), keterangan
+
+### CCTV
+
+**CCTV**:
+Satu kamera pemantau lalu lintas di suatu lokasi jalan, misalnya simpang atau ruang terbuka hijau, yang videonya ditayangkan langsung di tab CCTV pada dashboard dan bisa ditonton siapa pun tanpa login. Punya nama, Titik Lokasi yang wajib diisi, Sub Stream yang wajib, dan Main Stream yang boleh kosong. Daftar CCTV di dashboard mengikuti urutan tampil yang diatur Admin Pelaporan, dan CCTV pertama langsung diputar saat tab dibuka. CCTV bukan Simpul dan bukan Posko, dan tidak terikat ke keduanya. Dikelola oleh Admin Pelaporan. CCTV yang tidak dipakai lagi dinonaktifkan, tidak dihapus, dan tidak tampil di dashboard.
+_Avoid_: kamera, SP (singkatan "simpang" di nama CCTV, bukan Simpul)
+
+**Sub Stream**:
+Siaran CCTV berkualitas rendah yang hemat bandwidth. Inilah yang ditonton pengunjung dashboard.
+
+**Main Stream**:
+Siaran CCTV berkualitas tinggi. Hanya bisa dipilih oleh akun Pelaporan yang login (Operator Simpul, Operator Posko, Admin Pelaporan), untuk melihat detail seperti pelat nomor.
+_Avoid_: HD (di luar label tombol)
+
+**Transcode ke H.264**:
+Pilihan per CCTV agar Sub Stream-nya diubah ke format H.264 sebelum dikirim ke pengunjung, sehingga bisa diputar di semua browser. Defaultnya mati: Sub Stream diteruskan dalam format aslinya. Dinyalakan oleh Admin Pelaporan bila videonya tidak bisa diputar di sebagian browser, dengan konsekuensi menambah beban server selama CCTV itu ditonton. Main Stream tidak pernah di-transcode. Bila browser pengunjung tidak bisa memutar format asli, player memberitahukannya, bukan menampilkan CCTV sebagai mati.
+_Avoid_: konversi, encode ulang
 
 ### Waktu
 
