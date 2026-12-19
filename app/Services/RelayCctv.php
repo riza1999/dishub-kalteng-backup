@@ -13,7 +13,7 @@ class RelayCctv
     /** Daftarkan atau perbarui path CCTV di relay. */
     public function daftarkan(Cctv $cctv): bool
     {
-        $konfigurasi = [
+        $konfigurasi = $cctv->transcode_h264 ? $this->konfigurasiTranscode($cctv) : [
             'source' => $cctv->url_sub,
             'sourceOnDemand' => true,
             'rtspTransport' => 'tcp',
@@ -42,6 +42,20 @@ class RelayCctv
 
             return $respons->successful() || $respons->status() === 404;
         });
+    }
+
+    /** ffmpeg menarik dari DVR dan mempublikasikan H.264 ke path ini, hanya selama ada penonton. */
+    private function konfigurasiTranscode(Cctv $cctv): array
+    {
+        $perintah = 'ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i '.escapeshellarg($cctv->url_sub)
+            .' -an -c:v libx264 -preset veryfast -tune zerolatency -profile:v baseline -pix_fmt yuv420p'
+            .' -g 50 -b:v 600k -f rtsp rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH';
+
+        return [
+            'runOnDemand' => $perintah,
+            'runOnDemandRestart' => true,
+            'runOnDemandCloseAfter' => '10s',
+        ];
     }
 
     private function coba(callable $kirim): bool

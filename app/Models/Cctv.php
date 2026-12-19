@@ -17,7 +17,7 @@ class Cctv extends Model
 
     protected $table = 'cctvs';
 
-    protected $fillable = ['nama', 'latitude', 'longitude', 'url_sub', 'urutan', 'is_active'];
+    protected $fillable = ['nama', 'latitude', 'longitude', 'url_sub', 'transcode_h264', 'urutan', 'is_active'];
 
     protected $hidden = ['url_sub'];
 
@@ -27,6 +27,7 @@ class Cctv extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'url_sub' => 'encrypted',
+            'transcode_h264' => 'boolean',
             'urutan' => 'integer',
             'is_active' => 'boolean',
         ];

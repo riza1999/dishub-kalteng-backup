@@ -35,7 +35,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
               <p className="min-w-0 font-medium">{c.nama}</p>
               <Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Urutan {c.urutan}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Urutan {c.urutan} · Transcode H.264 {c.transcode_h264 ? 'menyala' : 'mati'}</p>
             <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{c.ringkasan}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setUbah(c)}><Pencil />Ubah</Button>
@@ -57,6 +57,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
               <TableHead className="h-8 w-24">Urutan</TableHead>
               <TableHead className="h-8">Nama</TableHead>
               <TableHead className="h-8">Sub Stream</TableHead>
+              <TableHead className="h-8">Transcode H.264</TableHead>
               <TableHead className="h-8">Status</TableHead>
               <TableHead className="h-8"><span className="sr-only">Aksi</span></TableHead>
             </TableRow>
@@ -67,6 +68,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
                 <TableCell className="py-1 tabular-nums">{c.urutan}</TableCell>
                 <TableCell className="py-1 font-medium">{c.nama}</TableCell>
                 <TableCell className="py-1 font-mono text-xs">{c.ringkasan}</TableCell>
+                <TableCell className="py-1">{c.transcode_h264 ? 'Menyala' : 'Mati'}</TableCell>
                 <TableCell className="py-1"><Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
                 <TableCell className="py-1">
                   <div className="flex justify-end gap-1">
@@ -80,7 +82,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
             ))}
             {cctvs.length === 0 && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Belum ada CCTV.</TableCell>
+                <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">Belum ada CCTV.</TableCell>
               </TableRow>
             )}
           </TableBody>

@@ -303,6 +303,82 @@ class CctvTest extends TestCase
         $this->assertDatabaseCount('cctvs', 1);
     }
 
+    public function test_transcode_menyala_mendaftarkan_run_on_demand_tanpa_source(): void
+    {
+        $this->relayOk();
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->post('/pelaporan/cctv', $this->data(['transcode_h264' => true]))
+            ->assertSessionMissing('warning');
+
+        $cctv = Cctv::firstOrFail();
+        $this->assertTrue($cctv->transcode_h264);
+        $add = $this->dikirim("/v3/config/paths/add/cctv-{$cctv->id}");
+        $this->assertCount(1, $add);
+        $kirim = $add[0]->data();
+        $this->assertArrayNotHasKey('source', $kirim);
+        $this->assertTrue($kirim['runOnDemandRestart']);
+        $this->assertSame('10s', $kirim['runOnDemandCloseAfter']);
+        $this->assertStringStartsWith('ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i ', $kirim['runOnDemand']);
+        $this->assertStringContainsString(escapeshellarg(self::URL_RAPI), $kirim['runOnDemand']);
+        $this->assertStringContainsString('-c:v libx264 -preset veryfast -tune zerolatency -profile:v baseline -pix_fmt yuv420p', $kirim['runOnDemand']);
+        $this->assertStringEndsWith('-f rtsp rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH', $kirim['runOnDemand']);
+    }
+
+    public function test_transcode_mati_menghasilkan_source(): void
+    {
+        $this->relayOk();
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->post('/pelaporan/cctv', $this->data(['transcode_h264' => false]));
+
+        $cctv = Cctv::firstOrFail();
+        $this->assertFalse($cctv->transcode_h264);
+        $kirim = $this->dikirim("/v3/config/paths/add/cctv-{$cctv->id}")[0]->data();
+        $this->assertSame(self::URL_RAPI, $kirim['source']);
+        $this->assertArrayNotHasKey('runOnDemand', $kirim);
+    }
+
+    public function test_mengubah_switch_transcode_mengirim_replace(): void
+    {
+        Http::fake([
+            '*/add/*' => Http::response(['error' => 'path already exists'], 400),
+            '*/replace/*' => Http::response([], 200),
+        ]);
+        $cctv = Cctv::factory()->create(['url_sub' => self::URL_RAPI]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->put("/pelaporan/cctv/{$cctv->id}", $this->data(['url_sub' => '', 'transcode_h264' => true]))
+            ->assertSessionMissing('warning');
+
+        $this->assertTrue($cctv->fresh()->transcode_h264);
+        $replace = $this->dikirim("/v3/config/paths/replace/cctv-{$cctv->id}");
+        $this->assertCount(1, $replace);
+        $this->assertArrayNotHasKey('source', $replace[0]->data());
+        $this->assertStringContainsString(escapeshellarg(self::URL_RAPI), $replace[0]->data()['runOnDemand']);
+    }
+
+    public function test_url_di_perintah_ffmpeg_di_escape_untuk_shell(): void
+    {
+        $this->relayOk();
+        $url = "rtsp://u:a'b\$(x)@contoh.test/ch";
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->post('/pelaporan/cctv', $this->data(['url_sub' => $url, 'transcode_h264' => true]));
+
+        $cctv = Cctv::firstOrFail();
+        $perintah = $this->dikirim("/v3/config/paths/add/cctv-{$cctv->id}")[0]->data()['runOnDemand'];
+        $this->assertStringContainsString(escapeshellarg($cctv->url_sub), $perintah);
+    }
+
+    public function test_daftar_admin_membawa_flag_transcode(): void
+    {
+        Cctv::factory()->create(['transcode_h264' => true]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))->get('/pelaporan/cctv')
+            ->assertInertia(fn (Assert $p) => $p->where('cctvs.0.transcode_h264', true));
+    }
+
     public function test_peringatan_dibagikan_ke_halaman_pelaporan(): void
     {
         $this->actingAs($this->akun('admin-pelaporan'))

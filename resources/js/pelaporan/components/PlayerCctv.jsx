@@ -68,6 +68,19 @@ async function putarHls(video, url, batal) {
   return putus
 }
 
+const PESAN_TANPA_H265 = 'Browser Anda belum mendukung format video CCTV ini. Coba buka di Chrome atau Safari terbaru.'
+
+// Bisa WebRTC bila penerima WebRTC mengenal H265; bisa HLS bila MediaSource menerima hvc1.
+function dukungH265() {
+  const webrtc = typeof RTCRtpReceiver !== 'undefined'
+    && !!RTCRtpReceiver.getCapabilities?.('video')?.codecs.some((c) => /h265|hevc/i.test(c.mimeType))
+  const hls = typeof MediaSource !== 'undefined'
+    && MediaSource.isTypeSupported('video/mp4; codecs="hvc1.1.6.L93.B0"')
+  const hlsNative = typeof document !== 'undefined'
+    && document.createElement('video').canPlayType('application/vnd.apple.mpegurl') !== ''
+  return { webrtc, hls: hls || hlsNative }
+}
+
 /**
  * Memutar satu CCTV tanpa suara. Tersambung hanya selama komponen terpasang dan `cctv` ada;
  * pemanggil melepas komponen saat tab ditinggalkan supaya relay berhenti menarik dari DVR.
@@ -76,8 +89,12 @@ export default function PlayerCctv({ cctv, relayUrl }) {
   const videoRef = useRef(null)
   const [gagal, setGagal] = useState(false)
   const [percobaan, setPercobaan] = useState(0)
+  // CCTV yang di-transcode sudah H.264, jadi selalu bisa diputar.
+  const [dukung] = useState(() => (cctv.transcode_h264 ? { webrtc: true, hls: true } : dukungH265()))
+  const bisaDiputar = dukung.webrtc || dukung.hls
 
   useEffect(() => {
+    if (!bisaDiputar) return undefined
     const video = videoRef.current
     const batal = new AbortController()
     const url = `${relayUrl}/cctv-${cctv.id}`
@@ -86,11 +103,13 @@ export default function PlayerCctv({ cctv, relayUrl }) {
 
     ;(async () => {
       try {
+        if (!dukung.webrtc) throw new Error('webrtc tidak mendukung H.265')
         putus = await putarWebrtc(video, url, batal.signal)
         await video.play()
       } catch {
         if (batal.signal.aborted) return
         video.srcObject = null
+        if (!dukung.hls) { setGagal(true); return }
         try {
           putus = await putarHls(video, url, batal.signal)
         } catch {
@@ -105,14 +124,19 @@ export default function PlayerCctv({ cctv, relayUrl }) {
       video.srcObject = null
       video.removeAttribute('src')
     }
-  }, [cctv.id, relayUrl, percobaan])
+  }, [cctv.id, relayUrl, percobaan, bisaDiputar, dukung])
 
   const cobaLagi = useCallback(() => setPercobaan((n) => n + 1), [])
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
       <video ref={videoRef} className="size-full object-contain" muted autoPlay playsInline aria-label={`Siaran ${cctv.nama}`} />
-      {gagal && (
+      {!bisaDiputar && (
+        <div role="alert" className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm text-white">
+          {PESAN_TANPA_H265}
+        </div>
+      )}
+      {bisaDiputar && gagal && (
         <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-4 text-center text-white">
           <p className="text-sm">CCTV sedang tidak dapat diputar</p>
           <Button size="sm" variant="secondary" onClick={cobaLagi}>Coba lagi</Button>

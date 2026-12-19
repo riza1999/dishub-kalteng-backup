@@ -31,9 +31,18 @@ class DashboardCctvTest extends TestCase
                     ->where('nama', 'Alfa')
                     ->where('latitude', -2.21)
                     ->where('longitude', 113.92)
+                    ->where('transcode_h264', false)
                     ->etc())
                 ->missing('cctv.0.url_sub')
                 ->missing('cctv.0.ringkasan'));
+    }
+
+    public function test_prop_cctv_membawa_flag_transcode(): void
+    {
+        Cctv::factory()->create(['transcode_h264' => true]);
+
+        $this->get('/dashboard-transportasi')
+            ->assertInertia(fn (Assert $page) => $page->where('cctv.0.transcode_h264', true));
     }
 
     public function test_prop_cctv_tidak_bergantung_pada_filter(): void

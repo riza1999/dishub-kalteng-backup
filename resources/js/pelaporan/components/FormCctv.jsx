@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 
 function Field({ id, label, hint, error, children }) {
   return (
@@ -21,6 +22,7 @@ export default function FormCctv({ cctv, urutanBerikutnya, onSelesai, batal }) {
     latitude: cctv?.latitude ?? '',
     longitude: cctv?.longitude ?? '',
     url_sub: '',
+    transcode_h264: cctv?.transcode_h264 ?? false,
     urutan: cctv?.urutan ?? urutanBerikutnya ?? '',
   })
 
@@ -55,6 +57,15 @@ export default function FormCctv({ cctv, urutanBerikutnya, onSelesai, batal }) {
         error={errors.url_sub}
       >
         <Input id="url_sub" type="text" value={data.url_sub} onChange={(e) => setData('url_sub', e.target.value)} placeholder="rtsp://" autoComplete="off" spellCheck={false} aria-invalid={invalid('url_sub')} />
+      </Field>
+
+      <Field
+        id="transcode_h264"
+        label="Transcode ke H.264"
+        hint="Nyalakan bila video tidak bisa diputar di HP atau Firefox. Menambah beban server selama ada yang menonton."
+        error={errors.transcode_h264}
+      >
+        <Switch id="transcode_h264" checked={data.transcode_h264} onCheckedChange={(v) => setData('transcode_h264', v)} />
       </Field>
 
       <Field id="urutan" label="Urutan tampil" hint="Angka kecil tampil lebih dulu." error={errors.urutan}>

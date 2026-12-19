@@ -17,6 +17,7 @@ class CctvFactory extends Factory
             'latitude' => -2.21,
             'longitude' => 113.92,
             'url_sub' => 'rtsp://user:sandi@contoh.test:554/Streaming/Channels/102',
+            'transcode_h264' => false,
             'urutan' => fake()->unique()->numberBetween(100, 9999),
             'is_active' => true,
         ];

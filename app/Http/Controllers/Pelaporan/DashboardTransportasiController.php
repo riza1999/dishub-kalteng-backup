@@ -51,8 +51,8 @@ class DashboardTransportasiController extends Controller
 
         // Hanya yang aktif dan tanpa URL; tidak ikut filter dashboard.
         $cctv = Cctv::where('is_active', true)->orderBy('urutan')->orderBy('nama')
-            ->get(['id', 'nama', 'latitude', 'longitude'])
-            ->map(fn (Cctv $c) => $c->only(['id', 'nama', 'latitude', 'longitude']))->all();
+            ->get(['id', 'nama', 'latitude', 'longitude', 'transcode_h264'])
+            ->map(fn (Cctv $c) => $c->only(['id', 'nama', 'latitude', 'longitude', 'transcode_h264']))->all();
 
         return Inertia::render('Dashboard/Index', [
             'cctv' => $cctv,

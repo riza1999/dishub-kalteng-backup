@@ -29,6 +29,7 @@ class CctvController extends Controller
                 'longitude' => $c->longitude,
                 'urutan' => $c->urutan,
                 'is_active' => $c->is_active,
+                'transcode_h264' => $c->transcode_h264,
                 'ringkasan' => $c->ringkasan,
             ]),
             'urutanBerikutnya' => (int) Cctv::max('urutan') + 1,

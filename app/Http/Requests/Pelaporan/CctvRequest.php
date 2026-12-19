@@ -20,6 +20,7 @@ class CctvRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255'],
             'url_sub' => [$this->route('cctv') ? 'nullable' : 'required', 'string', 'max:2000', 'starts_with:rtsp://'],
+            'transcode_h264' => ['boolean'],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:65535'],
             ...$this->aturanTitikLokasi(wajib: true),
         ];
@@ -40,7 +41,7 @@ class CctvRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['nama' => 'nama', 'url_sub' => 'URL Sub Stream', 'urutan' => 'urutan tampil', 'latitude' => 'lintang', 'longitude' => 'bujur'];
+        return ['nama' => 'nama', 'url_sub' => 'URL Sub Stream', 'urutan' => 'urutan tampil', 'transcode_h264' => 'Transcode ke H.264', 'latitude' => 'lintang', 'longitude' => 'bujur'];
     }
 
     public function messages(): array
