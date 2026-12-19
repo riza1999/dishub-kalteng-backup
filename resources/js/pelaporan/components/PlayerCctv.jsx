@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const BATAS_WAKTU_MS = 8000
 
@@ -165,11 +166,17 @@ export default function PlayerCctv({ cctv, relayUrl }) {
         <Button
           type="button"
           size="sm"
-          variant={modeHd ? 'default' : 'secondary'}
+          variant="secondary"
           aria-pressed={modeHd}
           aria-label={modeHd ? 'Kembali ke Sub Stream' : 'Tonton Main Stream (HD)'}
           onClick={() => setHd((v) => !v)}
-          className="absolute right-2 top-2 z-10 h-7 px-2 text-xs"
+          className={cn(
+            'absolute right-2 top-2 z-10 h-7 px-2 text-xs font-semibold',
+            // Aktif: kuning aksen (design.md). Tidak aktif: abu-abu.
+            modeHd
+              ? 'bg-[oklch(0.7858_0.1598_85.31)] text-[oklch(0.27_0.11_265.82)] hover:bg-[oklch(0.7858_0.1598_85.31)]/90'
+              : 'bg-zinc-600/80 text-white hover:bg-zinc-600',
+          )}
         >
           HD
         </Button>
