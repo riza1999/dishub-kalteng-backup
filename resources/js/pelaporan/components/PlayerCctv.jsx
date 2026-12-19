@@ -95,6 +95,9 @@ export default function PlayerCctv({ cctv, relayUrl }) {
   // CCTV yang di-transcode sudah H.264, jadi selalu bisa diputar.
   const [dukung] = useState(() => (cctv.transcode_h264 ? { webrtc: true, hls: true } : dukungH265()))
   const bisaDiputar = dukung.webrtc || dukung.hls
+  // Firefox mengaku bisa hvc1 lewat MediaSource tetapi gagal memutarnya. Gagal pada CCTV yang diteruskan
+  // di browser tanpa WebRTC H.265 hampir pasti soal format, bukan CCTV mati.
+  const gagalKarenaFormat = !cctv.transcode_h264 && !dukung.webrtc
 
   useEffect(() => {
     if (!bisaDiputar) return undefined
@@ -139,7 +142,12 @@ export default function PlayerCctv({ cctv, relayUrl }) {
           {PESAN_TANPA_H265}
         </div>
       )}
-      {bisaDiputar && gagal && (
+      {bisaDiputar && gagal && gagalKarenaFormat && (
+        <div role="alert" className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm text-white">
+          {PESAN_TANPA_H265}
+        </div>
+      )}
+      {bisaDiputar && gagal && !gagalKarenaFormat && (
         <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-4 text-center text-white">
           <p className="text-sm">CCTV sedang tidak dapat diputar</p>
           <Button size="sm" variant="secondary" onClick={cobaLagi}>Coba lagi</Button>
