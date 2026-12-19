@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Pelaporan;
 
 use App\Enums\Moda;
 use App\Http\Controllers\Controller;
+use App\Models\Cctv;
 use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
 use App\Pelaporan\RekapPelaporan;
 use App\Pelaporan\RekapPosko;
+use App\Support\TokenMainStream;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -48,7 +50,22 @@ class DashboardTransportasiController extends Controller
         $hasil = $rekap->hitung($filter);
         $hasilPosko = $rekapPosko->hitung($filter);
 
+        // Hanya yang aktif dan tanpa URL; tidak ikut filter dashboard.
+        // Token Main Stream hanya untuk akun Pelaporan yang login; tamu tidak pernah menerimanya.
+        $akunPelaporan = $user?->hasAnyRole(['admin-pelaporan', 'superadmin', 'operator-simpul', 'operator-posko']) ?? false;
+        $cctv = Cctv::where('is_active', true)->orderBy('urutan')->orderBy('nama')->get()
+            ->map(function (Cctv $c) use ($akunPelaporan) {
+                $item = $c->only(['id', 'nama', 'latitude', 'longitude', 'transcode_h264']) + ['punya_main_stream' => $c->url_main !== null];
+                if ($akunPelaporan && $item['punya_main_stream']) {
+                    $item['token_main'] = TokenMainStream::buat($c);
+                }
+
+                return $item;
+            })->all();
+
         return Inertia::render('Dashboard/Index', [
+            'cctv' => $cctv,
+            'relayUrl' => rtrim((string) config('services.relay_cctv.base_url'), '/'),
             'filter' => $filter->toArray(),
             'diambilPada' => now('Asia/Jakarta')->format('Y-m-d H:i'),
             'periodes' => $periodes->map(fn (PeriodePemantauan $p) => $p->toOpsi())->all(),

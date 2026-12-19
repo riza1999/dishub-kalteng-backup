@@ -20,6 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import TabCctv from '../../components/TabCctv'
 
 // Sama dengan LoginController::PERAN_LOGIN.
 const PERAN_LOGIN_PELAPORAN = ['admin-pelaporan', 'superadmin', 'operator-simpul', 'operator-posko']
@@ -524,7 +525,7 @@ function PoskoTab({ posko, tanggalTerakhir, tanpaTitikLokasi, opsiKabupatenKota,
 /** Nama Simpul, atau nama Posko dengan kabupaten/kota-nya. */
 const labelSumber = (s) => (s.kabupaten_kota ? `${s.label} (${s.kabupaten_kota})` : s.label)
 
-export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko }) {
+export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko, cctv, relayUrl }) {
   // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
   useLayoutEffect(() => {
     document.documentElement.classList.add('tema-publik')
@@ -636,6 +637,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
               <TabsTrigger value="rute">Rute</TabsTrigger>
               <TabsTrigger value="status">Status Simpul</TabsTrigger>
               <TabsTrigger value="posko">Posko</TabsTrigger>
+              <TabsTrigger value="cctv">CCTV</TabsTrigger>
               <TabsTrigger value="kejadian">Kejadian <Badge variant="secondary" className="px-1.5">{kejadian.length}</Badge></TabsTrigger>
               <TabsTrigger value="dokumentasi">Dokumentasi <Badge variant="secondary" className="px-1.5">{dokumentasi.length}</Badge></TabsTrigger>
               {rincian && <TabsTrigger value="rincian">Rincian internal</TabsTrigger>}
@@ -698,6 +700,10 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
 
           <TabsContent value="posko">
             <PoskoTab posko={posko} tanggalTerakhir={filter.sampai} tanpaTitikLokasi={poskoTanpaTitikLokasi} opsiKabupatenKota={opsi.kabupaten_kota} kabupatenKota={filter.kabupaten_kota} onKabupatenKota={(v) => ubah({ kabupaten_kota: v })} />
+          </TabsContent>
+
+          <TabsContent value="cctv" aria-label="CCTV">
+            <TabCctv cctv={cctv} relayUrl={relayUrl} />
           </TabsContent>
 
           <TabsContent value="kejadian" aria-label="Kejadian Menonjol">

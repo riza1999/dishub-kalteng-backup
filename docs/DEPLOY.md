@@ -252,7 +252,161 @@ BACKUP_DIR=/var/backups/dishub /var/www/dishub-kalteng/scripts/deploy.sh
 Cadangkan juga folder `storage/app/public` (foto). Untuk membatalkan rilis: `git checkout <commit-lama>`, ulangi
 composer/npm/cache; migrasi yang sudah jalan tidak dibatalkan otomatis, jadi pulihkan dari cadangan bila skema berubah.
 
-## 10. Masalah umum
+## 10. Relay CCTV (MediaMTX)
+
+Tab CCTV memutar video lewat relay MediaMTX di server yang sama (alasan dan pilihan lain: `docs/adr/0005-relay-cctv-mediamtx-on-demand.md`). Laravel mendaftarkan setiap CCTV ke relay lewat Control API. Path yang didaftarkan hilang saat relay restart, jadi systemd menjalankan `php artisan cctv:daftar-ulang-relay` setiap relay menyala.
+
+### 10.1 Pasang MediaMTX dan ffmpeg
+
+```bash
+sudo apt install -y ffmpeg      # hanya dipakai CCTV yang "Transcode ke H.264" menyala
+```
+
+Unduh rilis `linux_amd64` terbaru dari https://github.com/bluenviron/mediamtx/releases, lalu:
+
+```bash
+tar -xzf mediamtx_*_linux_amd64.tar.gz mediamtx
+sudo install -m 755 mediamtx /usr/local/bin/mediamtx
+sudo mkdir -p /etc/mediamtx
+mediamtx --version
+```
+
+### 10.2 `/etc/mediamtx/mediamtx.yml`
+
+Ganti `IP-PUBLIK-SERVER` dengan IP publik server. Relay hanya boleh dijangkau dari luar lewat Nginx (WebRTC dan HLS) dan port UDP ICE.
+
+```yaml
+logLevel: info
+
+# Setiap permintaan ditanyakan ke Laravel. Route ini hanya melayani pemanggil dari 127.0.0.1.
+authMethod: http
+authHTTPAddress: http://127.0.0.1:8081/internal/relay/otorisasi
+
+# Control API: hanya dari mesin ini.
+api: true
+apiAddress: 127.0.0.1:9997
+
+# RTSP hanya untuk ffmpeg transcode di mesin ini.
+rtspAddress: 127.0.0.1:8554
+rtmp: false
+srt: false
+
+hls: true
+hlsAddress: 127.0.0.1:8888
+hlsVariant: lowLatency
+
+webrtc: true
+webrtcAddress: 127.0.0.1:8889
+webrtcLocalUDPAddress: :8189
+webrtcAdditionalHosts:
+  - IP-PUBLIK-SERVER
+
+# Tidak ada path statis: Laravel menambahkannya lewat Control API.
+paths: {}
+```
+
+### 10.3 Unit systemd `/etc/systemd/system/mediamtx.service`
+
+Ganti `deploy` dengan pemakai yang menjalankan artisan (lihat langkah 5, izin tulis `storage`).
+
+```ini
+[Unit]
+Description=MediaMTX relay CCTV
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/mediamtx /etc/mediamtx/mediamtx.yml
+# Tunggu Control API siap, lalu daftarkan ulang semua CCTV aktif. Gagal di sini tidak mematikan relay.
+ExecStartPost=-/bin/bash -c 'for i in $(seq 1 20); do curl -fs http://127.0.0.1:9997/v3/config/global/get >/dev/null && break; sleep 0.5; done; sudo -u deploy php /var/www/dishub-kalteng/artisan cctv:daftar-ulang-relay'
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now mediamtx
+```
+
+Karena `Restart=always`, relay yang jatuh langsung menyala lagi dan mendaftarkan ulang CCTV. Perintah daftar ulang aman dijalankan berulang kali (path yang sudah ada ditimpa) dan melewati CCTV nonaktif. Bila `sudo` untuk pemakai `deploy` meminta password, ubah `sudo -u deploy` menjadi `User=deploy` di bagian `[Service]` dan hapus `sudo -u deploy` dari baris `ExecStartPost`.
+
+### 10.4 Nginx
+
+Tambahkan ke server yang sudah ada (langkah 5). Semua endpoint video ada di bawah satu prefix, `/relay/`, di domain yang sama, jadi browser tidak butuh CORS atau port tambahan.
+
+```nginx
+    # WebRTC (WHEP) ke MediaMTX. Path asli: /cctv-{id}/whep
+    location ~ ^/relay/(cctv-\d+(?:-main)?/(whep.*))$ {
+        proxy_pass http://127.0.0.1:8889/$1$is_args$args;
+        proxy_set_header Host $host;
+        proxy_buffering off;
+    }
+
+    # HLS ke MediaMTX. Path asli: /cctv-{id}/index.m3u8 dan segmennya
+    location ~ ^/relay/(cctv-\d+(?:-main)?/.*)$ {
+        proxy_pass http://127.0.0.1:8888/$1$is_args$args;
+        proxy_set_header Host $host;
+        proxy_buffering off;
+    }
+```
+
+Callback otorisasi memakai listener sendiri yang hanya terbuka di 127.0.0.1, supaya tidak tertahan pengalihan HTTPS atau `server_name`. Tambahkan server terpisah:
+
+```nginx
+server {
+    listen 127.0.0.1:8081;
+    root /var/www/dishub-kalteng/public;
+    index index.php;
+
+    location = /internal/relay/otorisasi { try_files $uri /index.php?$query_string; }
+    location = /index.php {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;   # sesuaikan versi PHP
+    }
+    location / { return 404; }
+}
+```
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 10.5 Firewall
+
+Buka satu port UDP untuk ICE WebRTC (nilai `webrtcLocalUDPAddress`). Port lain (`9997`, `8554`, `8888`, `8889`, `8081`) tidak boleh dibuka ke luar.
+
+```bash
+sudo ufw allow 8189/udp
+```
+
+Bila server berada di belakang NAT atau firewall penyedia (cloud), buka juga `8189/udp` di sana dan pastikan `webrtcAdditionalHosts` berisi IP yang terlihat dari luar.
+
+### 10.6 Isian `.env`
+
+```dotenv
+RELAY_CCTV_API_URL=http://127.0.0.1:9997
+RELAY_CCTV_BASE_URL=/relay
+```
+
+Keduanya sudah menjadi nilai bawaan. Jalankan `php artisan config:cache` bila Anda mengubahnya.
+
+### 10.7 Cek relay berjalan
+
+```bash
+systemctl status mediamtx
+journalctl -u mediamtx -n 50 --no-pager
+curl -s http://127.0.0.1:9997/v3/config/paths/list     # harus memuat cctv-{id} untuk setiap CCTV aktif
+cd /var/www/dishub-kalteng && php artisan cctv:daftar-ulang-relay
+```
+
+Uji ketahanan: `sudo systemctl restart mediamtx`, tunggu beberapa detik, lalu `paths/list` harus memuat CCTV aktif lagi. Terakhir buka `/pelaporan/cctv`; video harus tayang tanpa menyimpan ulang CCTV. Tabel di langkah 11 memuat gejala yang sering muncul.
+
+Panduan ini sengaja tidak memuat IP, URL, atau kredensial DVR. URL RTSP diisi Admin Pelaporan lewat halaman CCTV dan disimpan terenkripsi.
+
+## 11. Masalah umum
 
 | Gejala | Sebab dan solusi |
 |---|---|
@@ -264,3 +418,5 @@ composer/npm/cache; migrasi yang sudah jalan tidak dibatalkan otomatis, jadi pul
 | Login "Akun Anda belum terikat ke Simpul" | operator tanpa `simpul_id`; ikat dari menu Operator |
 | Seeder: "Akun adminpelaporan belum ada" | jalankan `ProduksiSeeder` (bukan `RiwayatNataru202526Seeder` sendirian) pada database kosong |
 | Terkena blokir IP setelah salah login | middleware `block.ip` memblokir setelah 10 pelanggaran rate limit; hapus baris IP di tabel `rate_limit_logs` |
+| CCTV hilang dari relay setelah restart, atau `cctv:daftar-ulang-relay` gagal | relay belum siap atau API salah. Cek `systemctl status mediamtx` dan `RELAY_CCTV_API_URL`, lalu jalankan ulang perintahnya |
+| Video WebRTC tidak tayang tetapi HLS jalan | port UDP `8189` belum terbuka, atau `webrtcAdditionalHosts` bukan IP publik server |

@@ -14,7 +14,7 @@ export const BAHASA_PETA = {
 const kurangiGerak = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Pindahkan peta agar semua marker terlihat, setiap kali isi marker berubah karena filter. */
-export function PasKeMarker({ titik }) {
+export function PasKeMarker({ titik, padding }) {
   const { map, isLoaded } = useMap()
   const kunci = titik.map((t) => t.id).join(',')
   const terakhir = useRef(null)
@@ -28,7 +28,7 @@ export function PasKeMarker({ titik }) {
     const lat = titik.map((t) => t.latitude)
     map.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
       // Di desktop legenda menempati pojok kiri atas peta.
-      padding: window.matchMedia('(min-width: 640px)').matches ? { top: 56, right: 56, bottom: 56, left: 200 } : 48,
+      padding: padding ?? (window.matchMedia('(min-width: 640px)').matches ? { top: 56, right: 56, bottom: 56, left: 200 } : 48),
       maxZoom: 9,
       duration: pertama || kurangiGerak() ? 0 : 600,
     })

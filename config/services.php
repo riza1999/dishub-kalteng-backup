@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Control API relay MediaMTX (ADR 0005). Hanya terbuka dari mesin yang sama.
+    'relay_cctv' => [
+        'api_url' => env('RELAY_CCTV_API_URL', 'http://127.0.0.1:9997'),
+        // Alamat dasar untuk browser: prefix di domain yang sama, diteruskan Nginx ke MediaMTX.
+        'base_url' => env('RELAY_CCTV_BASE_URL', '/relay'),
+    ],
+
 ];

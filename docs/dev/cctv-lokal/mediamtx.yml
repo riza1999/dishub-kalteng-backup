@@ -1,0 +1,36 @@
+# Relay lokal untuk menguji tab CCTV. Bukan konfigurasi produksi.
+# Tidak ada path statis: semua path CCTV ditambahkan Laravel lewat Control API.
+
+logLevel: info
+
+authMethod: internal
+authInternalUsers:
+  # Publik hanya boleh menonton.
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: read
+  # Publish (ffmpeg transcode) dan API hanya dari mesin ini.
+  - user: any
+    pass:
+    ips: ["127.0.0.1", "::1"]
+    permissions:
+      - action: publish
+      - action: api
+
+api: true
+apiAddress: 127.0.0.1:9997
+
+rtspAddress: :8554
+rtmp: false
+srt: false
+
+hls: true
+hlsAddress: :8888
+hlsVariant: lowLatency
+
+webrtc: true
+webrtcAddress: :8889
+
+paths: {}
