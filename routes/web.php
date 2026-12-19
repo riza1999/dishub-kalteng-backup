@@ -68,6 +68,7 @@ use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Create as SocialLinkCre
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Edit as SocialLinkEdit;
 use App\Livewire\Dashboard\SuperAdmin\Website\SocialLink\Index as SocialLinkIndex;
 use App\Http\Controllers\Pelaporan\CctvController;
+use App\Http\Controllers\Pelaporan\OtorisasiRelayController;
 use App\Http\Controllers\Pelaporan\DashboardTransportasiController;
 use App\Http\Controllers\Pelaporan\AdminPelaporanController;
 use App\Http\Controllers\Pelaporan\DokumentasiController;
@@ -131,6 +132,12 @@ Route::middleware(['block.ip', 'throttle:public'])->group(function () {
     ->middleware(HandlePelaporanInertia::class)
     ->name('dashboard.transportasi');
 });
+
+// Callback otorisasi MediaMTX (ADR 0005); server ke server dari 127.0.0.1 untuk setiap permintaan
+// pengunjung, jadi di luar throttle dan block.ip publik (yang menghitung per IP) dan tanpa CSRF.
+Route::post('/internal/relay/otorisasi', OtorisasiRelayController::class)
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('relay.otorisasi');
 
 /*
 |--------------------------------------------------------------------------

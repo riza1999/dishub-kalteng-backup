@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pelaporan;
 
 use App\Enums\Moda;
 use App\Http\Controllers\Controller;
+use App\Models\Cctv;
 use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
 use App\Pelaporan\RekapPelaporan;
@@ -48,7 +49,14 @@ class DashboardTransportasiController extends Controller
         $hasil = $rekap->hitung($filter);
         $hasilPosko = $rekapPosko->hitung($filter);
 
+        // Hanya yang aktif dan tanpa URL; tidak ikut filter dashboard.
+        $cctv = Cctv::where('is_active', true)->orderBy('urutan')->orderBy('nama')
+            ->get(['id', 'nama', 'latitude', 'longitude'])
+            ->map(fn (Cctv $c) => $c->only(['id', 'nama', 'latitude', 'longitude']))->all();
+
         return Inertia::render('Dashboard/Index', [
+            'cctv' => $cctv,
+            'relayUrl' => rtrim((string) config('services.relay_cctv.base_url'), '/'),
             'filter' => $filter->toArray(),
             'diambilPada' => now('Asia/Jakarta')->format('Y-m-d H:i'),
             'periodes' => $periodes->map(fn (PeriodePemantauan $p) => $p->toOpsi())->all(),
