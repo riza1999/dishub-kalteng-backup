@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pelaporan;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\CctvRequest;
 use App\Models\Cctv;
+use App\Services\CekKoneksiCctv;
 use App\Services\RelayCctv;
 use App\Support\TokenMainStream;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,7 @@ class CctvController extends Controller
 
     private const PERINGATAN_CABUT = 'Data tersimpan, tetapi relay video tidak dapat dihubungi sehingga CCTV ini mungkin masih bisa ditonton sampai relay dijalankan ulang. Hubungi admin server.';
 
-    public function __construct(private RelayCctv $relay) {}
+    public function __construct(private RelayCctv $relay, private CekKoneksiCctv $koneksi) {}
 
     /** URL tidak ikut dikirim: hanya ringkasan host dan path. Halaman ini hanya untuk akun Pelaporan, jadi token Main Stream untuk pratinjau boleh ikut. */
     public function index(): Response
@@ -37,6 +38,8 @@ class CctvController extends Controller
             ] + ($c->is_active && $c->url_main !== null ? ['token_main' => TokenMainStream::buat($c)] : [])),
             'relayUrl' => rtrim((string) config('services.relay_cctv.base_url'), '/'),
             'urutanBerikutnya' => (int) Cctv::max('urutan') + 1,
+            // Ditunda: pengecekan port DVR bisa makan beberapa detik, daftar tidak perlu menunggu.
+            'terhubung' => Inertia::defer(fn () => $this->koneksi->statusAktif()),
         ]);
     }
 

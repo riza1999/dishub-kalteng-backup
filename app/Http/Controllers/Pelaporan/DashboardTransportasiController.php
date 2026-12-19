@@ -9,6 +9,7 @@ use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
 use App\Pelaporan\RekapPelaporan;
 use App\Pelaporan\RekapPosko;
+use App\Services\CekKoneksiCctv;
 use App\Support\TokenMainStream;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +17,7 @@ use Inertia\Response;
 
 class DashboardTransportasiController extends Controller
 {
-    public function index(Request $request, RekapPelaporan $rekap, RekapPosko $rekapPosko): Response
+    public function index(Request $request, RekapPelaporan $rekap, RekapPosko $rekapPosko, CekKoneksiCctv $koneksi): Response
     {
         $filter = RekapPelaporan::filterDariQuery($request->query());
 
@@ -65,6 +66,8 @@ class DashboardTransportasiController extends Controller
 
         return Inertia::render('Dashboard/Index', [
             'cctv' => $cctv,
+            // Ditunda: pengecekan DVR tidak boleh menahan dashboard.
+            'cctvTerhubung' => Inertia::defer(fn () => $koneksi->statusAktif()),
             'relayUrl' => rtrim((string) config('services.relay_cctv.base_url'), '/'),
             'filter' => $filter->toArray(),
             'diambilPada' => now('Asia/Jakarta')->format('Y-m-d H:i'),

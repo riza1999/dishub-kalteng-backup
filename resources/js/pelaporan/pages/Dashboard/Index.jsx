@@ -525,7 +525,7 @@ function PoskoTab({ posko, tanggalTerakhir, tanpaTitikLokasi, opsiKabupatenKota,
 /** Nama Simpul, atau nama Posko dengan kabupaten/kota-nya. */
 const labelSumber = (s) => (s.kabupaten_kota ? `${s.label} (${s.kabupaten_kota})` : s.label)
 
-export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko, cctv, relayUrl }) {
+export default function Index({ diambilPada, filter, opsi, rekap, periodes, labelH, perbandingan, kejadian, dokumentasi, rincian, simpulTanpaTitikLokasi, poskoTanpaTitikLokasi, posko, cctv, cctvTerhubung, relayUrl }) {
   // Token design.md hanya untuk dashboard publik; dipasang di <html> supaya portal Select/Popover ikut.
   useLayoutEffect(() => {
     document.documentElement.classList.add('tema-publik')
@@ -703,7 +703,7 @@ export default function Index({ diambilPada, filter, opsi, rekap, periodes, labe
           </TabsContent>
 
           <TabsContent value="cctv" aria-label="CCTV">
-            <TabCctv cctv={cctv} relayUrl={relayUrl} />
+            <TabCctv cctv={cctv} relayUrl={relayUrl} terhubung={cctvTerhubung} />
           </TabsContent>
 
           <TabsContent value="kejadian" aria-label="Kejadian Menonjol">
