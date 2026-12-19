@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pelaporan\CctvRequest;
 use App\Models\Cctv;
 use App\Services\RelayCctv;
+use App\Support\TokenMainStream;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,7 +19,7 @@ class CctvController extends Controller
 
     public function __construct(private RelayCctv $relay) {}
 
-    /** URL tidak ikut dikirim: hanya ringkasan host dan path. */
+    /** URL tidak ikut dikirim: hanya ringkasan host dan path. Halaman ini hanya untuk akun Pelaporan, jadi token Main Stream untuk pratinjau boleh ikut. */
     public function index(): Response
     {
         return Inertia::render('Cctv/Index', [
@@ -32,7 +33,9 @@ class CctvController extends Controller
                 'transcode_h264' => $c->transcode_h264,
                 'ringkasan' => $c->ringkasan,
                 'ringkasan_main' => $c->ringkasan_main,
-            ]),
+                'punya_main_stream' => $c->url_main !== null,
+            ] + ($c->is_active && $c->url_main !== null ? ['token_main' => TokenMainStream::buat($c)] : [])),
+            'relayUrl' => rtrim((string) config('services.relay_cctv.base_url'), '/'),
             'urutanBerikutnya' => (int) Cctv::max('urutan') + 1,
         ]);
     }

@@ -491,4 +491,21 @@ class CctvTest extends TestCase
             $this->assertStringNotContainsString($rahasia, $respons->getContent());
         }
     }
+
+    public function test_daftar_admin_membawa_data_pratinjau_dan_token_main_hanya_bila_ada_main_stream(): void
+    {
+        config(['services.relay_cctv.base_url' => '/relay/']);
+        $dgMain = Cctv::factory()->create(['urutan' => 1, 'url_main' => self::URL_PALSU]);
+        Cctv::factory()->create(['urutan' => 2, 'url_main' => null]);
+        Cctv::factory()->nonaktif()->create(['urutan' => 3, 'url_main' => self::URL_PALSU]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))->get('/pelaporan/cctv')
+            ->assertInertia(fn (Assert $p) => $p
+                ->missing('cctvs.2.token_main')
+                ->where('relayUrl', '/relay')
+                ->where('cctvs.0.punya_main_stream', true)
+                ->where('cctvs.0.token_main', fn ($t) => \App\Support\TokenMainStream::sah($t, $dgMain))
+                ->where('cctvs.1.punya_main_stream', false)
+                ->missing('cctvs.1.token_main'));
+    }
 }

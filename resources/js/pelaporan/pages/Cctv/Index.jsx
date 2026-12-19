@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { Head, router } from '@inertiajs/react'
-import { Pencil, Plus } from 'lucide-react'
+import { Eye, Pencil, Plus } from 'lucide-react'
 import PengelolaanLayout from '@/layouts/PengelolaanLayout'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import FormCctv from '@/components/FormCctv'
+import PlayerCctv from '@/components/PlayerCctv'
 import ResponsiveModal from '@/components/ResponsiveModal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
-export default function Index({ cctvs, urutanBerikutnya }) {
+export default function Index({ cctvs, urutanBerikutnya, relayUrl }) {
   const [konfirmasi, setKonfirmasi] = useState(null)
   const [tambah, setTambah] = useState(false)
   const [ubah, setUbah] = useState(null)
+  const [pratinjau, setPratinjau] = useState(null)
 
   const ubahStatus = (c) => router.patch(`/pelaporan/cctv/${c.id}/${c.is_active ? 'nonaktifkan' : 'aktifkan'}`, {}, { preserveScroll: true })
   const klikStatus = (c) => (c.is_active ? setKonfirmasi(c) : ubahStatus(c))
@@ -38,7 +40,8 @@ export default function Index({ cctvs, urutanBerikutnya }) {
             <p className="mt-1 text-xs text-muted-foreground">Urutan {c.urutan} · Transcode H.264 {c.transcode_h264 ? 'menyala' : 'mati'}</p>
             <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{c.ringkasan}</p>
             {c.ringkasan_main && <p className="mt-1 break-all font-mono text-xs text-muted-foreground">HD: {c.ringkasan_main}</p>}
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className={cn('mt-3 grid gap-2', c.is_active ? 'grid-cols-3' : 'grid-cols-2')}>
+              {c.is_active && <Button type="button" variant="outline" size="sm" onClick={() => setPratinjau(c)}><Eye />Pratinjau</Button>}
               <Button type="button" variant="outline" size="sm" onClick={() => setUbah(c)}><Pencil />Ubah</Button>
               <Button type="button" variant="outline" size="sm" onClick={() => klikStatus(c)}>
                 {c.is_active ? 'Nonaktifkan' : 'Aktifkan'}
@@ -73,6 +76,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
                 <TableCell className="py-1"><Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
                 <TableCell className="py-1">
                   <div className="flex justify-end gap-1">
+                    {c.is_active && <Button type="button" variant="ghost" size="xs" onClick={() => setPratinjau(c)}><Eye />Pratinjau</Button>}
                     <Button type="button" variant="ghost" size="xs" onClick={() => setUbah(c)}><Pencil />Ubah</Button>
                     <Button type="button" variant="outline" size="xs" onClick={() => klikStatus(c)}>
                       {c.is_active ? 'Nonaktifkan' : 'Aktifkan'}
@@ -107,6 +111,10 @@ export default function Index({ cctvs, urutanBerikutnya }) {
             batal={<Button type="button" variant="outline" onClick={() => setUbah(null)}>Batal</Button>}
           />
         )}
+      </ResponsiveModal>
+
+      <ResponsiveModal open={!!pratinjau} onOpenChange={(o) => !o && setPratinjau(null)} title={pratinjau ? `Pratinjau ${pratinjau.nama}` : 'Pratinjau CCTV'} description="Video langsung dari relay. Ditutup, koneksi ke DVR ikut berhenti.">
+        {pratinjau && <PlayerCctv key={pratinjau.id} cctv={pratinjau} relayUrl={relayUrl} />}
       </ResponsiveModal>
 
       <AlertDialog open={!!konfirmasi} onOpenChange={(o) => !o && setKonfirmasi(null)}>

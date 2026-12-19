@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
+import PilihTitikLokasi from '@/components/PilihTitikLokasi'
 
 function Field({ id, label, hint, error, children }) {
   return (
@@ -44,14 +45,12 @@ export default function FormCctv({ cctv, urutanBerikutnya, onSelesai, batal }) {
         <Input id="nama" value={data.nama} onChange={(e) => setData('nama', e.target.value)} aria-invalid={invalid('nama')} />
       </Field>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Field id="latitude" label="Lintang" error={errors.latitude}>
-          <Input id="latitude" inputMode="decimal" value={data.latitude} onChange={(e) => setData('latitude', e.target.value)} placeholder="-2.224195" autoComplete="off" aria-invalid={invalid('latitude')} />
-        </Field>
-        <Field id="longitude" label="Bujur" error={errors.longitude}>
-          <Input id="longitude" inputMode="decimal" value={data.longitude} onChange={(e) => setData('longitude', e.target.value)} placeholder="113.945254" autoComplete="off" aria-invalid={invalid('longitude')} />
-        </Field>
-      </div>
+      <PilihTitikLokasi
+        latitude={data.latitude}
+        longitude={data.longitude}
+        onChange={(lintang, bujur) => setData((d) => ({ ...d, latitude: lintang, longitude: bujur }))}
+        errors={errors}
+      />
 
       <Field
         id="url_sub"
