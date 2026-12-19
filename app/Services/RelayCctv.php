@@ -13,35 +13,60 @@ class RelayCctv
     /** Daftarkan atau perbarui path CCTV di relay. */
     public function daftarkan(Cctv $cctv): bool
     {
-        $konfigurasi = $cctv->transcode_h264 ? $this->konfigurasiTranscode($cctv) : [
-            'source' => $cctv->url_sub,
-            'sourceOnDemand' => true,
-            'rtspTransport' => 'tcp',
-        ];
+        $konfigurasi = $cctv->transcode_h264 ? $this->konfigurasiTranscode($cctv) : $this->konfigurasiTeruskan($cctv->url_sub);
 
-        return $this->coba(function () use ($cctv, $konfigurasi) {
-            $nama = $cctv->pathSub();
-            $add = $this->klien()->post($this->api("add/{$nama}"), $konfigurasi);
-            if ($add->successful()) {
-                return true;
-            }
-            // Path sudah ada (relay belum restart sejak pendaftaran sebelumnya): timpa.
-            if ($add->status() === 400) {
-                return $this->klien()->post($this->api("replace/{$nama}"), $konfigurasi)->successful();
-            }
+        $sub = $this->coba(fn () => $this->tulis($cctv->pathSub(), $konfigurasi));
+        if (! $cctv->url_main) {
+            return $sub;
+        }
+        // Main Stream selalu diteruskan, tidak pernah di-transcode. Keduanya dicoba walau salah satu gagal.
+        $main = $this->coba(fn () => $this->tulis($cctv->pathMain(), $this->konfigurasiTeruskan($cctv->url_main)));
 
-            return false;
-        });
+        return $sub && $main;
+    }
+
+    /** Cabut hanya path Main Stream (URL-nya dikosongkan admin). */
+    public function cabutMain(Cctv $cctv): bool
+    {
+        return $this->coba(fn () => $this->hapus($cctv->pathMain()));
     }
 
     /** Cabut path CCTV dari relay. Path yang memang tidak ada dianggap beres. */
     public function cabut(Cctv $cctv): bool
     {
-        return $this->coba(function () use ($cctv) {
-            $respons = $this->klien()->delete($this->api('delete/'.$cctv->pathSub()));
+        $sub = $this->coba(fn () => $this->hapus($cctv->pathSub()));
+        if (! $cctv->url_main) {
+            return $sub;
+        }
+        $main = $this->coba(fn () => $this->hapus($cctv->pathMain()));
 
-            return $respons->successful() || $respons->status() === 404;
-        });
+        return $sub && $main;
+    }
+
+    private function hapus(string $nama): bool
+    {
+        $respons = $this->klien()->delete($this->api("delete/{$nama}"));
+
+        return $respons->successful() || $respons->status() === 404;
+    }
+
+    private function tulis(string $nama, array $konfigurasi): bool
+    {
+        $add = $this->klien()->post($this->api("add/{$nama}"), $konfigurasi);
+        if ($add->successful()) {
+            return true;
+        }
+        // Path sudah ada (relay belum restart sejak pendaftaran sebelumnya): timpa.
+        if ($add->status() === 400) {
+            return $this->klien()->post($this->api("replace/{$nama}"), $konfigurasi)->successful();
+        }
+
+        return false;
+    }
+
+    private function konfigurasiTeruskan(string $url): array
+    {
+        return ['source' => $url, 'sourceOnDemand' => true, 'rtspTransport' => 'tcp'];
     }
 
     /** ffmpeg menarik dari DVR dan mempublikasikan H.264 ke path ini, hanya selama ada penonton. */

@@ -31,6 +31,7 @@ class CctvController extends Controller
                 'is_active' => $c->is_active,
                 'transcode_h264' => $c->transcode_h264,
                 'ringkasan' => $c->ringkasan,
+                'ringkasan_main' => $c->ringkasan_main,
             ]),
             'urutanBerikutnya' => (int) Cctv::max('urutan') + 1,
         ]);
@@ -51,10 +52,17 @@ class CctvController extends Controller
         $data = $request->validated();
         $data['urutan'] ??= $cctv->urutan;
 
+        $mainDicabut = array_key_exists('url_main', $data) && $data['url_main'] === null && $cctv->url_main !== null;
+
         $cctv->update($data);
 
         // CCTV nonaktif tidak ada di relay, jadi tidak didaftarkan.
-        return $this->selesai(! $cctv->is_active || $this->relay->daftarkan($cctv), 'CCTV diperbarui.');
+        $beres = ! $cctv->is_active || $this->relay->daftarkan($cctv);
+        if ($mainDicabut && $cctv->is_active) {
+            $beres = $this->relay->cabutMain($cctv) && $beres;
+        }
+
+        return $this->selesai($beres, 'CCTV diperbarui.');
     }
 
     public function nonaktifkan(Cctv $cctv): RedirectResponse

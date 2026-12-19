@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
 
 function Field({ id, label, hint, error, children }) {
@@ -22,6 +23,8 @@ export default function FormCctv({ cctv, urutanBerikutnya, onSelesai, batal }) {
     latitude: cctv?.latitude ?? '',
     longitude: cctv?.longitude ?? '',
     url_sub: '',
+    url_main: '',
+    cabut_main: false,
     transcode_h264: cctv?.transcode_h264 ?? false,
     urutan: cctv?.urutan ?? urutanBerikutnya ?? '',
   })
@@ -57,6 +60,21 @@ export default function FormCctv({ cctv, urutanBerikutnya, onSelesai, batal }) {
         error={errors.url_sub}
       >
         <Input id="url_sub" type="text" value={data.url_sub} onChange={(e) => setData('url_sub', e.target.value)} placeholder="rtsp://" autoComplete="off" spellCheck={false} aria-invalid={invalid('url_sub')} />
+      </Field>
+
+      <Field
+        id="url_main"
+        label="URL Main Stream (opsional)"
+        hint={cctv?.ringkasan_main ? `Tersimpan: ${cctv.ringkasan_main}. Biarkan kosong bila tidak diubah.` : 'Untuk tombol HD di player. Tempel apa adanya, diawali rtsp://.'}
+        error={errors.url_main}
+      >
+        <Input id="url_main" type="text" value={data.url_main} onChange={(e) => setData('url_main', e.target.value)} placeholder="rtsp://" autoComplete="off" spellCheck={false} disabled={data.cabut_main} aria-invalid={invalid('url_main')} />
+        {cctv?.ringkasan_main && (
+          <div className="flex items-center gap-2 pt-1">
+            <Checkbox id="cabut_main" checked={data.cabut_main} onCheckedChange={(v) => setData((d) => ({ ...d, cabut_main: v === true, url_main: v === true ? '' : d.url_main }))} />
+            <Label htmlFor="cabut_main" className="text-sm font-normal">Cabut Main Stream (tombol HD hilang)</Label>
+          </div>
+        )}
       </Field>
 
       <Field

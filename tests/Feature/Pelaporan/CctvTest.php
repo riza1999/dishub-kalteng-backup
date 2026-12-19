@@ -386,4 +386,109 @@ class CctvTest extends TestCase
             ->get('/pelaporan/cctv')
             ->assertInertia(fn (Assert $p) => $p->where('flash.warning', 'Relay tidak dapat dihubungi.'));
     }
+
+    private const URL_MAIN = 'rtsp://user:p%40ss@contoh.test:554/Streaming/Channels/101';
+
+    public function test_main_stream_didaftarkan_selalu_diteruskan_walau_transcode_menyala(): void
+    {
+        $this->relayOk();
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->post('/pelaporan/cctv', $this->data(['transcode_h264' => true, 'url_main' => 'rtsp://user:p@ss@contoh.test:554/Streaming/Channels/101']))
+            ->assertSessionMissing('warning');
+
+        $cctv = Cctv::firstOrFail();
+        $this->assertSame(self::URL_MAIN, $cctv->url_main);
+        $this->assertNotSame(self::URL_MAIN, DB::table('cctvs')->value('url_main'));
+        $main = $this->dikirim("/v3/config/paths/add/cctv-{$cctv->id}-main");
+        $this->assertCount(1, $main);
+        $this->assertSame([
+            'source' => self::URL_MAIN,
+            'sourceOnDemand' => true,
+            'rtspTransport' => 'tcp',
+        ], $main[0]->data());
+    }
+
+    public function test_tanpa_main_stream_path_main_tidak_didaftarkan(): void
+    {
+        $this->relayOk();
+
+        $this->actingAs($this->akun('admin-pelaporan'))->post('/pelaporan/cctv', $this->data());
+
+        $this->assertCount(0, $this->dikirim('-main'));
+    }
+
+    public function test_url_main_bukan_rtsp_ditolak(): void
+    {
+        $this->relayOk();
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->post('/pelaporan/cctv', $this->data(['url_main' => 'http://x']))
+            ->assertSessionHasErrors('url_main');
+    }
+
+    public function test_ubah_dengan_url_main_kosong_mempertahankan_main_lama(): void
+    {
+        $this->relayOk();
+        $cctv = Cctv::factory()->create(['url_sub' => self::URL_RAPI, 'url_main' => self::URL_MAIN]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->put("/pelaporan/cctv/{$cctv->id}", $this->data(['url_main' => '']))
+            ->assertSessionDoesntHaveErrors();
+
+        $this->assertSame(self::URL_MAIN, $cctv->fresh()->url_main);
+        $this->assertCount(0, $this->dikirim("/v3/config/paths/delete/cctv-{$cctv->id}-main"));
+    }
+
+    public function test_mencabut_main_stream_mengosongkan_url_dan_menghapus_path_main(): void
+    {
+        $this->relayOk();
+        $cctv = Cctv::factory()->create(['url_sub' => self::URL_RAPI, 'url_main' => self::URL_MAIN]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))
+            ->put("/pelaporan/cctv/{$cctv->id}", $this->data(['url_main' => '', 'cabut_main' => true]))
+            ->assertSessionMissing('warning');
+
+        $this->assertNull($cctv->fresh()->url_main);
+        $hapus = $this->dikirim("/v3/config/paths/delete/cctv-{$cctv->id}-main");
+        $this->assertCount(1, $hapus);
+        $this->assertSame('DELETE', $hapus[0]->method());
+    }
+
+    public function test_menonaktifkan_cctv_mencabut_path_sub_dan_main(): void
+    {
+        $this->relayOk();
+        $cctv = Cctv::factory()->create(['url_sub' => self::URL_RAPI, 'url_main' => self::URL_MAIN]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))->patch("/pelaporan/cctv/{$cctv->id}/nonaktifkan");
+
+        $this->assertCount(1, $this->dikirim("/v3/config/paths/delete/cctv-{$cctv->id}"));
+        $this->assertCount(1, $this->dikirim("/v3/config/paths/delete/cctv-{$cctv->id}-main"));
+    }
+
+    public function test_mengaktifkan_kembali_mendaftarkan_main_stream(): void
+    {
+        $this->relayOk();
+        $cctv = Cctv::factory()->nonaktif()->create(['url_sub' => self::URL_RAPI, 'url_main' => self::URL_MAIN]);
+
+        $this->actingAs($this->akun('admin-pelaporan'))->patch("/pelaporan/cctv/{$cctv->id}/aktifkan");
+
+        $this->assertCount(1, $this->dikirim("/v3/config/paths/add/cctv-{$cctv->id}-main"));
+    }
+
+    public function test_main_stream_tidak_pernah_muncul_di_prop_admin_hanya_ringkasan(): void
+    {
+        Cctv::factory()->create(['urutan' => 1, 'url_sub' => self::URL_RAPI, 'url_main' => self::URL_MAIN]);
+        Cctv::factory()->create(['urutan' => 2, 'url_sub' => self::URL_RAPI, 'url_main' => null]);
+
+        $respons = $this->actingAs($this->akun('admin-pelaporan'))
+            ->get('/pelaporan/cctv')
+            ->assertInertia(fn (Assert $p) => $p
+                ->where('cctvs.0.ringkasan_main', 'contoh.test:554/Streaming/Channels/101')
+                ->where('cctvs.1.ringkasan_main', null));
+
+        foreach (['rtsp://', 'p%40ss', 'user:', 'url_main'] as $rahasia) {
+            $this->assertStringNotContainsString($rahasia, $respons->getContent());
+        }
+    }
 }

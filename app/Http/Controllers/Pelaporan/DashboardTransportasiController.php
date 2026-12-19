@@ -9,6 +9,7 @@ use App\Models\PeriodePemantauan;
 use App\Models\Simpul;
 use App\Pelaporan\RekapPelaporan;
 use App\Pelaporan\RekapPosko;
+use App\Support\TokenMainStream;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -50,9 +51,17 @@ class DashboardTransportasiController extends Controller
         $hasilPosko = $rekapPosko->hitung($filter);
 
         // Hanya yang aktif dan tanpa URL; tidak ikut filter dashboard.
-        $cctv = Cctv::where('is_active', true)->orderBy('urutan')->orderBy('nama')
-            ->get(['id', 'nama', 'latitude', 'longitude', 'transcode_h264'])
-            ->map(fn (Cctv $c) => $c->only(['id', 'nama', 'latitude', 'longitude', 'transcode_h264']))->all();
+        // Token Main Stream hanya untuk akun Pelaporan yang login; tamu tidak pernah menerimanya.
+        $akunPelaporan = $user?->hasAnyRole(['admin-pelaporan', 'superadmin', 'operator-simpul', 'operator-posko']) ?? false;
+        $cctv = Cctv::where('is_active', true)->orderBy('urutan')->orderBy('nama')->get()
+            ->map(function (Cctv $c) use ($akunPelaporan) {
+                $item = $c->only(['id', 'nama', 'latitude', 'longitude', 'transcode_h264']) + ['punya_main_stream' => $c->url_main !== null];
+                if ($akunPelaporan && $item['punya_main_stream']) {
+                    $item['token_main'] = TokenMainStream::buat($c);
+                }
+
+                return $item;
+            })->all();
 
         return Inertia::render('Dashboard/Index', [
             'cctv' => $cctv,

@@ -37,6 +37,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Urutan {c.urutan} · Transcode H.264 {c.transcode_h264 ? 'menyala' : 'mati'}</p>
             <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{c.ringkasan}</p>
+            {c.ringkasan_main && <p className="mt-1 break-all font-mono text-xs text-muted-foreground">HD: {c.ringkasan_main}</p>}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setUbah(c)}><Pencil />Ubah</Button>
               <Button type="button" variant="outline" size="sm" onClick={() => klikStatus(c)}>
@@ -67,7 +68,7 @@ export default function Index({ cctvs, urutanBerikutnya }) {
               <TableRow key={c.id} className={c.is_active ? '' : 'text-muted-foreground'}>
                 <TableCell className="py-1 tabular-nums">{c.urutan}</TableCell>
                 <TableCell className="py-1 font-medium">{c.nama}</TableCell>
-                <TableCell className="py-1 font-mono text-xs">{c.ringkasan}</TableCell>
+                <TableCell className="py-1 font-mono text-xs">{c.ringkasan}{c.ringkasan_main && <div className="text-muted-foreground">HD: {c.ringkasan_main}</div>}</TableCell>
                 <TableCell className="py-1">{c.transcode_h264 ? 'Menyala' : 'Mati'}</TableCell>
                 <TableCell className="py-1"><Badge variant={c.is_active ? 'default' : 'secondary'}>{c.is_active ? 'Aktif' : 'Nonaktif'}</Badge></TableCell>
                 <TableCell className="py-1">

@@ -20,6 +20,8 @@ class CctvRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255'],
             'url_sub' => [$this->route('cctv') ? 'nullable' : 'required', 'string', 'max:2000', 'starts_with:rtsp://'],
+            'url_main' => ['nullable', 'string', 'max:2000', 'starts_with:rtsp://'],
+            'cabut_main' => ['boolean'],
             'transcode_h264' => ['boolean'],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:65535'],
             ...$this->aturanTitikLokasi(wajib: true),
@@ -36,12 +38,22 @@ class CctvRequest extends FormRequest
             unset($data['url_sub']);
         }
 
+        // URL Main Stream kosong berarti tidak diubah; mencabut harus eksplisit lewat `cabut_main`.
+        if (filled($data['url_main'] ?? null)) {
+            $data['url_main'] = UrlRtsp::rapikan($data['url_main']);
+        } elseif ($data['cabut_main'] ?? false) {
+            $data['url_main'] = null;
+        } else {
+            unset($data['url_main']);
+        }
+        unset($data['cabut_main']);
+
         return $key === null ? $data : data_get($data, $key, $default);
     }
 
     public function attributes(): array
     {
-        return ['nama' => 'nama', 'url_sub' => 'URL Sub Stream', 'urutan' => 'urutan tampil', 'transcode_h264' => 'Transcode ke H.264', 'latitude' => 'lintang', 'longitude' => 'bujur'];
+        return ['nama' => 'nama', 'url_sub' => 'URL Sub Stream', 'url_main' => 'URL Main Stream', 'urutan' => 'urutan tampil', 'transcode_h264' => 'Transcode ke H.264', 'latitude' => 'lintang', 'longitude' => 'bujur'];
     }
 
     public function messages(): array
@@ -49,6 +61,7 @@ class CctvRequest extends FormRequest
         return [
             ...$this->pesanTitikLokasi(),
             'url_sub.starts_with' => 'URL Sub Stream harus diawali rtsp://.',
+            'url_main.starts_with' => 'URL Main Stream harus diawali rtsp://.',
         ];
     }
 }

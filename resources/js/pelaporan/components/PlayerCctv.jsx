@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const BATAS_WAKTU_MS = 8000
 
 // WebRTC lewat WHEP ke MediaMTX. Mengembalikan fungsi pemutus.
-async function putarWebrtc(video, url, batal) {
+async function putarWebrtc(video, url, batal, query) {
   const pc = new RTCPeerConnection()
   const putus = () => pc.close()
   batal.addEventListener('abort', putus)
@@ -21,7 +21,7 @@ async function putarWebrtc(video, url, batal) {
 
   try {
     await pc.setLocalDescription(await pc.createOffer())
-    const res = await fetch(`${url}/whep`, {
+    const res = await fetch(`${url}/whep${query}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/sdp' },
       body: pc.localDescription.sdp,
@@ -41,8 +41,8 @@ async function putarWebrtc(video, url, batal) {
 }
 
 // HLS cadangan. hls.js baru diunduh bila WebRTC gagal.
-async function putarHls(video, url, batal) {
-  const m3u8 = `${url}/index.m3u8`
+async function putarHls(video, url, batal, query) {
+  const m3u8 = `${url}/index.m3u8${query}`
   if (video.canPlayType('application/vnd.apple.mpegurl')) {
     video.src = m3u8
     await video.play()
@@ -50,7 +50,13 @@ async function putarHls(video, url, batal) {
   }
   const { default: Hls } = await import('hls.js')
   if (!Hls.isSupported()) throw new Error('hls tidak didukung')
-  const hls = new Hls({ lowLatencyMode: true })
+  // Relay memeriksa token di setiap permintaan, termasuk segmen yang alamatnya tidak membawa query.
+  const hls = new Hls({
+    lowLatencyMode: true,
+    xhrSetup: query ? (xhr, alamat) => {
+      xhr.open('GET', alamat.includes('token=') ? alamat : `${alamat}${alamat.includes('?') ? '&' : '?'}${query.slice(1)}`, true)
+    } : undefined,
+  })
   const putus = () => hls.destroy()
   batal.addEventListener('abort', putus)
   // Manifest hanya ada bila relay berhasil menarik dari DVR. Gagal sesudahnya berarti siaran ada
@@ -75,6 +81,7 @@ async function putarHls(video, url, batal) {
 }
 
 const PESAN_TANPA_H265 = 'Browser Anda belum mendukung format video CCTV ini. Coba buka di Chrome atau Safari terbaru.'
+const PESAN_TANPA_H265_HD = 'Browser Anda belum mendukung format video HD. Kembali ke Sub Stream, atau buka di Chrome atau Safari terbaru.'
 
 // Bisa WebRTC bila penerima WebRTC mengenal H265; bisa HLS bila MediaSource menerima hvc1.
 function dukungH265() {
@@ -100,15 +107,22 @@ export default function PlayerCctv({ cctv, relayUrl }) {
   const [gagal, setGagal] = useState(false)
   const [percobaan, setPercobaan] = useState(0)
   const [memuat, setMemuat] = useState(true)
-  // CCTV yang di-transcode sudah H.264, jadi selalu bisa diputar.
-  const [dukung] = useState(() => (cctv.transcode_h264 ? { webrtc: true, hls: true } : dukungH265()))
+  const [hd, setHd] = useState(false)
+  // Tombol HD hanya ada untuk akun login (token ada) pada CCTV yang punya Main Stream.
+  const bisaHd = !!cctv.punya_main_stream && !!cctv.token_main
+  const modeHd = hd && bisaHd
+  const transcode = cctv.transcode_h264 && !modeHd
+  // CCTV yang di-transcode sudah H.264, jadi selalu bisa diputar. Main Stream selalu diteruskan (H.265).
+  const [deteksi] = useState(dukungH265)
+  const dukung = useMemo(() => (transcode ? { webrtc: true, hls: true } : deteksi), [transcode, deteksi])
   const bisaDiputar = dukung.webrtc || dukung.hls
 
   useEffect(() => {
     if (!bisaDiputar) return undefined
     const video = videoRef.current
     const batal = new AbortController()
-    const url = `${relayUrl}/cctv-${cctv.id}`
+    const url = `${relayUrl}/cctv-${cctv.id}${modeHd ? '-main' : ''}`
+    const query = modeHd ? `?token=${encodeURIComponent(cctv.token_main)}` : ''
     let putus = null
     setGagal(false)
     setMemuat(true)
@@ -118,17 +132,17 @@ export default function PlayerCctv({ cctv, relayUrl }) {
     ;(async () => {
       try {
         if (!dukung.webrtc) throw new Error('webrtc tidak mendukung H.265')
-        putus = await putarWebrtc(video, url, batal.signal)
+        putus = await putarWebrtc(video, url, batal.signal, query)
         await video.play()
       } catch {
         if (batal.signal.aborted) return
         video.srcObject = null
         if (!dukung.hls) { setGagal('mati'); return }
         try {
-          putus = await putarHls(video, url, batal.signal)
+          putus = await putarHls(video, url, batal.signal, query)
         } catch (e) {
           // Firefox mengaku bisa hvc1 lewat MediaSource tetapi gagal memutarnya.
-          if (!batal.signal.aborted) setGagal(e.siaranAda && !cctv.transcode_h264 ? 'format' : 'mati')
+          if (!batal.signal.aborted) setGagal(e.siaranAda && !transcode ? 'format' : 'mati')
         }
       }
     })()
@@ -140,16 +154,29 @@ export default function PlayerCctv({ cctv, relayUrl }) {
       video.srcObject = null
       video.removeAttribute('src')
     }
-  }, [cctv.id, relayUrl, percobaan, bisaDiputar, dukung, cctv.transcode_h264])
+  }, [cctv.id, cctv.token_main, relayUrl, percobaan, bisaDiputar, dukung, transcode, modeHd])
 
   const cobaLagi = useCallback(() => setPercobaan((n) => n + 1), [])
 
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
       <video ref={videoRef} className="size-full object-contain" muted autoPlay playsInline aria-label={`Siaran ${cctv.nama}`} />
+      {bisaHd && (
+        <Button
+          type="button"
+          size="sm"
+          variant={modeHd ? 'default' : 'secondary'}
+          aria-pressed={modeHd}
+          aria-label={modeHd ? 'Kembali ke Sub Stream' : 'Tonton Main Stream (HD)'}
+          onClick={() => setHd((v) => !v)}
+          className="absolute right-2 top-2 z-10 h-7 px-2 text-xs"
+        >
+          HD
+        </Button>
+      )}
       {!bisaDiputar && (
         <div role="alert" className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm text-white">
-          {PESAN_TANPA_H265}
+          {modeHd ? PESAN_TANPA_H265_HD : PESAN_TANPA_H265}
         </div>
       )}
       {bisaDiputar && memuat && !gagal && (
@@ -160,7 +187,7 @@ export default function PlayerCctv({ cctv, relayUrl }) {
       )}
       {bisaDiputar && gagal === 'format' && (
         <div role="alert" className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm text-white">
-          {PESAN_TANPA_H265}
+          {modeHd ? PESAN_TANPA_H265_HD : PESAN_TANPA_H265}
         </div>
       )}
       {bisaDiputar && gagal === 'mati' && (

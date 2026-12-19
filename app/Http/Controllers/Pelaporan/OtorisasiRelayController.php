@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pelaporan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cctv;
+use App\Support\TokenMainStream;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -27,6 +28,13 @@ class OtorisasiRelayController extends Controller
 
         if ($aksi === 'read' && is_string($path) && preg_match('/^cctv-(\d+)$/', $path, $cocok)) {
             return $this->putusan(Cctv::whereKey((int) $cocok[1])->where('is_active', true)->exists());
+        }
+
+        if ($aksi === 'read' && is_string($path) && preg_match('/^cctv-(\d+)-main$/', $path, $cocok)) {
+            $cctv = Cctv::whereKey((int) $cocok[1])->where('is_active', true)->whereNotNull('url_main')->first();
+            parse_str((string) $request->input('query'), $query);
+
+            return $this->putusan($cctv !== null && TokenMainStream::sah($query['token'] ?? null, $cctv));
         }
 
         return $this->putusan(false);
