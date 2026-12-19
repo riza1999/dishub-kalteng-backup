@@ -76,8 +76,11 @@ function dukungH265() {
     && !!RTCRtpReceiver.getCapabilities?.('video')?.codecs.some((c) => /h265|hevc/i.test(c.mimeType))
   const hls = typeof MediaSource !== 'undefined'
     && MediaSource.isTypeSupported('video/mp4; codecs="hvc1.1.6.L93.B0"')
-  const hlsNative = typeof document !== 'undefined'
-    && document.createElement('video').canPlayType('application/vnd.apple.mpegurl') !== ''
+  // Safari tanpa MediaSource memutar HLS secara native; syaratnya HLS dan hvc1 sama-sama dikenali.
+  const uji = typeof document !== 'undefined' ? document.createElement('video') : null
+  const hlsNative = !!uji
+    && uji.canPlayType('application/vnd.apple.mpegurl') !== ''
+    && uji.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') !== ''
   return { webrtc, hls: hls || hlsNative }
 }
 
